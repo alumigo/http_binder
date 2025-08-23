@@ -55,7 +55,7 @@ func Method() Opt {
 
 	return func(receiver *OptReceiver) {
 		receiver.Keys = append(receiver.Keys, StdBinderSource{
-			Method: true,
+			//Method: true,
 			Source: SourceMethod,
 		})
 	}

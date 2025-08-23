@@ -4,28 +4,37 @@ import (
 	"github.com/aeralia/conversion/conversion"
 	errors2 "github.com/aeralia/errors/errors"
 	"github.com/aeralia/value/value"
-	"github.com/samber/lo"
+	"github.com/gookit/goutil/reflects"
 )
 
 type BindBindable[Field Bindable[Field], Container any] struct {
-	Factory    func() Field
-	Val        *BindField[Field, Container]
-	Properties []Binder[Field]
+	//conversion.Conversions[Field]
+	Factory func() Field
+	Fn      func(*Container) *Field
+	Val     Binder[Field]
+	//Properties []Binder[Field]
+	Binder BinderSource
 }
 
 func NewBindBindable[Field Bindable[Field], Container any](
 	factory func() Field,
-	bind func(*Container, Field),
-	options ...Opt,
+	//bind func(*Container, Field),
+	Fn func(*Container) *Field,
+	binder BinderSource,
+
+	// options ...Opt,
 ) *BindBindable[Field, Container] {
 
 	fn := &BindBindable[Field, Container]{
-		Val:     NewBindField(bind),
+		Fn:      Fn,
 		Factory: factory,
+		Val:     Binders[Field](factory().Binder()),
+		//Factory: factory,
+		Binder: binder,
 	}
 
-	fn.Properties = factory().Binder()
-	fn.SetOption(options...)
+	//fn.Properties = factory().Binder()
+	//fn.SetOption(options...)
 
 	return fn
 }
@@ -33,47 +42,75 @@ func NewBindBindable[Field Bindable[Field], Container any](
 func (this *BindBindable[Field, Container]) AddConvertibles(conversions []conversion.Convertible) {
 
 	this.Val.AddConvertibles(conversions)
-	for _, property := range this.Properties {
-		property.AddConvertibles(conversions)
-	}
+	//convs := this.Conversions.AddConvertibles(conversions)
+	//this.Conversions = convs
+	//for _, property := range this.Properties {
+	//	property.AddConvertibles(conversions)
+	//}
 }
 
 func (this *BindBindable[Field, Container]) SetOption(options ...Opt) {
 
-	this.Val.SetOption(options...)
+	//this.Val.SetOption(options...)
 }
 
 func (this *BindBindable[Field, Container]) IsReceiving(Type Source) bool {
 
-	return this.Val.IsReceiving(Type) && Binders[Field](this.Properties).IsReceiving(Type)
+	return this.Binder.IsReceiving(Type) && this.Val.IsReceiving(Type)
 
 }
 
 func (this *BindBindable[Field, Container]) ForType(Type Source) (Binder[Container], bool) {
 
-	val, ok := this.Val.ForType(Type)
+	val, ok := this.Binder.ForType(Type)
 	if !ok {
 		return nil, false
 	}
 
-	properties, ok := Binders[Field](this.Properties).ForTypes(Type)
-	if len(properties) == 0 {
+	properties, ok := this.Val.ForType(Type)
+	if !ok {
 		return nil, false
 	}
 
 	return &BindBindable[Field, Container]{
-		Factory:    this.Factory,
-		Val:        val.(*BindField[Field, Container]),
-		Properties: properties,
+		//Conversions: this.Conversions,
+		Factory: this.Factory,
+		Val:     properties,
+		Binder:  val,
+		Fn:      this.Fn,
 	}, true
 
+	//return this, true
 }
 
 func (this *BindBindable[Field, Container]) Set(cont *Container, v value.KeyValueGetter) (bool, error) {
 
-	field := lo.ToPtr(this.Factory())
+	var field Field
 
-	data := this.Val.Get(v)
+	target := this.Fn(cont)
+
+	//rValue := reflect.ValueOf(*target)
+	//Value := rValue.Interface()
+
+	//assingnDefault := true
+	if target != nil && !reflects.ValueOf(*target).IsZero() {
+
+		//zero := reflects.ValueOf(*target).IsZero()
+
+		field = *target
+		//assingnDefault = false
+		//_ = zero
+	} else {
+
+		field = this.Factory()
+		*target = field
+	}
+	//_ = rValue
+	//_ = Value
+
+	//var field := lo.ToPtr(this.Factory())
+
+	data := this.Binder.Get(v)
 
 	if !data.Valid() {
 		return false, errors2.NewTypeFromValue(*new(Field), data, nil)
@@ -84,13 +121,19 @@ func (this *BindBindable[Field, Container]) Set(cont *Container, v value.KeyValu
 		return false, errors2.NewTypeFromValue(*new(Field), data.Get(), nil)
 	}
 
+	//binder := Binders[Field](field.Binder())
+	//binder.AddConvertibles(this.Convertible())
+
 	var err error
-	ok, err = Binders[Field](this.Properties).Set(field, assertedValue)
+	ok, err = this.Val.Set(&field, assertedValue)
 	if !ok || err != nil {
 		return ok, err
 	}
 
-	this.Val.Fn(cont, *field)
+	*target = field
+	//ptrTarget := &target
+	//*ptrTarget = &field
+	//this.Val.Fn(cont, *field)
 
 	return ok, err
 }

@@ -26,11 +26,11 @@ func (receiver BinderSources) IsReceiving(Type Source) bool {
 	return false
 }
 
-func (receiver BinderSources) Get(v value.KeyValueGetter) value.Getter {
+func (receiver BinderSources) Get(v value.KeyValueGetter, suffix ...string) value.Getter {
 
 	for _, binder := range receiver {
 
-		val := binder.Get(v)
+		val := binder.Get(v, suffix...)
 		if val.Valid() {
 			return val
 		}
