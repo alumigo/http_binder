@@ -107,7 +107,7 @@ func (this *BindSlice[Field, Container]) Set(container *Container, v value.KeyVa
 		{
 			//rawValue := result.Get()
 			//
-			//val, ok, err := this.Conversions.Convert(rawValue)
+			//val, ok, err := this.conversions.Convert(rawValue)
 			//
 			//if err != nil {
 			//	return false, err

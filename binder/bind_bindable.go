@@ -42,8 +42,8 @@ func NewBindBindable[Field Bindable[Field], Container any](
 func (this *BindBindable[Field, Container]) AddConvertibles(conversions []conversion.Convertible) {
 
 	this.Val.AddConvertibles(conversions)
-	//convs := this.Conversions.AddConvertibles(conversions)
-	//this.Conversions = convs
+	//convs := this.conversions.AddConvertibles(conversions)
+	//this.conversions = convs
 	//for _, property := range this.Properties {
 	//	property.AddConvertibles(conversions)
 	//}
@@ -73,7 +73,7 @@ func (this *BindBindable[Field, Container]) ForType(Type Source) (Binder[Contain
 	}
 
 	return &BindBindable[Field, Container]{
-		//Conversions: this.Conversions,
+		//conversions: this.conversions,
 		Factory: this.Factory,
 		Val:     properties,
 		Binder:  val,
@@ -90,7 +90,7 @@ func (this *BindBindable[Field, Container]) Set(cont *Container, v value.KeyValu
 	target := this.Fn(cont)
 
 	//rValue := reflect.ValueOf(*target)
-	//Value := rValue.Interface()
+	//reflectValue := rValue.Interface()
 
 	//assingnDefault := true
 	if target != nil && !reflects.ValueOf(*target).IsZero() {
@@ -106,7 +106,7 @@ func (this *BindBindable[Field, Container]) Set(cont *Container, v value.KeyValu
 		*target = field
 	}
 	//_ = rValue
-	//_ = Value
+	//_ = reflectValue
 
 	//var field := lo.ToPtr(this.Factory())
 

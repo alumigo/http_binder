@@ -10,7 +10,7 @@ package binder
 //
 //type BindField[Field, Container any] struct {
 //	BinderSources
-//	conversion.Conversions[Field]
+//	conversion.conversions[Field]
 //	Fn func(*Container, Field)
 //}
 //
@@ -31,24 +31,24 @@ package binder
 //		option(opt)
 //	}
 //
-//	this.AddConvertibles(opt.Conversions)
+//	this.AddConvertibles(opt.conversions)
 //	this.BinderSources = append(this.BinderSources, opt.Keys...)
 //}
 //
 //func (this *BindField[Field, Container]) AddConvertibles(conversions []conversion.Convertible) {
 //
-//	this.Conversions = this.Conversions.AddConvertibles(conversions)
+//	this.conversions = this.conversions.AddConvertibles(conversions)
 //}
 //
-//func (this *BindField[Field, Container]) IsReceiving(Type Source) bool {
+//func (this *BindField[Field, Container]) IsReceiving(reflectType Source) bool {
 //
-//	return this.BinderSources.IsReceiving(Type)
+//	return this.BinderSources.IsReceiving(reflectType)
 //
 //}
 //
-//func (this *BindField[Field, Container]) ForType(Type Source) (Binder[Container], bool) {
+//func (this *BindField[Field, Container]) ForType(reflectType Source) (Binder[Container], bool) {
 //
-//	result, ok := this.BinderSources.ForType(Type)
+//	result, ok := this.BinderSources.ForType(reflectType)
 //	if !ok {
 //		return nil, false
 //	}
@@ -57,7 +57,7 @@ package binder
 //		BinderSources: BinderSources{
 //			result,
 //		},
-//		Conversions: arrutil.CloneSlice(this.Conversions),
+//		conversions: arrutil.CloneSlice(this.conversions),
 //		Fn:          this.Fn,
 //	}, true
 //}
@@ -79,7 +79,7 @@ package binder
 //	{
 //		rawValue := result.Get()
 //
-//		val, ok, err := this.Conversions.Convert(rawValue)
+//		val, ok, err := this.conversions.Convert(rawValue)
 //
 //		if err != nil {
 //			return false, err
