@@ -92,17 +92,17 @@ func (this *BindSlice[Field, Container]) Set(container *Container, v value.KeyVa
 		}
 
 		result := this.Binder.Get(v, strconv.Itoa(i))
-		if !result.Valid() {
-
-			err, _ := result.(error)
-
-			if err != nil {
-				// TODo BUFFER ERROR
-				return false, err
-			}
-
-			break
-		}
+		//if !result.Valid() {
+		//
+		//	err, _ := result.(error)
+		//
+		//	if err != nil {
+		//		// TODo BUFFER ERROR
+		//		return false, err
+		//	}
+		//
+		//	break
+		//}
 
 		{
 			//rawValue := result.Get()

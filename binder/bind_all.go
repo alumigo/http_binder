@@ -70,16 +70,16 @@ func (this *BindFn[Field, Container]) ForType(Type Source) (Binder[Container], b
 func (this *BindFn[Field, Container]) Set(container *Container, v value.KeyValueGetter) (bool, error) {
 
 	result := this.BinderSources.Get(v)
-	if !result.Valid() {
-
-		err, _ := result.(error)
-
-		if err != nil {
-			return false, err
-		}
-
-		return false, nil
-	}
+	//if !result.Valid() {
+	//
+	//	err, _ := result.(error)
+	//
+	//	if err != nil {
+	//		return false, err
+	//	}
+	//
+	//	return false, nil
+	//}
 
 	{
 		rawValue := result.Get()
