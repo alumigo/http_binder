@@ -4,11 +4,11 @@ import (
 	"github.com/aeralia/http_binder/binder"
 )
 
-type Binder[Type binder.Bindable[Type]] struct {
+type Binder[Type binder.Bindable] struct {
 	Factory func() Type
 }
 
-func NewBinder[Type binder.Bindable[Type]](
+func NewBinder[Type binder.Bindable](
 	fn func() Type,
 ) *Binder[Type] {
 	result := &Binder[Type]{

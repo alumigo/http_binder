@@ -1,6 +1,6 @@
 package extractor
 
-//import "github.com/aeralia/value/value"
+//import "github.com/aeralia/value/container"
 //
 //type BinderSource interface {
 //	IsReceiving(reflectType Source) bool

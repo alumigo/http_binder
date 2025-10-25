@@ -1,11 +1,13 @@
 package binder
 
 import (
-	"github.com/aeralia/value/value"
 	"net/http"
+
+	"github.com/aeralia/http_binder/source"
+	"github.com/aeralia/value/container"
 )
 
 type Request struct {
 	Request *http.Request
-	Parsed  map[Source]value.KeyValueGetter
+	Parsed  map[source.Source]container.KeyValueGetter
 }

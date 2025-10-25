@@ -1,11 +1,14 @@
 package decoder
 
 import (
+	"net/http"
+
 	"github.com/aeralia/conversion/conversion"
 	"github.com/aeralia/http_binder/binder"
+	"github.com/aeralia/http_binder/source"
 	"github.com/aeralia/http_server/decoder"
-	accessor "github.com/aeralia/value/value"
-	"net/http"
+	accessor "github.com/aeralia/value/container"
+	"github.com/samber/lo"
 )
 
 type BinderBinder[Target any] struct {
@@ -14,15 +17,16 @@ type BinderBinder[Target any] struct {
 	Convertibles conversion.Convertibles
 }
 
-type Binder[Target binder.Bindable[Target]] struct {
+type Binder[Target binder.Bindable] struct {
 	decoder.Decoder[func(accessor.KeyValueGetter) error]
 	parsers []conversion.Convertible
-	binders binder.Binders[Target]
-	types   binder.Source
+	//binders binder.Binders[Target]
+	binders []lo.Entry[int, []binder.Binder]
+	types   source.Source
 }
 
-func NewBinder[Target binder.Bindable[Target]](
-	types binder.Source,
+func NewBinder[Target binder.Bindable](
+	types source.Source,
 	decoder decoder.Decoder[func(accessor.KeyValueGetter) error],
 	convertable []conversion.Convertible,
 ) *Binder[Target] {
@@ -42,13 +46,19 @@ func (s *Binder[Target]) Unwrap() any {
 
 func (s *Binder[Target]) Initialize(target Target) error {
 
-	for _, binder := range target.Binder() {
+	for i, bind := range target.Binder() {
 
-		b, ok := binder.ForType(s.types)
-		if ok {
-			b.AddConvertibles(s.parsers)
-			s.binders = append(s.binders, b)
+		binders := bind.Initialize(s.types, s.parsers)
+		if len(binders) == 0 {
+			continue
 		}
+
+		//b, ok := bind.ForType(s.types)
+		//	b.AppendConvertibles(s.parsers)
+		s.binders = append(s.binders, lo.Entry[int, []binder.Binder]{
+			Key:   i,
+			Value: binders,
+		})
 
 	}
 
@@ -64,13 +74,23 @@ func (s *Binder[Target]) Decode(req *http.Request, in Target) (out Target, err e
 
 	ptrIn := &in
 
-	var ok bool
+	binders := in.Binder()
+
 	_, err = s.Decoder.Decode(req, func(value accessor.KeyValueGetter) error {
-		ok, err = s.binders.Set(ptrIn, value)
+
+		for _, values := range s.binders {
+			for _, bind := range values.Value {
+				err = bind.SetToBinder(binders[values.Key], value)
+				if err != nil {
+					panic(err)
+				}
+			}
+		}
+
 		return err
 	})
 
-	if !ok || err != nil {
+	if err != nil {
 
 		return in, nil
 	}

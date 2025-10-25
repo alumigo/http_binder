@@ -1,18 +1,19 @@
 package binder
 
-func NewQueryBinder(keys ...string) StdBinderSource {
+import "github.com/aeralia/http_binder/source"
 
-	return StdBinderSource{
-		Keys: keys,
-		//Method: false,
-		Source: SourceQuery,
-	}
+func NewQueryBinder(keys ...any) *source.KeyValue {
+
+	return source.NewKeyValue(
+		source.SourceQuery,
+		keys,
+	)
 
 }
 
-//func NewBodyBinder(keys ...string) StdBinderSource {
+//func NewBodyBinder(keys ...string) KeyValue {
 //
-//	return StdBinderSource{
+//	return KeyValue{
 //		Keys: keys,
 //		//Method: false,
 //		Source: SourceBody,

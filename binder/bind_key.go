@@ -4,7 +4,7 @@ package binder
 //import (
 //	"github.com/aeralia/conversion/conversion"
 //	errors2 "github.com/aeralia/errors/errors"
-//	"github.com/aeralia/value/value"
+//	"github.com/aeralia/value/container"
 //	"github.com/gookit/goutil/arrutil"
 //)
 //
@@ -33,14 +33,14 @@ package binder
 //		option(opt)
 //	}
 //
-//	this.AddConvertibles(opt.conversions)
+//	this.AppendConvertibles(opt.conversions)
 //	//this.BinderSources = StdBinderSource{}
 //	//this.BinderSources = append(this.BinderSources, opt.Keys...)
 //}
 //
-//func (this *BindKey[Field, Container]) AddConvertibles(conversions []conversion.Convertible) {
+//func (this *BindKey[Field, Container]) AppendConvertibles(conversions []conversion.Convertible) {
 //
-//	this.conversions = this.conversions.AddConvertibles(conversions)
+//	this.conversions = this.conversions.AppendConvertibles(conversions)
 //}
 //
 //func (this *BindKey[Field, Container]) IsReceiving(reflectType Source) bool {
