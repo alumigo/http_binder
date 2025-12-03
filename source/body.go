@@ -1,8 +1,10 @@
 package source
 
-import "github.com/samber/lo"
+import (
+	"github.com/samber/lo"
+)
 
-func Body[K comparable](key ...K) BinderSource {
+func Body[K comparable](key ...K) *KeyValue {
 
 	return NewKeyValue(
 		SourceBody,

@@ -1,42 +1,54 @@
 package source
 
 import (
-	"github.com/aeralia/conversion/conversion"
+	"github.com/aeralia/value/container"
 )
 
-type OptionReceiver struct {
-	Source      BinderSources
-	Conversions conversion.Convertibles
+type Source interface {
+	//Option[T]
+	//Get(value container.Getter) error
+	//TypeFilter(source.Type) Type
+
+	//TypeFilter(Type Type) ([]Source, bool)
+	Source() Type // ([]Source, bool)
+	//Type() Type
+	Get(src container.Getter, suffix ...any) (container.Getter, bool, error)
 }
 
-func NewOptionReceiver(source OptionFn) *OptionReceiver {
-
-	result := &OptionReceiver{}
-	source.Apply(result)
-
-	return result
-}
-
-func (this *OptionReceiver) AppendConvertibles(cov []conversion.Convertible) {
-
-	this.Conversions = append(this.Conversions, cov...)
-}
-
-func (this *OptionReceiver) ForType(Type Source) ([]BinderSource, conversion.Convertibles, bool) {
-
-	src, ok := this.Source.ForType(Type)
-
-	if !ok {
-		return nil, nil, false
-	}
-
-	return src, this.Conversions, true
-}
-
-type Option[Type any] struct {
-	Source      BinderSource
-	Conversions conversion.Conversions[Type]
-}
+//
+//type OptionReceiver struct {
+//	Type      Sources
+//	Conversions conversion.Convertibles
+//}
+//
+//func NewOptionReceiver(source OptionFn) *OptionReceiver {
+//
+//	result := &OptionReceiver{}
+//	source.Apply(result)
+//
+//	return result
+//}
+//
+//func (this *OptionReceiver) AddConvertibles(cov []conversion.Convertible) {
+//
+//	this.Conversions = append(this.Conversions, cov...)
+//}
+//
+//func (this *OptionReceiver) ForType(Type option.Type) ([]BinderSource, conversion.Convertibles, bool) {
+//
+//	src, ok := this.Type.ForType(Type)
+//
+//	if !ok {
+//		return nil, nil, false
+//	}
+//
+//	return src, this.Conversions, true
+//}
+//
+//type Option[Type any] struct {
+//	Type      BinderSource
+//	Conversions conversion.Conversions[Type]
+//}
 
 //func (this *optionFn[Field]) CreateSetter(cov []conversion.Convertible) (conversion.Conversions[Field], source.BinderSource) {
 //
@@ -47,8 +59,8 @@ type Option[Type any] struct {
 //		conversions = append(conversions, this.Conversion()...)
 //	}
 //
-//	conversions = conversions.AppendConvertibles(cov)
+//	conversions = conversions.AddConvertibles(cov)
 //
-//	return conversions, this.Source()
+//	return conversions, this.Type()
 //
 //}

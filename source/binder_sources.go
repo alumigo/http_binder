@@ -1,22 +1,28 @@
 package source
 
-import (
-	"github.com/gookit/goutil/arrutil"
-)
-
-type BinderSources []BinderSource
-
-func (receiver BinderSources) ForType(Type Source) (BinderSources, bool) {
-
-	result := arrutil.Map(receiver, func(input BinderSource) (BinderSource, bool) {
-		return input.ForType(Type)
-	})
-
-	return BinderSources(result), len(result) > 0
-}
-
+//import (
+//	"github.com/aeralia/value/container"
+//	"github.com/samber/lo"
+//)
 //
-//func (receiver BinderSources) IsReceiving(Type Source) bool {
+//type Sources []Source
+//
+//func (receiver Sources) TypeFilter(T Type) ([]Source, bool) {
+//
+//	result := lo.FlatMap(receiver, func(item Source, index int) []Source {
+//
+//		res, ok := item.TypeFilter(T)
+//		if ok {
+//			return res
+//		}
+//
+//		return nil
+//	})
+//
+//	return Sources(result), len(result) > 0
+//}
+
+//func (receiver Sources) IsReceiving(Type option.Type) bool {
 //
 //	for _, binder := range receiver {
 //		if binder.IsReceiving(Type) {
@@ -25,8 +31,12 @@ func (receiver BinderSources) ForType(Type Source) (BinderSources, bool) {
 //	}
 //	return false
 //}
+
+//func (receiver Sources) Zero() (res T) {
+//	return
+//}
 //
-//func (receiver BinderSources) Get(v container.Getter, suffix ...any) (container.Getter, bool, error) {
+//func (receiver Sources) Get(v container.Getter, suffix ...any) (container.Getter, bool, error) {
 //
 //	for _, binder := range receiver {
 //

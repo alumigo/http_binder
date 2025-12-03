@@ -1,5 +1,5 @@
 package binder
 
-type Bindable interface {
-	Binder() []Binder
+type Bindable[Container any] interface {
+	Binder() []Binder[Container]
 }

@@ -17,21 +17,21 @@ type BinderBinder[Target any] struct {
 	Convertibles conversion.Convertibles
 }
 
-type Binder[Target binder.Bindable] struct {
+type Binder[Target binder.Bindable[T], T any] struct {
 	decoder.Decoder[func(accessor.KeyValueGetter) error]
 	parsers []conversion.Convertible
 	//binders binder.Binders[Target]
-	binders []lo.Entry[int, []binder.Binder]
-	types   source.Source
+	binders []lo.Entry[int, binder.Binder[T]]
+	types   source.Type
 }
 
-func NewBinder[Target binder.Bindable](
-	types source.Source,
+func NewBinder[Target binder.Bindable[T], T any](
+	types source.Type,
 	decoder decoder.Decoder[func(accessor.KeyValueGetter) error],
 	convertable []conversion.Convertible,
-) *Binder[Target] {
+) *Binder[Target, T] {
 
-	result := &Binder[Target]{
+	result := &Binder[Target, T]{
 		types:   types,
 		Decoder: decoder,
 		parsers: convertable,
@@ -40,24 +40,30 @@ func NewBinder[Target binder.Bindable](
 	return result
 }
 
-func (s *Binder[Target]) Unwrap() any {
+func (s *Binder[Target, T]) Unwrap() any {
 	return s.Decoder
 }
 
-func (s *Binder[Target]) Initialize(target Target) error {
+func (s *Binder[Target, T]) Initialize(target Target) error {
 
 	for i, bind := range target.Binder() {
 
-		binders := bind.Initialize(s.types, s.parsers)
-		if len(binders) == 0 {
+		b := bind.ForType(s.types)
+		if b == nil {
 			continue
 		}
 
+		b.AddConvertible(s.parsers...)
+
+		//for _, e := range binders {
+		//	e.AddConvertibles(s.parsers)
+		//}
+
 		//b, ok := bind.ForType(s.types)
-		//	b.AppendConvertibles(s.parsers)
-		s.binders = append(s.binders, lo.Entry[int, []binder.Binder]{
+		//	b.AddConvertibles(s.parsers)
+		s.binders = append(s.binders, lo.Entry[int, binder.Binder[T]]{
 			Key:   i,
-			Value: binders,
+			Value: b,
 		})
 
 	}
@@ -65,36 +71,31 @@ func (s *Binder[Target]) Initialize(target Target) error {
 	return nil
 }
 
-//func (this *Binder[Target]) ForSource(source http_server_source.Source) (decoder.Decoder[Target], bool) {
+//func (this *Binder[Target]) ForSource(source http_server_source.Type) (decoder.Decoder[Target], bool) {
 //
 //	return decoder.UtilForSource(this, source)
 //}
 
-func (s *Binder[Target]) Decode(req *http.Request, in Target) (out Target, err error) {
+func (s *Binder[Target, T]) Decode(req *http.Request, in T) (out T, err error) {
 
-	ptrIn := &in
+	//ptrIn := &in
 
-	binders := in.Binder()
+	//binders := in.Binder()
 
 	_, err = s.Decoder.Decode(req, func(value accessor.KeyValueGetter) error {
 
 		for _, values := range s.binders {
-			for _, bind := range values.Value {
-				err = bind.SetToBinder(binders[values.Key], value)
-				if err != nil {
-					panic(err)
-				}
+			//for _, bind := range values.Value {
+			_, err = values.Value.Set(&in, value)
+			if err != nil {
+				panic(err)
 			}
+			//}
 		}
 
 		return err
 	})
 
-	if err != nil {
-
-		return in, nil
-	}
-
-	return *ptrIn, nil
+	return in, err
 
 }

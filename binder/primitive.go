@@ -1,197 +1,106 @@
 package binder
 
 import (
-	"github.com/aeralia/conversion/conversion"
-	errors2 "github.com/aeralia/errors/errors"
 	"github.com/aeralia/http_binder/source"
 	"github.com/aeralia/number/number"
 	"github.com/aeralia/value/container"
-	"github.com/gookit/goutil/arrutil"
-	"github.com/samber/lo"
 )
 
-//type Opt1 func() source.BinderSource
-//type Opt2[Field any] func() (source.BinderSource, conversion.Conversions[Field])
-//
-//type Opt3[Field any] interface {
-//	Opt1 | Opt2[Field]
-//}
-
-type Primitive[Field number.Number | bool | string | rune] struct {
-	field    *Field
-	optionFn func() source.OptionFn
-	options  *source.Option[Field]
-	//*source.Option[Field]
+type Primitive[Field number.Number | bool | string | rune, Container any] struct {
+	bind func(*Container) *Field
+	*Base[Field, Container]
+	//opt func() (source.Source, option.Option[Field])
 }
 
-//func NewPrimitiveO[Opt Opt1 | Opt2[Field], Field number.Number | bool | string | rune](
-//	bind *Field,
-//	option Opt,
-//	// source source.BinderSource,
-//	// conversions conversion.Conversions[Field],
-//	// option optionFn[Field],
-//	// source source.BinderSource,
-//	// conversions []conversion.Conversion[Field],
-//) *Primitive[Field, Opt1] {
-//
-//	fn := &Primitive[Field, Opt1]{
-//		field:    bind,
-//		optionFn: option,
-//	}
-//
-//	return fn
-//}
+func NewPrimitive[Field number.Number | bool | string | rune, Container any](
+	bind func(*Container) *Field,
+	src ...source.Source,
+) *Primitive[Field, Container] {
 
-func NewPrimitive[Field number.Number | bool | string | rune](
-	bind *Field,
-	option func() source.OptionFn,
-	// source source.BinderSource,
-	// conversions conversion.Conversions[Field],
-	// option optionFn[Field],
-	// source source.BinderSource,
-	// conversions []conversion.Conversion[Field],
-) *Primitive[Field] {
-
-	fn := &Primitive[Field]{
-		field:    bind,
-		optionFn: option,
+	result := &Primitive[Field, Container]{
+		bind: bind,
 	}
 
-	return fn
+	result.Base = NewBase[Field, Container](result, src)
+	return result
 }
 
-//func NewPrimitiveConv[Field number.Number | bool | string | rune](
-//	bind *Field,
-//	option Opt2[Field],
-//	// source source.BinderSource,
-//	// conversions conversion.Conversions[Field],
-//	// option optionFn[Field],
-//	// source source.BinderSource,
-//	// conversions []conversion.Conversion[Field],
-//) *Primitive[Field, Opt2[Field]] {
-//
-//	fn := &Primitive[Field, Opt2[Field]]{
-//		field:    bind,
-//		optionFn: option,
-//	}
-//
-//	return fn
-//}
+func (b *Primitive[Field, Container]) ForType(src source.Type) Binder[Container] {
 
-//func (this *Primitive[Field]) IsReceiving(Type source.Source) bool {
-//
-//	return true
-//
-//}
-
-func (this *Primitive[Field]) Initialize(Type source.Source, convertibles conversion.Convertibles) []Binder {
-
-	var optionFn source.OptionFn
-
-	if this.optionFn != nil {
-		optionFn = this.optionFn()
-	} else {
-		optionFn = &source.OptionNil{}
-	}
-
-	options := source.NewOptionReceiver(optionFn)
-
-	types, converts, ok := options.ForType(Type)
-	if !ok {
+	base := b.Base.ForType(src)
+	if base == nil {
 		return nil
 	}
 
-	conversions := conversion.Conversions[Field]{}
-	conversions = conversions.AppendConvertibles(converts)
-	conversions = conversions.AppendConvertibles(convertibles)
-	conversions = arrutil.CloneSlice(conversions)
-
-	return lo.Map(types, func(item source.BinderSource, _ int) Binder {
-
-		return &Primitive[Field]{
-			field: nil,
-			options: &source.Option[Field]{
-				Conversions: conversions,
-				Source:      item,
-			},
-		}
-	})
-
-	//
-	//switch asserted := any(this.optionFn).(type) {
-	//case Opt1:
-	//	this.Option.Source = asserted()
-	//case Opt2[Field]:
-	//	this.Option.Source, this.Option.Conversions = asserted()
-	//}
-	//
-	//this.optionFn = nil
+	clone := *b
+	clone.Base = base
+	return &clone
 
 }
 
-//func (this *Primitive[Field]) ForType(Type source.Source) ([]Binder, bool) {
-//
-//	result, ok := this.options.Source.ForType(Type)
-//	if !ok {
-//		return nil, false
-//	}
-//
-//	return lo.Map(result, func(item *source.Option, index int) Binder {
-//
-//		return &Primitive[Field]{
-//			field:   nil,
-//			options: item,
-//		}
-//
-//	}), true
-//
-//}
+func (b *Primitive[Field, Container]) SetField(field *Field, v container.Getter, defaults bool, suffix ...any) (ok bool, err error) {
 
-func (this *Primitive[Field]) SetTo(dest *Field, v container.KeyValueGetter, suffix ...any) (_ bool, _ error) {
-
-	result, ok, err := this.options.Source.Get(v, suffix...)
-	if !ok || err != nil {
-		return ok, err
+	var result Field
+	var data container.Getter
+	data, ok, err = b.Base.sources.GetValue(v, suffix...)
+	if err != nil {
+		return
 	}
 
-	{
-		var val Field
+	if ok {
 
-		rawValue := result.Get()
-
-		val, ok = rawValue.(Field)
+		result, err = b.Convert(data.Get())
+		ok = err == nil
 		if !ok {
-
-			val, ok, err = this.options.Conversions.Convert(rawValue)
-			if err != nil {
-				return false, err
-			}
-
-			if !ok {
-				return false, errors2.NewTypeFromValue(*new(Field), rawValue, nil)
-			}
+			return
 		}
 
-		*dest = val
-		return true, nil
+	} else {
+
+		if !defaults {
+			return
+		}
+
+		result, ok = b.Default()
+		if !ok {
+			return
+		}
 	}
+
+	err = b.Validate(result)
+	*field = result
+	return err == nil, err
 }
 
-//func (this *Primitive[Field]) SetTo(res *Field, v container.KeyValueGetter, suffix ...any) (_ bool, _ error) {
+//func (b *Primitive[Field, Container]) Get(v container.Getter, defaults bool, suffix ...any) (result Field, ok bool, err error) {
 //
-//	result, ok, err := this.Get(v, suffix...)
-//	if !ok || err != nil {
-//		return ok, err
+//	var data container.Getter
+//	data, ok, err = b.Base.sources.GetValue(v, suffix...)
+//	if err != nil {
+//		return
+//	}
+//	if !ok {
+//		if defaults {
+//			result, ok = b.Default()
+//		}
+//		return
 //	}
 //
-//	*res = result
-//	return true, nil
+//	result, err = b.Convert(data.Get())
+//	if err != nil {
+//		return
+//	}
+//
+//	err = b.Validate(result)
+//	if err != nil {
+//		return
+//	}
+//
+//	return
 //}
 
-func (this *Primitive[Field]) SetToBinder(b Binder, v container.KeyValueGetter, suffix ...any) (err error) {
+func (b *Primitive[Field, Container]) Set(c *Container, v container.Getter, suffix ...any) (ok bool, err error) {
 
-	bind := b.(*Primitive[Field])
-	_, err = this.SetTo(bind.field, v, suffix...)
-	return err
+	return b.SetField(b.bind(c), v, true, suffix...)
 
 }

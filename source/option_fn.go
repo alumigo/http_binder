@@ -1,17 +1,17 @@
 package source
 
-type OptionFn interface {
-	Apply(receiver *OptionReceiver)
-}
+//type OptionFn interface {
+//	Apply(receiver *OptionReceiver)
+//}
 
-//func (this *optionFn[Field]) AppendConvertibles(cov []conversion.Convertible) {
+//func (this *optionFn[Field]) AddConvertibles(cov []conversion.Convertible) {
 //
-//	this.Conversions = arrutil.CloneSlice(this.Conversions.AppendConvertibles(cov))
+//	this.Conversions = arrutil.CloneSlice(this.Conversions.AddConvertibles(cov))
 //}
 //
-//func (this *optionFn[Field]) ForType(Type Source) (BinderSource, bool) {
+//func (this *optionFn[Field]) ForType(Type Type) (BinderSource, bool) {
 //
-//	return this.Source.ForType(Type)
+//	return this.Type.ForType(Type)
 //}
 
 //func (this *optionFn[Field]) CreateSetter(cov []conversion.Convertible) (conversion.Conversions[Field], source.BinderSource) {
@@ -23,8 +23,8 @@ type OptionFn interface {
 //		conversions = append(conversions, this.Conversion()...)
 //	}
 //
-//	conversions = conversions.AppendConvertibles(cov)
+//	conversions = conversions.AddConvertibles(cov)
 //
-//	return conversions, this.Source()
+//	return conversions, this.Type()
 //
 //}

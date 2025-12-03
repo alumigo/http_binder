@@ -6,29 +6,32 @@ import (
 )
 
 type KeyValue struct {
-	source Source
+	source Type
 	keys   []any
 }
 
-func NewKeyValue(source Source, keys []any) *KeyValue {
+func NewKeyValue(source Type, keys []any) *KeyValue {
 	return &KeyValue{
 		source: source,
 		keys:   keys,
 	}
 }
 
-func (this *KeyValue) ForType(Type Source) (BinderSource, bool) {
+func (this *KeyValue) TypeFilter(T Type) ([]Source, bool) {
 
-	return this, this.IsReceiving(Type)
+	if this.IsReceiving(T) {
+		return []Source{this}, true
+	}
 
+	return nil, false
 }
 
-func (this *KeyValue) Source() Source {
+func (this *KeyValue) Source() Type {
 
 	return this.source
 }
 
-func (this *KeyValue) IsReceiving(src Source) bool {
+func (this *KeyValue) IsReceiving(src Type) bool {
 
 	return this.source.IsReceiving(src)
 }

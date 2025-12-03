@@ -3,26 +3,64 @@ package binder
 import (
 	"github.com/aeralia/conversion/conversion"
 	"github.com/aeralia/http_binder/source"
+	"github.com/aeralia/validator/validator"
 	"github.com/aeralia/value/container"
 )
 
-type Setter func(Binder, container.KeyValueGetter) error
+//type Option[Field any] func(BinderOption[Field])
 
-type Binder /*[Container any] */ interface {
-	//AppendConvertibles([]conversion.Convertible)
-	//IsReceiving(Type source.Source) bool
-	//ForType(Type source.Source) ([]Binder /*[Container]*/, bool)
+//type Setter func(Binder, container.KeyValueGetter) error
+
+type Binder[Container any] interface {
+	//AddConvertibles([]conversion.Convertible)
+	//IsReceiving(Type source.Type) bool
+	//ForType(Type source.Type) ([]Binder /*[Container]*/, bool)
 	//Set(container *Container, v container.KeyValueGetter) (bool, error)
 	//Set(source BinderSource, v container.KeyValueGetter) (bool, error)
 	//SetOption(options ...Opt)
 	//CreateSetter([]conversion.Convertible) Setter
 	//Initialize()
-	Initialize(Type source.Source, convertibles conversion.Convertibles) []Binder
-	SetToBinder(b Binder, v container.KeyValueGetter, suffix ...any) error
+	//Initialize(Type option.Type, convertibles conversion.Convertibles) []Binder
+	//SetToBinder(b Binder, v container.KeyValueGetter, suffix ...any) error
+	ForType(src source.Type) Binder[Container]
+	AddSource(source ...source.Source) Binder[Container]
+	AddConvertible(source ...conversion.Convertible) Binder[Container]
+	Set(c *Container, v container.Getter, suffix ...any) (ok bool, err error)
+	GetValue(v container.Getter, suffix ...any) (data container.Getter, ok bool, err error)
+
+	//Get() any
+	//Build(src source.Source) (result []executor.Executor)
 }
 
-type BinderGet[Field any] /*[Container any] */ interface {
-	Binder
-	//Get(v container.KeyValueGetter, suffix ...any) (res Field, _ bool, _ error)
-	SetTo(res *Field, v container.KeyValueGetter, suffix ...any) (_ bool, _ error)
+type BinderOption[T any, Container any] /*[Container any] */ interface {
+	Binder[Container]
+	//AddConvertibles([]conversion.Convertible)
+	//IsReceiving(Type source.Type) bool
+	//ForType(Type source.Type) ([]Binder /*[Container]*/, bool)
+	//Set(container *Container, v container.KeyValueGetter) (bool, error)
+	//Set(source BinderSource, v container.KeyValueGetter) (bool, error)
+	//SetOption(options ...Opt)
+	//CreateSetter([]conversion.Convertible) Setter
+	//Initialize()
+	//Initialize(Type option.Type, convertibles conversion.Convertibles) []Binder
+	//SetToBinder(b Binder, v container.KeyValueGetter, suffix ...any) error
+	AddConversion(conversion ...conversion.Conversion[T]) BinderOption[T, Container]
+	//AddOption(opts ...Option[Field]) Binder[Container]
+	SetDefaults(def T) BinderOption[T, Container]
+	SetValidators(validators ...validator.Validator[T]) BinderOption[T, Container]
+	Validators() validator.Validators[T]
+
+	Convert(data any) (result T, err error)
+	Validate(value T) (err error)
+	Default() (T, bool)
+	SetField(c *T, v container.Getter, defaults bool, suffix ...any) (ok bool, err error)
+	//Get(v container.Getter, defaults bool, suffix ...any) (T, bool, error)
+	//Get() any
+	//Build(src source.Source) (result []executor.Executor)
 }
+
+//type BinderGet[Field any] /*[Container any] */ interface {
+//	Binder
+//	//Get(v container.KeyValueGetter, suffix ...any) (res Field, _ bool, _ error)
+//	//SetTo(res *Field, v container.KeyValueGetter, suffix ...any) (_ bool, _ error)
+//}

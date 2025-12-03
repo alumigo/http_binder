@@ -1,21 +1,19 @@
 package source
 
-import "github.com/aeralia/value/container"
+type Type string
 
-type Source string
+const SourceMethod Type = "method"
+const SourcePath Type = "path"
+const SourceHeader Type = "header"
+const SourceQuery Type = "query"
+const SourceBody Type = "body"
 
-const SourceMethod Source = "method"
-const SourcePath Source = "path"
-const SourceHeader Source = "header"
-const SourceQuery Source = "query"
-const SourceBody Source = "body"
-
-func (receiver Source) IsReceiving(src Source) bool {
+func (receiver Type) IsReceiving(src Type) bool {
 
 	return receiver == src
 }
 
-var Sources = []Source{
+var Types = []Type{
 	SourceMethod,
 	SourcePath,
 	SourceHeader,
@@ -23,9 +21,9 @@ var Sources = []Source{
 	SourceBody,
 }
 
-type BinderSource interface {
-	IsReceiving(Type Source) bool
-	ForType(Type Source) (BinderSource, bool)
-	Source() Source
-	Get(src container.Getter, suffix ...any) (container.Getter, bool, error)
-}
+//type BinderSource interface {
+//	IsReceiving(Type Type) bool
+//	ForType(Type Type) (BinderSource, bool)
+//	Type() Type
+//	Get(src container.Getter, suffix ...any) (container.Getter, bool, error)
+//}
