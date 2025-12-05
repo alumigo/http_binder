@@ -9,10 +9,11 @@ type Source interface {
 	//Get(value container.Getter) error
 	//TypeFilter(source.Type) Type
 
-	//TypeFilter(Type Type) ([]Source, bool)
-	Source() Type // ([]Source, bool)
+	ForType(Type Type) ([]Source, bool)
+	//Total() (result uint32)
+	//Source() Type // ([]Source, bool)
 	//Type() Type
-	Get(src container.Getter, suffix ...any) (container.Getter, bool, error)
+	Get(src container.Getter, suffix []any) (container.Getter, bool, error)
 }
 
 //

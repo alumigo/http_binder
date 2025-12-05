@@ -28,7 +28,7 @@ func BenchmarkTestDef(b *testing.B) {
 	b.ResetTimer()
 	for i := 0; i < b.N; i++ {
 
-		a := func() *A {
+		a := func(a []string) *A {
 			return NewA([]string{"a", "b", "c", "e", "f", "g", "h", "i"})
 		}
 		_ = a
@@ -47,7 +47,7 @@ func BenchmarkTestDefCapture(b *testing.B) {
 
 		capture := []string{"a", "b", "c", "e", "f", "g", "h", "i"}
 
-		a := func() *A {
+		a := func(a []string) *A {
 			return NewA(capture)
 		}
 		_ = a

@@ -1,14 +1,14 @@
 package factory
 
 import (
-	"github.com/aeralia/http_binder/binder"
+	"github.com/aeralia/http_binder/bindable"
 )
 
-type Binder[Type binder.Bindable[T], T any] struct {
+type Binder[Type bindable.Bindable[T], T any] struct {
 	Factory func() Type
 }
 
-func NewBinder[Type binder.Bindable[T], T any](
+func NewBinder[Type bindable.Bindable[T], T any](
 	fn func() Type,
 ) *Binder[Type, T] {
 	result := &Binder[Type, T]{

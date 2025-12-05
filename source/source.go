@@ -2,8 +2,11 @@ package source
 
 type Type string
 
+const SourceEnvironment = "environment"
+
 const SourceMethod Type = "method"
 const SourcePath Type = "path"
+
 const SourceHeader Type = "header"
 const SourceQuery Type = "query"
 const SourceBody Type = "body"

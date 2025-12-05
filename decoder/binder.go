@@ -4,6 +4,7 @@ import (
 	"net/http"
 
 	"github.com/aeralia/conversion/conversion"
+	"github.com/aeralia/http_binder/bindable"
 	"github.com/aeralia/http_binder/binder"
 	"github.com/aeralia/http_binder/source"
 	"github.com/aeralia/http_server/decoder"
@@ -17,7 +18,7 @@ type BinderBinder[Target any] struct {
 	Convertibles conversion.Convertibles
 }
 
-type Binder[Target binder.Bindable[T], T any] struct {
+type Binder[Target bindable.Bindable[T], T any] struct {
 	decoder.Decoder[func(accessor.KeyValueGetter) error]
 	parsers []conversion.Convertible
 	//binders binder.Binders[Target]
@@ -25,7 +26,7 @@ type Binder[Target binder.Bindable[T], T any] struct {
 	types   source.Type
 }
 
-func NewBinder[Target binder.Bindable[T], T any](
+func NewBinder[Target bindable.Bindable[T], T any](
 	types source.Type,
 	decoder decoder.Decoder[func(accessor.KeyValueGetter) error],
 	convertable []conversion.Convertible,

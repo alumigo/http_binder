@@ -1,106 +1,73 @@
 package binder
 
 import (
+	"github.com/aeralia/http_binder/option"
 	"github.com/aeralia/http_binder/source"
-	"github.com/aeralia/number/number"
 	"github.com/aeralia/value/container"
 )
 
-type Primitive[Field number.Number | bool | string | rune, Container any] struct {
-	bind func(*Container) *Field
-	*Base[Field, Container]
-	//opt func() (source.Source, option.Option[Field])
+type Primitive[Field any] struct {
+	value     *Field
+	optionFn  func(option.Option[Field])
+	processor option.Processor[Field]
 }
 
-func NewPrimitive[Field number.Number | bool | string | rune, Container any](
-	bind func(*Container) *Field,
-	src ...source.Source,
-) *Primitive[Field, Container] {
+func NewPrimitive[Field any](
+	value *Field,
+	option func(option.Option[Field]),
+) *Primitive[Field] {
+	return &Primitive[Field]{
+		value:    value,
+		optionFn: option,
+	}
+}
 
-	result := &Primitive[Field, Container]{
-		bind: bind,
+func (this *Primitive[Field]) Build(src source.Type, optionFn func(option.BaseOption)) (Executor, bool) {
+
+	opt := option.NewBase[Field]()
+
+	if this.optionFn != nil {
+		this.optionFn(opt)
+		this.optionFn = nil
 	}
 
-	result.Base = NewBase[Field, Container](result, src)
-	return result
-}
-
-func (b *Primitive[Field, Container]) ForType(src source.Type) Binder[Container] {
-
-	base := b.Base.ForType(src)
-	if base == nil {
-		return nil
+	if optionFn != nil {
+		optionFn(opt)
 	}
 
-	clone := *b
-	clone.Base = base
-	return &clone
-
+	var ok bool
+	this.processor, ok = opt.ForType(src)
+	return this, ok
 }
 
-func (b *Primitive[Field, Container]) SetField(field *Field, v container.Getter, defaults bool, suffix ...any) (ok bool, err error) {
+func (this *Primitive[Field]) Get() *Field {
 
-	var result Field
-	var data container.Getter
-	data, ok, err = b.Base.sources.GetValue(v, suffix...)
+	return this.value
+}
+
+func (this *Primitive[T]) Set(c Binder, v container.Getter, suffix []any) (bool, error) {
+
+	binderT, ok := c.(BinderT[T])
+	if !ok {
+		panic("binder type error")
+	}
+
+	cont, ok, err := this.processor.GetValue(v, suffix)
+	if !ok || err != nil {
+		return ok, err
+	}
+
+	var value T
+	value, ok, err = this.processor.Convert(cont.Get())
+	if !ok || err != nil {
+		return ok, err
+	}
+
+	err = this.processor.Validate(value)
 	if err != nil {
-		return
+		return false, err
 	}
 
-	if ok {
-
-		result, err = b.Convert(data.Get())
-		ok = err == nil
-		if !ok {
-			return
-		}
-
-	} else {
-
-		if !defaults {
-			return
-		}
-
-		result, ok = b.Default()
-		if !ok {
-			return
-		}
-	}
-
-	err = b.Validate(result)
-	*field = result
-	return err == nil, err
-}
-
-//func (b *Primitive[Field, Container]) Get(v container.Getter, defaults bool, suffix ...any) (result Field, ok bool, err error) {
-//
-//	var data container.Getter
-//	data, ok, err = b.Base.sources.GetValue(v, suffix...)
-//	if err != nil {
-//		return
-//	}
-//	if !ok {
-//		if defaults {
-//			result, ok = b.Default()
-//		}
-//		return
-//	}
-//
-//	result, err = b.Convert(data.Get())
-//	if err != nil {
-//		return
-//	}
-//
-//	err = b.Validate(result)
-//	if err != nil {
-//		return
-//	}
-//
-//	return
-//}
-
-func (b *Primitive[Field, Container]) Set(c *Container, v container.Getter, suffix ...any) (ok bool, err error) {
-
-	return b.SetField(b.bind(c), v, true, suffix...)
-
+	*binderT.Get() = value
+	return false, nil
 }

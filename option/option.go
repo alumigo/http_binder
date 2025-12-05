@@ -1,46 +1,28 @@
 package option
 
 import (
+	"github.com/aeralia/conversion/conversion"
+	"github.com/aeralia/http_binder/source"
+	"github.com/aeralia/validator/validator"
 	"github.com/aeralia/value/container"
 )
 
-type Param[T any] struct {
-	Source container.Getter
-	Raw    Value[any]
-	Data   Value[T]
-}
-type Value[T any] struct {
-	Value T
-	IsSet bool
+type BaseOption interface {
+	Convertibles(convertibles ...conversion.Convertible)
+	Source(convertibles ...source.Source)
 }
 
-//type Option[T any] interface {
-//	Flatten() []Option[T]
-//}
+type Option[Type any] interface {
+	BaseOption
 
-//type Conversion[T any] interface {
-//	Option[T]
-//	conversion.Conversion[T]
-//}
+	Conversion(convertibles ...conversion.Conversion[Type])
+	Validators(validator ...validator.Validator[Type])
+}
 
-//type Conversion[T any] interface {
-//	Option[T]
-//	conversion.Conversion[T]
-//}
-
-//type Initialize[T any] interface {
-//	Option[T]
-//	Initialize(data *Param[T])
-//}
-//
-//type BeforeSet[T any] interface {
-//	Option[T]
-//	BeforeSet(data *Param[T]) error
-//}
-//
-//type AfterSet[T any] interface {
-//	Option[T]
-//	AfterSet(data *Param[T]) error
-//}
-
-// -----------
+type Processor[Type any] interface {
+	Option[Type]
+	ForType(source.Type) (Processor[Type], bool)
+	GetValue(v container.Getter, suffix []any) (data container.Getter, ok bool, err error)
+	Validate(validator Type) error
+	Convert(value any) (result Type, ok bool, err error)
+}

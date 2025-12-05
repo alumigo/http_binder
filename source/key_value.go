@@ -17,26 +17,22 @@ func NewKeyValue(source Type, keys []any) *KeyValue {
 	}
 }
 
-func (this *KeyValue) TypeFilter(T Type) ([]Source, bool) {
+//func (this *KeyValue) Total() (result uint32) {
+//
+//	return 1
+//}
 
-	if this.IsReceiving(T) {
+func (this *KeyValue) ForType(T Type) ([]Source, bool) {
+
+	if this.source.IsReceiving(T) {
+
 		return []Source{this}, true
 	}
 
 	return nil, false
 }
 
-func (this *KeyValue) Source() Type {
-
-	return this.source
-}
-
-func (this *KeyValue) IsReceiving(src Type) bool {
-
-	return this.source.IsReceiving(src)
-}
-
-func (this *KeyValue) Get(con container.Getter, suffix ...any) (container.Getter, bool, error) {
+func (this *KeyValue) Get(con container.Getter, suffix []any) (container.Getter, bool, error) {
 
 	keyValue, ok := con.(container.KeyValueGetter)
 	if !ok {

@@ -1,38 +1,39 @@
 package option
 
-import (
-	"github.com/aeralia/conversion/conversion"
-	"github.com/aeralia/http_binder/executor"
-)
-
-type Conversion[T any] struct {
-	conversion.Conversions[T]
-}
-
-func NewConversion[T any](
-	conversions conversion.Conversions[T],
-) *Conversion[T] {
-	return &Conversion[T]{
-		Conversions: conversions,
-	}
-
-}
-
-func (this *Conversion[T]) Apply(executor executor.Executor[T]) {
-
-	executor.AddConvertibles([]conversion.Convertible(this.Conversions))
-}
-
-func (this *Conversion[T]) BeforeSet(data *Param[T]) error {
-
-	if !data.Raw.IsSet {
-		return nil
-	}
-
-	result, ok, err := this.Conversions.Convert(data.Raw.Value)
-	if ok && err == nil {
-		data.Raw.Value = result
-	}
-
-	return err
-}
+//
+//import (
+//	"github.com/aeralia/conversion/conversion"
+//	"github.com/aeralia/http_binder/executor"
+//)
+//
+//type Conversion[T any] struct {
+//	conversion.Conversions[T]
+//}
+//
+//func NewConversion[T any](
+//	conversions conversion.Conversions[T],
+//) *Conversion[T] {
+//	return &Conversion[T]{
+//		Conversions: conversions,
+//	}
+//
+//}
+//
+//func (this *Conversion[T]) Apply(executor executor.Executor[T]) {
+//
+//	executor.AddConvertibles([]conversion.Convertible(this.Conversions))
+//}
+//
+//func (this *Conversion[T]) BeforeSet(data *Param[T]) error {
+//
+//	if !data.Raw.IsSet {
+//		return nil
+//	}
+//
+//	result, ok, err := this.Conversions.Convert(data.Raw.Value)
+//	if ok && err == nil {
+//		data.Raw.Value = result
+//	}
+//
+//	return err
+//}
