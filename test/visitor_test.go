@@ -493,7 +493,7 @@ func (self *visitorNodeDiffTest) debugStack() string {
 		} else if self.stk[i].Object != nil {
 			buf.WriteString("Object")
 		} else {
-			fmt.Fprintf(&buf, "Key(%q)", self.stk[i].ObjectKey)
+			fmt.Fprintf(&buf, "GetKey(%q)", self.stk[i].ObjectKey)
 		}
 	}
 	buf.WriteString("]")

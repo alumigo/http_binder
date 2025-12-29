@@ -37,9 +37,9 @@ package binder
 //
 //}
 //
-//func (b *BindInput[Field, Container]) ForType(src source.Type) Binder[Container] {
+//func (b *BindInput[Field, Container]) TypedForParameter(src source.Type) Binder[Container] {
 //
-//	base := b.Primitive.ForType(src)
+//	base := b.Primitive.TypedForParameter(src)
 //	if base == nil {
 //		return nil
 //	}
@@ -73,7 +73,7 @@ package binder
 //		}
 //		if ok {
 //
-//			//err = validator.NewSliceItem(b.item.Validators()).Validate(result)
+//			//err = validator.NewSliceItem(b.item.GetValidators()).Validate(result)
 //			//if err != nil {
 //			//	return nil, false, err
 //			//}

@@ -26,7 +26,7 @@ var Types = []Type{
 
 //type BinderSource interface {
 //	IsReceiving(Type Type) bool
-//	ForType(Type Type) (BinderSource, bool)
+//	TypedForParameter(Type Type) (BinderSource, bool)
 //	Type() Type
 //	Get(src container.Getter, suffix ...any) (container.Getter, bool, error)
 //}

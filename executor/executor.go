@@ -10,7 +10,7 @@ type Executor[T any] interface {
 	AddConvertibles(convertibles []conversion.Convertible)
 	AddValidator(validators validator.Validators[T])
 
-	//AddConvertibles(convertibles conversion.Convertibles)
+	//AddConvertibles(convertibles conversion.GetConvertibles)
 	//Set(dest any, v container.Getter, suffix ...any) error
 }
 

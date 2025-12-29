@@ -19,7 +19,7 @@ type Source interface {
 //
 //type OptionReceiver struct {
 //	Type      Sources
-//	Conversions conversion.Convertibles
+//	Conversions conversion.GetConvertibles
 //}
 //
 //func NewOptionReceiver(source OptionFn) *OptionReceiver {
@@ -35,9 +35,9 @@ type Source interface {
 //	this.Conversions = append(this.Conversions, cov...)
 //}
 //
-//func (this *OptionReceiver) ForType(Type option.Type) ([]BinderSource, conversion.Convertibles, bool) {
+//func (this *OptionReceiver) TypedForParameter(Type option.Type) ([]BinderSource, conversion.GetConvertibles, bool) {
 //
-//	src, ok := this.Type.ForType(Type)
+//	src, ok := this.Type.TypedForParameter(Type)
 //
 //	if !ok {
 //		return nil, nil, false
@@ -55,9 +55,9 @@ type Source interface {
 //
 //	conversions := conversion.Conversions[Field]{}
 //
-//	if this.Conversion != nil {
+//	if this.GetConversion != nil {
 //
-//		conversions = append(conversions, this.Conversion()...)
+//		conversions = append(conversions, this.GetConversion()...)
 //	}
 //
 //	conversions = conversions.AddConvertibles(cov)

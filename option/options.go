@@ -17,10 +17,10 @@ package option
 ////	})
 ////}
 //
-//func (this Options) Convertibles(convertibles ...conversion.Convertible) Option {
+//func (this Options) GetConvertibles(convertibles ...conversion.Convertible) Option {
 //
 //	for _, o := range this {
-//		o.Convertibles(convertibles...)
+//		o.GetConvertibles(convertibles...)
 //	}
 //	return this
 //}

@@ -6,25 +6,25 @@ package option
 //	"github.com/aeralia/http_binder/executor"
 //)
 //
-//type Conversion[T any] struct {
+//type GetConversion[T any] struct {
 //	conversion.Conversions[T]
 //}
 //
 //func NewConversion[T any](
 //	conversions conversion.Conversions[T],
-//) *Conversion[T] {
-//	return &Conversion[T]{
+//) *GetConversion[T] {
+//	return &GetConversion[T]{
 //		Conversions: conversions,
 //	}
 //
 //}
 //
-//func (this *Conversion[T]) Apply(executor executor.Executor[T]) {
+//func (this *GetConversion[T]) Apply(executor executor.Executor[T]) {
 //
 //	executor.AddConvertibles([]conversion.Convertible(this.Conversions))
 //}
 //
-//func (this *Conversion[T]) BeforeSet(data *Param[T]) error {
+//func (this *GetConversion[T]) BeforeSet(data *Param[T]) error {
 //
 //	if !data.Raw.IsSet {
 //		return nil

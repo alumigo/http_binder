@@ -9,18 +9,18 @@ package source
 //	this.Conversions = arrutil.CloneSlice(this.Conversions.AddConvertibles(cov))
 //}
 //
-//func (this *optionFn[Field]) ForType(Type Type) (BinderSource, bool) {
+//func (this *optionFn[Field]) TypedForParameter(Type Type) (BinderSource, bool) {
 //
-//	return this.Type.ForType(Type)
+//	return this.Type.TypedForParameter(Type)
 //}
 
 //func (this *optionFn[Field]) CreateSetter(cov []conversion.Convertible) (conversion.Conversions[Field], source.BinderSource) {
 //
 //	conversions := conversion.Conversions[Field]{}
 //
-//	if this.Conversion != nil {
+//	if this.GetConversion != nil {
 //
-//		conversions = append(conversions, this.Conversion()...)
+//		conversions = append(conversions, this.GetConversion()...)
 //	}
 //
 //	conversions = conversions.AddConvertibles(cov)

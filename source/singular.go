@@ -17,7 +17,7 @@ package source
 //	}
 //}
 //
-//func (this Singular) ForType(Type option.Type) (BinderSource, bool) {
+//func (this Singular) TypedForParameter(Type option.Type) (BinderSource, bool) {
 //
 //	return this, this.IsReceiving(Type)
 //

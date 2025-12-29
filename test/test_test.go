@@ -69,7 +69,7 @@ func NewA(val []string) *A {
 //
 //}
 
-//func ArrayAssert[T any](conversions []conversion.Conversion[T]) []conversion.Convertible {
+//func ArrayAssert[T any](conversions []conversion.GetConversion[T]) []conversion.Convertible {
 //
 //	return []conversion.Convertible(conversions)
 //}

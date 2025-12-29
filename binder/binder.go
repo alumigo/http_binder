@@ -14,15 +14,15 @@ type Binder interface {
 	Build(source source.Source, option func(baseOption option2.BaseOption))
 	//AddConvertibles([]conversion.Convertible)
 	//IsReceiving(Type source.Type) bool
-	//ForType(Type source.Type) ([]Binder /*[Container]*/, bool)
+	//TypedForParameter(Type source.Type) ([]Binder /*[Container]*/, bool)
 	//Set(container *Container, v container.KeyValueGetter) (bool, error)
 	//Set(source BinderSource, v container.KeyValueGetter) (bool, error)
 	//SetOption(options ...Opt)
 	//CreateSetter([]conversion.Convertible) Setter
 	//Initialize()
-	//Initialize(Type processor.Type, convertibles conversion.Convertibles) []Binder
+	//Initialize(Type processor.Type, convertibles conversion.GetConvertibles) []Binder
 	//SetToBinder(b Binder, v container.KeyValueGetter, suffix ...any) error
-	//ForType(src source.Type) Binder[Container]
+	//TypedForParameter(src source.Type) Binder[Container]
 	//AddSource(source ...source.Source) Binder[Container]
 	//AddConvertible(source ...conversion.Convertible) Binder[Container]
 	//Set(c *Container, v container.Getter, suffix ...any) (ok bool, err error)
@@ -37,7 +37,7 @@ type Binder interface {
 type BinderT[T any] interface {
 	//AddConvertibles([]conversion.Convertible)
 	//IsReceiving(Type source.Type) bool
-	//ForType(Type source.Type) ([]Binder /*[Container]*/, bool)
+	//TypedForParameter(Type source.Type) ([]Binder /*[Container]*/, bool)
 	//Set(container *Container, v container.KeyValueGetter) (bool, error)
 	//Set(source BinderSource, v container.KeyValueGetter) (bool, error)
 	//SetOption(options ...Opt)
@@ -45,7 +45,7 @@ type BinderT[T any] interface {
 	//Initialize()
 	//Initialize(Type processor.Type, convertibles conversion.Convertibles) []Binder
 	//SetToBinder(b Binder, v container.KeyValueGetter, suffix ...any) error
-	//ForType(src source.Type) Binder[Container]
+	//TypedForParameter(src source.Type) Binder[Container]
 	//AddSource(source ...source.Source) Binder[Container]
 	//AddConvertible(source ...conversion.Convertible) Binder[Container]
 	//Set(c *Container, v container.Getter, suffix ...any) (ok bool, err error)
@@ -64,19 +64,19 @@ type BinderOption[T any, Container any] /*[Container any] */ interface {
 	//Binder[Container]
 	//AddConvertibles([]conversion.Convertible)
 	//IsReceiving(Type source.Type) bool
-	//ForType(Type source.Type) ([]Binder /*[Container]*/, bool)
+	//TypedForParameter(Type source.Type) ([]Binder /*[Container]*/, bool)
 	//Set(container *Container, v container.KeyValueGetter) (bool, error)
 	//Set(source BinderSource, v container.KeyValueGetter) (bool, error)
 	//SetOption(options ...Opt)
 	//CreateSetter([]conversion.Convertible) Setter
 	//Initialize()
-	//Initialize(Type processor.Type, convertibles conversion.Convertibles) []Binder
+	//Initialize(Type processor.Type, convertibles conversion.GetConvertibles) []Binder
 	//SetToBinder(b Binder, v container.KeyValueGetter, suffix ...any) error
-	//AddConversion(conversion ...conversion.Conversion[T]) BinderOption[T, Container]
+	//AddConversion(conversion ...conversion.GetConversion[T]) BinderOption[T, Container]
 	//AddOption(opts ...Option[Field]) Binder[Container]
 	//SetDefaults(def T) BinderOption[T, Container]
 	//SetValidators(validators ...validator.Validator[T]) BinderOption[T, Container]
-	//Validators() validator.Validators[T]
+	//GetValidators() validator.GetValidators[T]
 	//
 	//Convert(data any) (result T, err error)
 	//Validate(value T) (err error)

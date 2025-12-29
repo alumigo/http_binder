@@ -60,7 +60,7 @@ func (s *Binder[Target, T]) Initialize(target Target) error {
 		//	e.AddConvertibles(s.parsers)
 		//}
 
-		//b, ok := bind.ForType(s.types)
+		//b, ok := bind.TypedForParameter(s.types)
 		//	b.AddConvertibles(s.parsers)
 		s.binders = append(s.binders, lo.Entry[int, binder.Binder[T]]{
 			Key:   i,

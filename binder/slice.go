@@ -9,7 +9,7 @@ package binder
 //	"github.com/aeralia/value/container"
 //)
 //
-//type Slice[Field, Container any] struct {
+//type slice[Field, Container any] struct {
 //	bind func(*Container) *[]Field
 //	item BinderOption[Field, Field]
 //	*Primitive[[]Field, Container]
@@ -20,9 +20,9 @@ package binder
 //	bind func(*Container) *[]Field,
 //	item BinderOption[Field, Field],
 //	src ...source.Source,
-//) *Slice[Field, Container] {
+//) *slice[Field, Container] {
 //
-//	result := &Slice[Field, Container]{
+//	result := &slice[Field, Container]{
 //		bind: bind,
 //		item: item,
 //	}
@@ -32,13 +32,13 @@ package binder
 //
 //}
 //
-////func (b *Slice[Field, Container]) AddSource(sources ...source.Source) Binder[Container] {
+////func (b *slice[Field, Container]) AddSource(sources ...source.Source) Binder[Container] {
 ////
 ////	b.Primitive.AddSource(sources...)
 ////	return b
 ////}
 ////
-////func (b *Slice[Field, Container]) AddConvertible(convertible ...conversion.Convertible) Binder[Container] {
+////func (b *slice[Field, Container]) AddConvertible(convertible ...conversion.Convertible) Binder[Container] {
 ////
 ////	c := conversion.Conversions[[]Field]{}
 ////
@@ -46,33 +46,33 @@ package binder
 ////	return b
 ////}
 ////
-////func (b *Slice[Field, Container]) AddConversion(conversion ...conversion.Conversion[[]Field]) Binder[Container] {
+////func (b *slice[Field, Container]) AddConversion(conversion ...conversion.GetConversion[[]Field]) Binder[Container] {
 ////
 ////	b.Primitive.AddConversion(conversion...)
 ////	return b
 ////}
 //
-////func (b *Slice[Field, Container]) AddOption(opts ...Option[Field]) Binder[Container] {
+////func (b *slice[Field, Container]) AddOption(opts ...Option[Field]) Binder[Container] {
 ////
 ////	b.AddOption(opts...)
 ////	return b
 ////}
 //
-////func (b *Slice[Field, Container]) SetDefaults(def Field) Binder[Container] {
+////func (b *slice[Field, Container]) SetDefaults(def Field) Binder[Container] {
 ////
 ////	b.SetDefaults(def)
 ////	return b
 ////}
 ////
-////func (b *Slice[Field, Container]) SetValidators(validators ...validator.Validator[Field]) Binder[Container] {
+////func (b *slice[Field, Container]) SetValidators(validators ...validator.Validator[Field]) Binder[Container] {
 ////
 ////	b.SetValidators(validators...)
 ////	return b
 ////}
 //
-//func (b *Slice[Field, Container]) ForType(src source.Type) Binder[Container] {
+//func (b *slice[Field, Container]) TypedForParameter(src source.Type) Binder[Container] {
 //
-//	base := b.Primitive.ForType(src)
+//	base := b.Primitive.TypedForParameter(src)
 //	if base == nil {
 //		return nil
 //	}
@@ -91,7 +91,7 @@ package binder
 //
 //}
 //
-//func (b *Slice[Field, Container]) SetFieldConversion(field *[]Field, v container.Getter, suffix ...any) (ok bool, err error) {
+//func (b *slice[Field, Container]) SetFieldConversion(field *[]Field, v container.Getter, suffix ...any) (ok bool, err error) {
 //
 //	var value container.Getter
 //	{
@@ -109,7 +109,7 @@ package binder
 //		}
 //	}
 //
-//	err = validator.NewSliceItem(b.item.Validators()).Validate(result)
+//	err = validator.NewSliceItem(b.item.GetValidators()).Validate(result)
 //	if err != nil {
 //		return false, err
 //	}
@@ -124,7 +124,7 @@ package binder
 //	return
 //}
 //
-//func (b *Slice[Field, Container]) SetFieldIterate(field *[]Field, v container.Getter, suffix ...any) (ok bool, err error) {
+//func (b *slice[Field, Container]) SetFieldIterate(field *[]Field, v container.Getter, suffix ...any) (ok bool, err error) {
 //
 //	var cont container.Getter
 //	cont, ok, err = b.binder.GetValue(v)
@@ -165,7 +165,7 @@ package binder
 //
 //	return
 //}
-//func (b *Slice[Field, Container]) SetField(field *[]Field, v container.Getter, defaults bool, suffix ...any) (ok bool, err error) {
+//func (b *slice[Field, Container]) SetField(field *[]Field, v container.Getter, defaults bool, suffix ...any) (ok bool, err error) {
 //
 //	//var itemOks bool
 //	//var result []Field
@@ -190,7 +190,7 @@ package binder
 //		return
 //	}
 //
-//	err = validator.NewSliceItem(b.item.Validators()).Validate(def)
+//	err = validator.NewSliceItem(b.item.GetValidators()).Validate(def)
 //	if err != nil {
 //		return
 //	}
@@ -199,7 +199,7 @@ package binder
 //	return
 //}
 //
-//func (b *Slice[Field, Container]) Get(v container.Getter, defaults bool, suffix ...any) ([]Field, bool, error) {
+//func (b *slice[Field, Container]) Get(v container.Getter, defaults bool, suffix ...any) ([]Field, bool, error) {
 //
 //	var result []Field
 //	// conversion mode
@@ -222,7 +222,7 @@ package binder
 //		}
 //		if ok {
 //
-//			err = validator.NewSliceItem(b.item.Validators()).Validate(result)
+//			err = validator.NewSliceItem(b.item.GetValidators()).Validate(result)
 //			if err != nil {
 //				return nil, false, err
 //			}
@@ -278,7 +278,7 @@ package binder
 //	return result, itemOks, nil
 //}
 //
-//func (b *Slice[Field, Container]) Set(c *Container, v container.Getter, suffix ...any) (ok bool, err error) {
+//func (b *slice[Field, Container]) Set(c *Container, v container.Getter, suffix ...any) (ok bool, err error) {
 //
 //	return b.SetField(b.bind(c), v, true, suffix...)
 //
@@ -324,7 +324,7 @@ package binder
 ////	"github.com/gookit/goutil/arrutil"
 ////)
 ////
-////type Slice[Field any] struct {
+////type slice[Field any] struct {
 ////	field    *[]Field
 ////	b        BinderGet[Field]
 ////	optionFn func() source.OptionFn
@@ -335,11 +335,11 @@ package binder
 ////	bind *[]Field,
 ////	value BinderGet[Field],
 ////	processor func() source.OptionFn,
-////) *Slice[Field] {
+////) *slice[Field] {
 ////
 ////	//NewSlice[Field]()
 ////
-////	fn := &Slice[Field]{
+////	fn := &slice[Field]{
 ////		field:    bind,
 ////		optionFn: processor,
 ////		b:        value,
@@ -355,22 +355,22 @@ package binder
 ////	return fn
 ////}
 ////
-//////func (this *Slice[Field]) IsReceiving(Type source.Source) bool {
+//////func (this *slice[Field]) IsReceiving(Type source.Source) bool {
 //////
 //////	return true
 //////
 //////}
 ////
-//////func (this *Slice[Field]) Initialize() {
+//////func (this *slice[Field]) Initialize() {
 //////
 //////	//this.value.Initialize(cov)
 //////}
 ////
-////func (this *Slice[Field]) Initialize(Type processor.Source, convertibles conversion.Convertibles) (result []Binder) {
+////func (this *slice[Field]) Initialize(Type processor.Source, convertibles conversion.GetConvertibles) (result []Binder) {
 ////
 ////	options := source.NewOptionReceiver(this.optionFn())
 ////
-////	sources, converts, ok := options.ForType(Type)
+////	sources, converts, ok := options.TypedForParameter(Type)
 ////	if !ok {
 ////		return nil
 ////	}
@@ -389,7 +389,7 @@ package binder
 ////
 ////		for _, subBinder := range subBinders {
 ////
-////			result = append(result, &Slice[Field]{
+////			result = append(result, &slice[Field]{
 ////				field: nil,
 ////				b:     subBinder.(BinderGet[Field]),
 ////				options: &source.Option[Field]{
@@ -406,7 +406,7 @@ package binder
 ////	//
 ////	//	return lo.Map(subBinders, func(item Binder, _ int) Binder {
 ////	//
-////	//		return &Slice[Field]{
+////	//		return &slice[Field]{
 ////	//			field: nil,
 ////	//			b:     this.b,
 ////	//			options: &source.Option[Field]{
@@ -429,14 +429,14 @@ package binder
 ////
 ////}
 ////
-//////func (this *Slice[Field]) Initialize() {
+//////func (this *slice[Field]) Initialize() {
 //////
 //////	this.optionFn = this.optionFactory()
 //////}
 ////
-////func (this *Slice[Field]) ForType(Type processor.Source) (Binder, bool) {
+////func (this *slice[Field]) TypedForParameter(Type processor.Source) (Binder, bool) {
 ////
-////	//result, ok := this.Source.ForType(Type)
+////	//result, ok := this.Source.TypedForParameter(Type)
 ////	//if !ok {
 ////	return nil, false
 ////	//}
@@ -444,7 +444,7 @@ package binder
 ////	//return NewSlice[Field](nil, result, this.Conversions, result.(BinderGet[Field])), true
 ////}
 ////
-////func (this *Slice[Field]) SetTo(dest *[]Field, v container.KeyValueGetter, suffix ...any) (_ bool, _ error) {
+////func (this *slice[Field]) SetTo(dest *[]Field, v container.KeyValueGetter, suffix ...any) (_ bool, _ error) {
 ////
 ////	currentLength := len(*dest)
 ////	destVal := *dest
@@ -484,9 +484,9 @@ package binder
 ////
 ////}
 ////
-////func (this *Slice[Field]) SetToBinder(b Binder, v container.KeyValueGetter, suffix ...any) (err error) {
+////func (this *slice[Field]) SetToBinder(b Binder, v container.KeyValueGetter, suffix ...any) (err error) {
 ////
-////	bind := b.(*Slice[Field])
+////	bind := b.(*slice[Field])
 ////	_, err = this.SetTo(bind.field, v, suffix...)
 ////	return err
 ////
