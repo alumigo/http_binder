@@ -4,95 +4,90 @@ import (
 	"net/http"
 
 	"github.com/aeralia/conversion/conversion"
-	"github.com/aeralia/http_binder/bindable"
 	"github.com/aeralia/http_binder/binder"
-	"github.com/aeralia/http_binder/source"
+	"github.com/aeralia/http_binder/parameter"
 	"github.com/aeralia/http_server/decoder"
 	accessor "github.com/aeralia/value/container"
-	"github.com/samber/lo"
 )
 
-type BinderBinder[Target any] struct {
-	Keys         []string
-	Index        int
-	Convertibles conversion.Convertibles
-}
-
-type Binder[Target bindable.Bindable[T], T any] struct {
+type Binder[T any] struct {
 	decoder.Decoder[func(accessor.KeyValueGetter) error]
-	parsers []conversion.Convertible
-	//binders binder.Binders[Target]
-	binders []lo.Entry[int, binder.Binder[T]]
-	types   source.Type
+	//parsers []conversion.Convertible
+
+	types  parameter.Parameter
+	binder binder.BinderT[T]
 }
 
-func NewBinder[Target bindable.Bindable[T], T any](
-	types source.Type,
+func NewBinder[T any](
+	types parameter.Parameter,
 	decoder decoder.Decoder[func(accessor.KeyValueGetter) error],
 	convertable []conversion.Convertible,
-) *Binder[Target, T] {
+	b binder.BinderT[T],
+) *Binder[T] {
 
-	result := &Binder[Target, T]{
+	result := &Binder[T]{
 		types:   types,
 		Decoder: decoder,
-		parsers: convertable,
+		//parsers: convertable,
+	}
+
+	binderParam, ok := b.ForParameter(types)
+	if ok {
+
+		binder.OptConvertiblesRecursive[T](convertable...)(binderParam)
+		result.binder = binderParam
 	}
 
 	return result
 }
 
-func (s *Binder[Target, T]) Unwrap() any {
-	return s.Decoder
+func (this *Binder[T]) Unwrap() any {
+	return this.Decoder
 }
 
-func (s *Binder[Target, T]) Initialize(target Target) error {
+//func (s *Binder[T]) Initialize(target T) error {
+//
+//	target.Binder(binder.OptConvertiblesRecursive[T](s.parsers...)).ForParameter()
+//
+//	for i, bind := range target.Binder(binder.OptConvertiblesRecursive[T](s.parsers...)) {
+//
+//		b := bind.ForType(s.types)
+//		if b == nil {
+//			continue
+//		}
+//
+//		b.AddConvertible(s.parsers...)
+//
+//		//for _, e := range binders {
+//		//	e.AddConvertibles(s.parsers)
+//		//}
+//
+//		//b, ok := bind.TypedForParameter(s.types)
+//		//	b.AddConvertibles(s.parsers)
+//		s.binders = append(s.binders, lo.Entry[int, binder.Binder[T]]{
+//			Key:   i,
+//			Value: b,
+//		})
+//
+//	}
+//
+//	return nil
+//}
 
-	for i, bind := range target.Binder() {
-
-		b := bind.ForType(s.types)
-		if b == nil {
-			continue
-		}
-
-		b.AddConvertible(s.parsers...)
-
-		//for _, e := range binders {
-		//	e.AddConvertibles(s.parsers)
-		//}
-
-		//b, ok := bind.TypedForParameter(s.types)
-		//	b.AddConvertibles(s.parsers)
-		s.binders = append(s.binders, lo.Entry[int, binder.Binder[T]]{
-			Key:   i,
-			Value: b,
-		})
-
-	}
-
-	return nil
-}
-
-//func (this *Binder[Target]) ForSource(source http_server_source.Type) (decoder.Decoder[Target], bool) {
+//func (this *Bindable[Target]) ForSource(source http_server_source.Type) (decoder.Decoder[Target], bool) {
 //
 //	return decoder.UtilForSource(this, source)
 //}
 
-func (s *Binder[Target, T]) Decode(req *http.Request, in T) (out T, err error) {
+func (this *Binder[T]) Decode(req *http.Request, in T) (out T, err error) {
 
-	//ptrIn := &in
+	if this.binder == nil {
+		return in, nil
+	}
 
-	//binders := in.Binder()
+	_, err = this.Decoder.Decode(req, func(value accessor.KeyValueGetter) error {
 
-	_, err = s.Decoder.Decode(req, func(value accessor.KeyValueGetter) error {
-
-		for _, values := range s.binders {
-			//for _, bind := range values.Value {
-			_, err = values.Value.Set(&in, value)
-			if err != nil {
-				panic(err)
-			}
-			//}
-		}
+		_, err = this.binder.SetT(&in, value)
 
 		return err
 	})
