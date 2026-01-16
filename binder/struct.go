@@ -42,6 +42,12 @@ func NewStruct[S any](
 
 	rValue := reflect.ValueOf(value).Elem()
 	Type := rValue.Type()
+	//
+	//Str, ok := node.NewStruct(Type)
+	//if !ok {
+	//	return nil, errors.New("type S must be a struct")
+	//}
+
 	if Type.Kind() != reflect.Struct {
 		return nil, errors.New("type S must be a struct")
 
