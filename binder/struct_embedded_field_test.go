@@ -6,7 +6,6 @@ import (
 
 	conversion_type "github.com/aeralia/conversion/type"
 	errors2 "github.com/aeralia/errors/errors"
-	"github.com/aeralia/errors/errorss"
 	"github.com/aeralia/http_binder/key"
 	"github.com/aeralia/value/container"
 	"github.com/stretchr/testify/assert"
@@ -101,7 +100,7 @@ func TestStructEmbeddedField(t *testing.T) {
 				"anonStringPtr":  "anonStringPtr",
 				"anonBooleanPtr": 1,
 			},
-			error: errorss.NewErrors([]error{
+			error: errors2.NewErrors([]error{
 				errors2.NewWithKey([]any{"anonString"}, errors2.NewTypeFromValue("", float64(0), nil)),
 				errors2.NewWithKey([]any{"anonBooleanPtr"}, errors2.NewTypeFromValue(true, float64(0), nil)),
 			}),

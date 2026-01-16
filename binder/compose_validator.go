@@ -10,18 +10,18 @@ type ComposeValidator[Type any] struct {
 	validator validator.Validators[Type]
 }
 
-func (this *ComposeValidator[Type]) GetValidator() []validator.Validator[Type] {
+func (this *ComposeValidator[Type]) GetValidator() []validator.ValidatorT[Type] {
 
 	return this.validator
 }
 
-func (this *ComposeValidator[Type]) SetValidator(validator []validator.Validator[Type]) {
+func (this *ComposeValidator[Type]) SetValidator(validator []validator.ValidatorT[Type]) {
 
 	this.validator = slices.Clip(validator)
 
 }
 
-func (this *ComposeValidator[Type]) ModifyValidator(modifier func([]validator.Validator[Type]) []validator.Validator[Type]) {
+func (this *ComposeValidator[Type]) ModifyValidator(modifier func([]validator.ValidatorT[Type]) []validator.ValidatorT[Type]) {
 
 	this.SetValidator(modifier(this.GetValidator()))
 
@@ -29,5 +29,5 @@ func (this *ComposeValidator[Type]) ModifyValidator(modifier func([]validator.Va
 
 func (this *ComposeValidator[Type]) Validate(validator Type) error {
 
-	return this.validator.Validate(validator)
+	return this.validator.ValidateT(validator)
 }

@@ -55,12 +55,12 @@ func (this *EmbeddedPtr[Struct]) Ref(c *Struct) any {
 	return reflect.ValueOf(c).Elem().Field(this.index).Addr().Interface()
 }
 
-func (this *EmbeddedPtr[Struct]) Set(c *Struct, v container.Getter, suffix Bindable) (bool, error) {
+func (this *EmbeddedPtr[Struct]) Set(c *Struct, v container.Getter, suffix Setter) (bool, error) {
 
 	return suffix.Set(this.Ref(c), v)
 }
 
-func (this *EmbeddedPtr[Struct]) SetDefault(c *Struct, suffix Bindable) (bool, error) {
+func (this *EmbeddedPtr[Struct]) SetDefault(c *Struct, suffix Setter) (bool, error) {
 
 	return suffix.SetDefault(this.Ref(c))
 

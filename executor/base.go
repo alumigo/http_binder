@@ -12,14 +12,14 @@ package executor
 //
 //type Base[Field any] struct {
 //	sources     source.Sources
-//	conversions conversion.Conversions[Field]
+//	conversions conversion.ConversionsT[Field]
 //	validators  validator.Validators[Field]
 //	defaults    *container.StdValue[Field]
 //}
 //
 //func NewBase[Field any](
 //	source source.Sources,
-//	conversions conversion.Conversions[Field],
+//	conversions conversion.ConversionsT[Field],
 //	validators validator.Validators[Field],
 //	defaults *container.StdValue[Field],
 //) *Base[Field] {
@@ -36,10 +36,10 @@ package executor
 //
 ////func (this *Base[T]) AddConvertibles(convertibles []conversion.Convertible) {
 ////
-////	this.Conversions = this.Conversions.AddConvertibles(convertibles)
+////	this.ConversionsT = this.ConversionsT.AddConvertibles(convertibles)
 ////}
 //
-//func (this *Base[Field]) Convert(data any) (result Field, err error) {
+//func (this *Base[Field]) ConvertT(data any) (result Field, err error) {
 //
 //	var ok bool
 //	result, ok = data.(Field)
@@ -49,7 +49,7 @@ package executor
 //
 //	if len(this.conversions) != 0 {
 //
-//		result, ok, err = this.conversions.Convert(data)
+//		result, ok, err = this.conversions.ConvertT(data)
 //		if ok || err != nil {
 //			return
 //		}
@@ -59,11 +59,11 @@ package executor
 //	return
 //}
 //
-//func (this *Base[Field]) Validate(value Field) (err error) {
+//func (this *Base[Field]) ValidateT(value Field) (err error) {
 //
 //	if len(this.validators) != 0 {
 //
-//		err = this.validators.Validate(value)
+//		err = this.validators.ValidateT(value)
 //		if err != nil {
 //			return
 //		}

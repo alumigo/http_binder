@@ -50,13 +50,13 @@ func (this *Embedded[Struct]) ref(target *Struct) any {
 	return reflect.ValueOf(target).Elem().Field(this.index).Addr().Interface()
 }
 
-func (this *Embedded[Struct]) Set(target *Struct, source container.Getter, bindable Bindable) (bool, error) {
+func (this *Embedded[Struct]) Set(target *Struct, source container.Getter, bindable Setter) (bool, error) {
 
 	return bindable.Set(this.ref(target), source)
 
 }
 
-func (this *Embedded[Struct]) SetDefault(target *Struct, bindable Bindable) (bool, error) {
+func (this *Embedded[Struct]) SetDefault(target *Struct, bindable Setter) (bool, error) {
 
 	return bindable.SetDefault(this.ref(target))
 

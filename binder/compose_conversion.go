@@ -7,49 +7,49 @@ import (
 )
 
 type ComposeConversion[Type any] struct {
-	conversion conversion.Conversions[Type]
+	conversion conversion.ConversionsT[Type]
 }
 
-func (this *ComposeConversion[Type]) ModifyConversion(modifier func([]conversion.Conversion[Type]) []conversion.Conversion[Type]) {
+func (this *ComposeConversion[Type]) ModifyConversion(modifier func([]conversion.ConversionT[Type]) []conversion.ConversionT[Type]) {
 
 	this.SetConversion(modifier(this.GetConversion()))
 }
 
-func (this *ComposeConversion[Type]) ModifyConvertible(modifier func([]conversion.Convertible) []conversion.Convertible) {
+func (this *ComposeConversion[Type]) ModifyConvertible(modifier func([]conversion.Conversion) []conversion.Conversion) {
 
 	this.SetConvertibles(modifier(this.GetConvertible()))
 
 }
 
-func (this *ComposeConversion[Type]) ModifyConvertibleRecursive(modifier func([]conversion.Convertible) []conversion.Convertible) {
+func (this *ComposeConversion[Type]) ModifyConvertibleRecursive(modifier func([]conversion.Conversion) []conversion.Conversion) {
 
 	this.ModifyConvertible(modifier)
 }
 
-func (this *ComposeConversion[Type]) GetConvertible() []conversion.Convertible {
+func (this *ComposeConversion[Type]) GetConvertible() []conversion.Conversion {
 
-	return this.conversion.Convertible()
-
-}
-
-func (this *ComposeConversion[Type]) SetConvertibles(convertibles []conversion.Convertible) {
-
-	this.conversion = slices.Clip((conversion.Conversions[Type]{}).AddConvertibles(convertibles))
+	return this.conversion.Conversions()
 
 }
 
-func (this *ComposeConversion[Field]) SetConvertiblesRecursive(convertibles []conversion.Convertible) {
+func (this *ComposeConversion[Type]) SetConvertibles(convertibles []conversion.Conversion) {
+
+	this.conversion = slices.Clip((conversion.ConversionsT[Type]{}).AddConvertibles(convertibles))
+
+}
+
+func (this *ComposeConversion[Field]) SetConvertiblesRecursive(convertibles []conversion.Conversion) {
 
 	this.SetConvertibles(convertibles)
 
 }
 
-func (this *ComposeConversion[Type]) GetConversion() []conversion.Conversion[Type] {
+func (this *ComposeConversion[Type]) GetConversion() []conversion.ConversionT[Type] {
 
 	return this.conversion
 }
 
-func (this *ComposeConversion[Type]) SetConversion(convertibles []conversion.Conversion[Type]) {
+func (this *ComposeConversion[Type]) SetConversion(convertibles []conversion.ConversionT[Type]) {
 
 	this.conversion = slices.Clip(convertibles)
 
@@ -57,6 +57,6 @@ func (this *ComposeConversion[Type]) SetConversion(convertibles []conversion.Con
 
 func (this *ComposeConversion[Type]) Convert(value any) (result Type, ok bool, err error) {
 
-	return this.conversion.Convert(value)
+	return this.conversion.ConvertT(value)
 
 }

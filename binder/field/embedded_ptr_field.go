@@ -51,7 +51,7 @@ func (this *EmbeddedPtrField[Struct]) Field(f reflect.Value) reflect.Value {
 	return this.field.Field(f.Field(this.index).Elem())
 }
 
-func (this *EmbeddedPtrField[Struct]) Set(c *Struct, v container.Getter, suffix Bindable) (ok bool, err error) {
+func (this *EmbeddedPtrField[Struct]) Set(c *Struct, source container.Getter, bindable Setter) (ok bool, err error) {
 
 	field := reflect.ValueOf(c).Elem().Field(this.index)
 
@@ -67,10 +67,10 @@ func (this *EmbeddedPtrField[Struct]) Set(c *Struct, v container.Getter, suffix 
 
 	ptr := this.field.Field(target.Elem()).Addr().Interface()
 
-	if v == nil {
-		ok, err = suffix.SetDefault(ptr)
+	if source == nil {
+		ok, err = bindable.SetDefault(ptr)
 	} else {
-		ok, err = suffix.Set(ptr, v)
+		ok, err = bindable.Set(ptr, source)
 	}
 	if !ok || err != nil {
 		return ok, err
@@ -83,7 +83,7 @@ func (this *EmbeddedPtrField[Struct]) Set(c *Struct, v container.Getter, suffix 
 	return true, nil
 }
 
-func (this *EmbeddedPtrField[Struct]) SetDefault(c *Struct, suffix Bindable) (bool, error) {
+func (this *EmbeddedPtrField[Struct]) SetDefault(c *Struct, suffix Setter) (bool, error) {
 
 	return this.Set(c, nil, suffix)
 

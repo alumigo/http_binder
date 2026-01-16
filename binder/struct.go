@@ -7,7 +7,7 @@ import (
 	"slices"
 
 	"github.com/aeralia/conversion/conversion"
-	"github.com/aeralia/errors/errorss"
+	errors2 "github.com/aeralia/errors/errors"
 	"github.com/aeralia/function/function"
 	"github.com/aeralia/http_binder/binder/field"
 	"github.com/aeralia/http_binder/parameter"
@@ -22,7 +22,7 @@ type Struct[S any] struct {
 	ComposeKey[S]
 
 	types reflect.Type
-	field []*FieldAdapter[S]
+	field []SetterT[S]
 }
 
 func NewStructX[S any](
@@ -49,19 +49,15 @@ func NewStruct[S any](
 	this := &Struct[S]{
 		types: Type,
 	}
-	numField := Type.NumField()
-	_ = numField
 	fields := field.Auto[S](Type)
 
 	fieldAddress := map[string]field.Field[S]{}
 
-	fieldAddresses := []any{}
 	for _, f := range fields {
 
 		address := f.Address(rValue)
 		fieldAddress[TypeIdentifier(f.Type(), address)] = f
 
-		fieldAddresses = append(fieldAddresses, []any{address, f.Type(), f})
 	}
 
 	for i, a := range addressable {
@@ -76,14 +72,12 @@ func NewStruct[S any](
 
 	this.field = slices.Clip(this.field)
 
-	//result := NewWrapBase[S](this)
-
 	Options[S](opts).Apply(this)
 
 	return this, nil
 }
 
-func (this *Struct[S]) ModifyConvertibleRecursive(modifier func([]conversion.Convertible) []conversion.Convertible) {
+func (this *Struct[S]) ModifyConvertibleRecursive(modifier func([]conversion.Conversion) []conversion.Conversion) {
 
 	this.ComposeConversion.ModifyConvertibleRecursive(modifier)
 
@@ -91,26 +85,44 @@ func (this *Struct[S]) ModifyConvertibleRecursive(modifier func([]conversion.Con
 		f.ModifyConvertibleRecursive(modifier)
 	}
 
+	return
+
 }
 
-func (this *Struct[S]) ForParameter(param parameter.Parameter) (BinderT[S], bool) {
+func (this *Struct[S]) ForParameter(param parameter.Parameter) (Setter, bool) {
 
-	key, ok := this.ComposeKey.ForParameter(param)
-	if !ok {
+	var key ComposeKey[S]
+	var ok bool
+
+	if len(this.ComposeKey.key) > 0 {
+
+		key, ok = this.ComposeKey.ForParameter(param)
+		if !ok {
+			return nil, false
+		}
+	}
+
+	fields := arrutil.Map(this.field, func(input SetterT[S]) (target SetterT[S], find bool) {
+
+		result, oks := input.ForParameter(param)
+
+		if !oks {
+			return nil, false
+		}
+		return result.(SetterT[S]), true
+	})
+
+	if len(fields) == 0 {
 		return nil, false
 	}
 
-	arrutil.Map(this.field, func(input SetterT[S]) (target SetterT[S], find bool) {
-		result, oks := input.ForParameter(param)
-		return result, oks
-	})
-
 	self := *this
 	self.ComposeKey = key
+	self.field = slices.Clip(fields)
 	return &self, true
 }
 
-func (this *Struct[S]) SetT(target *S, source container.Getter) (ok bool, err error) {
+func (this *Struct[S]) SetValue(target *S, source container.Getter) (ok bool, err error) {
 
 	var errs []error
 	var oks bool
@@ -128,7 +140,7 @@ func (this *Struct[S]) SetT(target *S, source container.Getter) (ok bool, err er
 	}
 
 	if len(errs) > 0 {
-		return false, errorss.NewErrors(errs)
+		return false, errors2.NewErrors(errs)
 	}
 
 	if oks {
@@ -136,6 +148,11 @@ func (this *Struct[S]) SetT(target *S, source container.Getter) (ok bool, err er
 	}
 
 	return oks, nil
+}
+
+func (this *Struct[S]) SetT(target *S, source container.Getter) (ok bool, err error) {
+
+	return this.ComposeKey.SetTo(target, source, this.SetValue)
 }
 
 func (this *Struct[S]) SetDefaultT(target *S) (bool, error) {
@@ -160,6 +177,7 @@ func (this *Struct[S]) SetDefaultT(target *S) (bool, error) {
 
 	return oks, nil
 }
+
 func (this *Struct[S]) Set(target any, source container.Getter) (ok bool, err error) {
 
 	return SetTyped[S](this, target, source)

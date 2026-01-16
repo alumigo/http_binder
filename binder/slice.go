@@ -3,7 +3,6 @@ package binder
 import (
 	"github.com/aeralia/conversion/conversion"
 	"github.com/aeralia/errors/errors"
-	"github.com/aeralia/errors/errorss"
 	"github.com/aeralia/http_binder/parameter"
 	"github.com/aeralia/validator/validator"
 	"github.com/aeralia/value/container"
@@ -34,13 +33,13 @@ func NewSlice[Field any](
 
 }
 
-func (this *Slice[Field]) ModifyConvertibleRecursive(modifier func([]conversion.Convertible) []conversion.Convertible) {
+func (this *Slice[Field]) ModifyConvertibleRecursive(modifier func([]conversion.Conversion) []conversion.Conversion) {
 
 	this.ComposeConversion.ModifyConvertibleRecursive(modifier)
 	this.item.ModifyConvertibleRecursive(modifier)
 }
 
-func (this *Slice[Field]) ForParameter(param parameter.Parameter) (BinderT[[]Field], bool) {
+func (this *Slice[Field]) ForParameter(param parameter.Parameter) (Setter, bool) {
 
 	key, ok := this.ComposeKey.ForParameter(param)
 	if !ok {
@@ -56,7 +55,7 @@ func (this *Slice[Field]) SetConverted(target *[]Field, v container.Getter) (ok 
 
 	var result []Field
 
-	result, ok, err = this.conversion.Convert(v.Get())
+	result, ok, err = this.conversion.ConvertT(v.Get())
 	if err != nil {
 		return false, err
 	}
@@ -69,7 +68,7 @@ func (this *Slice[Field]) SetConverted(target *[]Field, v container.Getter) (ok 
 
 	itemValidator := this.item.GetValidator()
 	if itemValidator != nil {
-		err = validator.NewSliceItem(validator.Validators[Field](itemValidator)).Validate(result)
+		err = validator.NewSliceItem(validator.Validators[Field](itemValidator)).ValidateT(result)
 		if err != nil {
 			return false, err
 		}
@@ -86,7 +85,71 @@ func (this *Slice[Field]) SetConverted(target *[]Field, v container.Getter) (ok 
 
 }
 
-func (this *Slice[Field]) SetIterator(target *[]Field, v container.Getter) (isSet bool, err error) {
+func (this *Slice[Field]) SetIterator(target *[]Field, source container.Getter) (isSet bool, err error) {
+
+	values := *target
+	targetLen := len(values)
+
+	var errs []error
+
+	sourceKeyValue, ok := source.(container.KeyValueGetter)
+	if !ok {
+		return false, errors.NewTypeFromValue(sourceKeyValue, source, nil)
+	}
+
+	var val Field
+	var i int
+
+	sourceKeyValue.Iterate(func(k any, item container.Getter) bool {
+
+		i, ok = k.(int)
+		if !ok {
+			errs = append(errs, errors.NewWithKey([]any{k}, errors.NewTypeFromValue(i, k, nil)))
+			return true
+		}
+
+		exists := targetLen > i
+		if exists {
+			val = values[i]
+		}
+
+		ok, err = this.item.Set(&val, item)
+		if err != nil {
+			errs = append(errs, errors.NewWithKey([]any{i}, err))
+			return true
+		}
+		if !ok {
+			return true
+		}
+
+		if exists {
+			values[i] = val
+		} else {
+			values = append(values, val)
+		}
+
+		isSet = true
+		return true
+	})
+
+	if len(errs) > 0 {
+
+		return false, errors.NewErrors(errs)
+	}
+
+	err = this.validator.ValidateT(values)
+	if err != nil {
+		return false, err
+	}
+
+	if isSet {
+		*target = values
+	}
+
+	return isSet, nil
+}
+
+func (this *Slice[Field]) SetIterator2(target *[]Field, v container.Getter) (isSet bool, err error) {
 
 	values := *target
 	targetLen := len(values)
@@ -136,10 +199,10 @@ func (this *Slice[Field]) SetIterator(target *[]Field, v container.Getter) (isSe
 	}
 
 	if len(errs) > 0 {
-		return false, errorss.NewErrors(errs)
+		return false, errors.NewErrors(errs)
 	}
 
-	err = this.validator.Validate(values)
+	err = this.validator.ValidateT(values)
 	if err != nil {
 		return false, err
 	}

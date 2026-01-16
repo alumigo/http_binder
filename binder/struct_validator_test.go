@@ -6,7 +6,6 @@ import (
 
 	conversion_type "github.com/aeralia/conversion/type"
 	errors2 "github.com/aeralia/errors/errors"
-	"github.com/aeralia/errors/errorss"
 	"github.com/aeralia/http_binder/key"
 	"github.com/aeralia/validator/errors"
 	"github.com/aeralia/validator/validator"
@@ -137,9 +136,9 @@ func TestStructValidator(t *testing.T) {
 					"B": 0,
 				},
 			},
-			error: errorss.NewErrors([]error{
+			error: errors2.NewErrors([]error{
 				errors2.NewWithKey([]any{"int"},
-					errorss.NewErrors([]error{
+					errors2.NewErrors([]error{
 						errors.NewValidator(
 							validator.NewMinimum(0, true),
 							0,
@@ -149,7 +148,7 @@ func TestStructValidator(t *testing.T) {
 					}),
 				),
 				errors2.NewWithKey([]any{"string"},
-					errorss.NewErrors([]error{
+					errors2.NewErrors([]error{
 						errors.NewValidator(
 							validator.NewStringsLength(validator.NewMinimum(0, true)),
 							"",
@@ -164,7 +163,7 @@ func TestStructValidator(t *testing.T) {
 					}),
 				),
 				errors2.NewWithKey([]any{"uint64"},
-					errorss.NewErrors([]error{
+					errors2.NewErrors([]error{
 						errors.NewValidator(
 							validator.NewMinimum[uint64](0, true),
 							uint64(0),
@@ -174,9 +173,9 @@ func TestStructValidator(t *testing.T) {
 					}),
 				),
 				errors2.NewWithKey([]any{"slice"},
-					errorss.NewErrors([]error{
+					errors2.NewErrors([]error{
 						errors2.NewWithKey([]any{0},
-							errorss.NewErrors([]error{
+							errors2.NewErrors([]error{
 								errors.NewValidator(
 									validator.NewStringsLength(validator.NewMinimum(0, true)),
 									"",
@@ -191,7 +190,7 @@ func TestStructValidator(t *testing.T) {
 							}),
 						),
 						errors2.NewWithKey([]any{1},
-							errorss.NewErrors([]error{
+							errors2.NewErrors([]error{
 								errors.NewValidator(
 									validator.NewStringsLength(validator.NewMinimum(0, true)),
 									"",
@@ -208,9 +207,9 @@ func TestStructValidator(t *testing.T) {
 					}),
 				),
 				errors2.NewWithKey([]any{"map"},
-					errorss.NewErrors([]error{
+					errors2.NewErrors([]error{
 						errors2.NewWithKey([]any{"A"},
-							errorss.NewErrors([]error{
+							errors2.NewErrors([]error{
 								errors.NewValidator(
 									validator.NewMinimum(0, true),
 									0,
@@ -220,7 +219,7 @@ func TestStructValidator(t *testing.T) {
 							}),
 						),
 						errors2.NewWithKey([]any{"B"},
-							errorss.NewErrors([]error{
+							errors2.NewErrors([]error{
 								errors.NewValidator(
 									validator.NewMinimum(0, true),
 									0,
@@ -252,9 +251,9 @@ func TestStructValidator(t *testing.T) {
 				"slice":  []any{},
 				"map":    map[string]any{},
 			},
-			error: errorss.NewErrors([]error{
+			error: errors2.NewErrors([]error{
 				errors2.NewWithKey([]any{"int"},
-					errorss.NewErrors([]error{
+					errors2.NewErrors([]error{
 						errors.NewValidator(
 							validator.NewMinimum(0, true),
 							0,
@@ -264,7 +263,7 @@ func TestStructValidator(t *testing.T) {
 					}),
 				),
 				errors2.NewWithKey([]any{"string"},
-					errorss.NewErrors([]error{
+					errors2.NewErrors([]error{
 						errors.NewValidator(
 							validator.NewStringsLength(validator.NewMinimum(0, true)),
 							"",
@@ -279,7 +278,7 @@ func TestStructValidator(t *testing.T) {
 					}),
 				),
 				errors2.NewWithKey([]any{"uint64"},
-					errorss.NewErrors([]error{
+					errors2.NewErrors([]error{
 						errors.NewValidator(
 							validator.NewMinimum[uint64](0, true),
 							uint64(0),
@@ -289,7 +288,7 @@ func TestStructValidator(t *testing.T) {
 					}),
 				),
 				errors2.NewWithKey([]any{"slice"},
-					errorss.NewErrors([]error{
+					errors2.NewErrors([]error{
 						errors.NewValidator(
 							validator.NewSliceLength[string](validator.NewMinimum(0, true)),
 							func() (res []string) { return }(),
@@ -304,7 +303,7 @@ func TestStructValidator(t *testing.T) {
 					}),
 				),
 				errors2.NewWithKey([]any{"map"},
-					errorss.NewErrors([]error{
+					errors2.NewErrors([]error{
 						errors.NewValidator(
 							validator.NewMapLength[string, int](validator.NewMinimum(0, true)),
 							map[string]int{},

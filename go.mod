@@ -21,21 +21,21 @@ replace (
 require (
 	github.com/aeralia/conversion v1.0.0
 	github.com/aeralia/errors v1.0.0
+	github.com/aeralia/function v1.0.0
 	github.com/aeralia/http_server v1.0.0
 	github.com/aeralia/number v1.0.0
+	github.com/aeralia/validator v1.0.0
 	github.com/aeralia/value v1.0.0
 	github.com/gookit/goutil v0.7.1
 	github.com/samber/lo v1.51.0
-	github.com/stretchr/testify v1.10.0
+	github.com/stretchr/testify v1.11.1
 
 )
 
 require (
 	github.com/aeralia/content_type v1.0.0 // indirect
-	github.com/aeralia/function v1.0.0 // indirect
 	github.com/aeralia/i18n v1.0.0 // indirect
 	github.com/aeralia/reflection v1.0.0 // indirect
-	github.com/aeralia/validator v1.0.0 // indirect
 	github.com/aeralia/wrapper v1.0.0 // indirect
 	github.com/bytedance/sonic v1.14.0 // indirect
 	github.com/bytedance/sonic/loader v0.3.0 // indirect

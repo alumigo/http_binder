@@ -11,8 +11,7 @@ import (
 )
 
 type Binder[T any] struct {
-	decoder.Decoder[func(accessor.KeyValueGetter) error]
-	//parsers []conversion.Convertible
+	decoder.DecoderT[func(accessor.KeyValueGetter) error]
 
 	types  parameter.Parameter
 	binder binder.BinderT[T]
@@ -20,29 +19,28 @@ type Binder[T any] struct {
 
 func NewBinder[T any](
 	types parameter.Parameter,
-	decoder decoder.Decoder[func(accessor.KeyValueGetter) error],
-	convertable []conversion.Convertible,
+	decoder decoder.DecoderT[func(accessor.KeyValueGetter) error],
+	convertable []conversion.Conversion,
 	b binder.BinderT[T],
 ) *Binder[T] {
 
 	result := &Binder[T]{
-		types:   types,
-		Decoder: decoder,
-		//parsers: convertable,
+		types:    types,
+		DecoderT: decoder,
 	}
 
 	binderParam, ok := b.ForParameter(types)
 	if ok {
-
-		binder.OptConvertiblesRecursive[T](convertable...)(binderParam)
-		result.binder = binderParam
+		binderParamT := binderParam.(binder.BinderT[T])
+		binder.OptConvertiblesRecursive[T](convertable...)(binderParamT)
+		result.binder = binderParamT
 	}
 
 	return result
 }
 
 func (this *Binder[T]) Unwrap() any {
-	return this.Decoder
+	return this.DecoderT
 }
 
 //func (s *Binder[T]) Initialize(target T) error {
@@ -74,18 +72,18 @@ func (this *Binder[T]) Unwrap() any {
 //	return nil
 //}
 
-//func (this *Bindable[Target]) ForSource(source http_server_source.Type) (decoder.Decoder[Target], bool) {
+//func (this *Bindable[Target]) ForSource(source http_server_source.Type) (decoder.DecoderT[Target], bool) {
 //
 //	return decoder.UtilForSource(this, source)
 //}
 
-func (this *Binder[T]) Decode(req *http.Request, in T) (out T, err error) {
+func (this *Binder[T]) DecodeT(req *http.Request, in T) (out T, err error) {
 
 	if this.binder == nil {
 		return in, nil
 	}
 
-	_, err = this.Decoder.Decode(req, func(value accessor.KeyValueGetter) error {
+	_, err = this.DecoderT.DecodeT(req, func(value accessor.KeyValueGetter) error {
 
 		_, err = this.binder.SetT(&in, value)
 

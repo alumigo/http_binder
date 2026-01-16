@@ -28,6 +28,11 @@ var testBenchBasic = func() []byte {
 			"str3",
 			"str4",
 			"str5",
+			"str6",
+			"str7",
+			"str8",
+			"str9",
+			"str10",
 		},
 		"map": map[string]any{
 			"A": 1,
@@ -35,6 +40,11 @@ var testBenchBasic = func() []byte {
 			"C": 3,
 			"D": 4,
 			"E": 5,
+			"F": 6,
+			"G": 7,
+			"H": 8,
+			"I": 9,
+			"J": 10,
 		},
 		"sub": map[string]any{
 			"string": "str11",
@@ -68,8 +78,9 @@ func (this *BenchTest) Binder() BinderT[BenchTest] {
 	r := NewStructX(this, []Addressable{
 
 		NewField(&this.Int, NewPrimitive[int](
-			OptParameter[int](key.New("int"))),
-		),
+			OptKey[int]("int"),
+			//OptParameter[int](key.New("int"))
+		)),
 
 		NewField(&this.AnonString, NewPrimitive[string](
 			OptParameter[string](key.New("anonString"))),

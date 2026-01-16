@@ -25,32 +25,23 @@ type Setter interface {
 	OptionConvertible
 	SetDefault(target any) (bool, error)
 	Set(c any, v container.Getter) (bool, error)
+	ForParameter(param parameter.Parameter) (Setter, bool)
 }
 
 type SetterT[Type any] interface {
 	OptionConvertible
 	SetDefaultT(*Type) (bool, error)
 	SetT(*Type, container.Getter) (bool, error)
-	ForParameterUT(param parameter.Parameter) (SetterT[Type], bool)
-	//ForParameter(param parameter.Parameter) (SetterT[Type], bool)
+	ForParameter(param parameter.Parameter) (Setter, bool)
 }
 
 type BinderT[Type any] interface {
 	Setter
-	Base[Type]
-	OptionKey
-	ForParameter(param parameter.Parameter) (BinderT[Type], bool)
-}
-
-type Base[Type any] interface {
 	SetterT[Type]
 	OptionConversion[Type]
 	OptionValidator[Type]
 	OptionDefault[Type]
-}
-type BaseForParameter[Type any] interface {
-	Base[Type]
-	ForParameter(param parameter.Parameter) (Base[Type], bool)
+	OptionKey
 }
 
 type OptionKey interface {
@@ -61,20 +52,20 @@ type OptionKey interface {
 }
 
 type OptionConvertible interface {
-	GetConvertible() []conversion.Convertible
-	ModifyConvertible(func([]conversion.Convertible) []conversion.Convertible)
-	ModifyConvertibleRecursive(func([]conversion.Convertible) []conversion.Convertible)
+	GetConvertible() []conversion.Conversion
+	ModifyConvertible(func([]conversion.Conversion) []conversion.Conversion)
+	ModifyConvertibleRecursive(func([]conversion.Conversion) []conversion.Conversion)
 }
 
 type OptionConversion[Type any] interface {
 	OptionConvertible
-	GetConversion() []conversion.Conversion[Type]
-	ModifyConversion(func([]conversion.Conversion[Type]) []conversion.Conversion[Type])
+	GetConversion() []conversion.ConversionT[Type]
+	ModifyConversion(func([]conversion.ConversionT[Type]) []conversion.ConversionT[Type])
 }
 
 type OptionValidator[Type any] interface {
-	GetValidator() []validator.Validator[Type]
-	ModifyValidator(func([]validator.Validator[Type]) []validator.Validator[Type])
+	GetValidator() []validator.ValidatorT[Type]
+	ModifyValidator(func([]validator.ValidatorT[Type]) []validator.ValidatorT[Type])
 	Validate(validator Type) error
 }
 type OptionDefault[Type any] interface {

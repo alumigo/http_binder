@@ -14,8 +14,8 @@ import (
 
 func NewBindableX[Target bindable.Bindable[Target]](
 	types parameter.Parameter,
-	decoder decoder.Decoder[func(accessor.KeyValueGetter) error],
-	convertable []conversion.Convertible,
+	decoder decoder.DecoderT[func(accessor.KeyValueGetter) error],
+	convertable []conversion.Conversion,
 ) *Binder[Target] {
 
 	return function.OrPanic(NewBindable[Target](types, decoder, convertable))
@@ -23,8 +23,8 @@ func NewBindableX[Target bindable.Bindable[Target]](
 
 func NewBindable[Target bindable.Bindable[Target]](
 	types parameter.Parameter,
-	decoder decoder.Decoder[func(accessor.KeyValueGetter) error],
-	convertable []conversion.Convertible,
+	decoder decoder.DecoderT[func(accessor.KeyValueGetter) error],
+	convertable []conversion.Conversion,
 ) (*Binder[Target], error) {
 
 	var val Target

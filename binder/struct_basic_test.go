@@ -6,7 +6,6 @@ import (
 
 	conversion_type "github.com/aeralia/conversion/type"
 	errors2 "github.com/aeralia/errors/errors"
-	"github.com/aeralia/errors/errorss"
 	"github.com/aeralia/http_binder/key"
 	"github.com/aeralia/value/container"
 	"github.com/samber/lo"
@@ -184,18 +183,18 @@ func TestStructBasic(t *testing.T) {
 					"int":    "11",
 				},
 			},
-			error: errorss.NewErrors([]error{
+			error: errors2.NewErrors([]error{
 				errors2.NewWithKey([]any{"int"}, errors2.NewTypeFromValue(0, "", nil)),
 				errors2.NewWithKey([]any{"string"}, errors2.NewTypeFromValue("", float64(0), nil)),
 				errors2.NewWithKey([]any{"bool"}, errors2.NewTypeFromValue(true, "", nil)),
-				errors2.NewWithKey([]any{"slice"}, errorss.NewErrors([]error{
+				errors2.NewWithKey([]any{"slice"}, errors2.NewErrors([]error{
 					errors2.NewWithKey([]any{1}, errors2.NewTypeFromValue("", float64(0), nil)),
 				})),
-				errors2.NewWithKey([]any{"map"}, errorss.NewErrors([]error{
+				errors2.NewWithKey([]any{"map"}, errors2.NewErrors([]error{
 					errors2.NewWithKey([]any{"B"}, errors2.NewTypeFromValue(0, "", nil)),
 					errors2.NewWithKey([]any{"C"}, errors2.NewTypeFromValue(0, "", nil)),
 				})),
-				errors2.NewWithKey([]any{"sub"}, errorss.NewErrors([]error{
+				errors2.NewWithKey([]any{"sub"}, errors2.NewErrors([]error{
 					errors2.NewWithKey([]any{"int"}, errors2.NewTypeFromValue(0, "", nil)),
 				})),
 			}),

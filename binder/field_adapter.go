@@ -8,40 +8,49 @@ import (
 
 type FieldAdapter[Type any] struct {
 	field.Field[Type]
-	field.Bindable
+	Setter
 }
 
 func NewFieldAdapter[Type any](
 	field field.Field[Type],
-	setter field.Bindable,
+	setter Setter,
 ) *FieldAdapter[Type] {
 
 	return &FieldAdapter[Type]{
-		Bindable: setter,
-		Field:    field,
+		Setter: setter,
+		Field:  field,
 	}
 }
 
-func (this *FieldAdapter[Struct]) ForParameter(param parameter.Parameter) (*FieldAdapter[Struct], bool) {
+func (this *FieldAdapter[Struct]) ForParameter(param parameter.Parameter) (Setter, bool) {
 
-	result, ok := this.Bindable.ForParameter(param)
+	result, ok := this.Setter.ForParameter(param)
 	if !ok {
 		return nil, false
 	}
 
 	self := *this
-	self.Bindable = result
+	self.Setter = result.(Setter)
 	return &self, true
 }
 
 func (this *FieldAdapter[Struct]) SetT(target *Struct, source container.Getter) (ok bool, err error) {
 
-	return this.Field.Set(target, source, this.Bindable)
+	return this.Field.Set(target, source, this.Setter)
 
 }
 
 func (this *FieldAdapter[Struct]) SetDefaultT(target *Struct) (bool, error) {
 
-	return this.Field.SetDefault(target, this.Bindable)
+	return this.Field.SetDefault(target, this.Setter)
 
+}
+func (this *FieldAdapter[S]) Set(target any, source container.Getter) (ok bool, err error) {
+
+	return SetTyped[S](this, target, source)
+}
+
+func (this *FieldAdapter[S]) SetDefault(target any) (bool, error) {
+
+	return SetDefaultTyped[S](this, target)
 }

@@ -3,7 +3,6 @@ package binder
 import (
 	"github.com/aeralia/conversion/conversion"
 	"github.com/aeralia/errors/errors"
-	"github.com/aeralia/errors/errorss"
 	"github.com/aeralia/http_binder/parameter"
 	"github.com/aeralia/validator/validator"
 
@@ -61,7 +60,7 @@ func NewMap[Key comparable, Value any](
 
 }
 
-func (this *Map[Key, Value]) ModifyConvertibleRecursive(modifier func([]conversion.Convertible) []conversion.Convertible) {
+func (this *Map[Key, Value]) ModifyConvertibleRecursive(modifier func([]conversion.Conversion) []conversion.Conversion) {
 
 	this.ComposeConversion.ModifyConvertibleRecursive(modifier)
 	this.value.ModifyConvertibleRecursive(modifier)
@@ -72,7 +71,7 @@ func (this *Map[Key, Value]) SetConverted(target *map[Key]Value, v container.Get
 
 	var result map[Key]Value
 
-	result, ok, err = this.ComposeConversion.conversion.Convert(v.Get())
+	result, ok, err = this.ComposeConversion.conversion.ConvertT(v.Get())
 	if err != nil {
 		return false, err
 	}
@@ -80,7 +79,7 @@ func (this *Map[Key, Value]) SetConverted(target *map[Key]Value, v container.Get
 
 		if this.convertedValidator != nil {
 
-			err = this.convertedValidator.Validate(result)
+			err = this.convertedValidator.ValidateT(result)
 			if err != nil {
 				return false, err
 			}
@@ -95,7 +94,7 @@ func (this *Map[Key, Value]) SetConverted(target *map[Key]Value, v container.Get
 	return this.SetIterator(target, v)
 }
 
-func (this *Map[Key, Value]) ForParameter(param parameter.Parameter) (BinderT[map[Key]Value], bool) {
+func (this *Map[Key, Value]) ForParameter(param parameter.Parameter) (Setter, bool) {
 
 	key, ok := this.ComposeKey.ForParameter(param)
 	if !ok {
@@ -108,6 +107,68 @@ func (this *Map[Key, Value]) ForParameter(param parameter.Parameter) (BinderT[ma
 }
 
 func (this *Map[Key, Value]) SetIterator(target *map[Key]Value, source container.Getter) (isSet bool, err error) {
+
+	values := *target
+
+	if values == nil {
+		values = make(map[Key]Value)
+	}
+
+	sourceKeyValue, ok := source.(container.KeyValueGetter)
+	if !ok {
+		return false, errors.NewTypeFromValue(sourceKeyValue, source, nil)
+	}
+
+	var errs []error
+	var key Key
+	var val Value
+
+	sourceKeyValue.Iterate(func(k any, value container.Getter) bool {
+
+		{
+			ok, err = this.key.Set(&key, container.NewValue(k))
+			if err != nil {
+				errs = append(errs, errors.NewWithKey([]any{key}, err))
+				return true
+			}
+			if !ok {
+				return true
+			}
+		}
+
+		val, _ = values[key]
+
+		{
+			ok, err = this.value.Set(&val, value)
+			if err != nil {
+				errs = append(errs, errors.NewWithKey([]any{key}, err))
+				return true
+			}
+			if !ok {
+				return true
+			}
+		}
+
+		isSet = true
+		values[key] = val
+		return true
+	})
+
+	if len(errs) > 0 {
+		return false, errors.NewErrors(errs)
+	}
+
+	err = this.Validate(values)
+	if err != nil {
+		return false, err
+	}
+
+	*target = values
+
+	return isSet, nil
+}
+
+func (this *Map[Key, Value]) SetIterator2(target *map[Key]Value, source container.Getter) (isSet bool, err error) {
 
 	values := *target
 
@@ -155,7 +216,7 @@ func (this *Map[Key, Value]) SetIterator(target *map[Key]Value, source container
 	}
 
 	if len(errs) > 0 {
-		return false, errorss.NewErrors(errs)
+		return false, errors.NewErrors(errs)
 	}
 
 	err = this.Validate(values)

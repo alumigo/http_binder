@@ -19,11 +19,11 @@ func (receiver Options[Type]) Apply(opts BinderT[Type]) {
 	}
 }
 
-func OptValidator[Type any](value ...validator.Validator[Type]) Option[Type] {
+func OptValidator[Type any](value ...validator.ValidatorT[Type]) Option[Type] {
 
 	return func(o BinderT[Type]) {
 
-		o.ModifyValidator(func(v []validator.Validator[Type]) []validator.Validator[Type] {
+		o.ModifyValidator(func(v []validator.ValidatorT[Type]) []validator.ValidatorT[Type] {
 			return append(v, value...)
 		})
 	}
@@ -39,33 +39,33 @@ func OptDefault[Type any](value Type) Option[Type] {
 	}
 }
 
-func OptConvertible[Type any](conversions ...conversion.Convertible) Option[Type] {
+func OptConvertible[Type any](conversions ...conversion.Conversion) Option[Type] {
 
 	return func(o BinderT[Type]) {
 
-		o.ModifyConversion(func(v []conversion.Conversion[Type]) []conversion.Conversion[Type] {
+		o.ModifyConversion(func(v []conversion.ConversionT[Type]) []conversion.ConversionT[Type] {
 
-			return conversion.Conversions[Type](v).AddConvertibles(conversions)
+			return conversion.ConversionsT[Type](v).AddConvertibles(conversions)
 		})
 	}
 }
 
-func OptConvertiblesRecursive[Type any](conversions ...conversion.Convertible) Option[Type] {
+func OptConvertiblesRecursive[Type any](conversions ...conversion.Conversion) Option[Type] {
 
 	return func(o BinderT[Type]) {
 
-		o.ModifyConvertibleRecursive(func(v []conversion.Convertible) []conversion.Convertible {
+		o.ModifyConvertibleRecursive(func(v []conversion.Conversion) []conversion.Conversion {
 
 			return append(v, conversions...)
 		})
 	}
 }
 
-func OptConversion[Type any](conversions ...conversion.Conversion[Type]) Option[Type] {
+func OptConversion[Type any](conversions ...conversion.ConversionT[Type]) Option[Type] {
 
 	return func(o BinderT[Type]) {
 
-		o.ModifyConversion(func(v []conversion.Conversion[Type]) []conversion.Conversion[Type] {
+		o.ModifyConversion(func(v []conversion.ConversionT[Type]) []conversion.ConversionT[Type] {
 
 			return append(v, conversions...)
 		})
@@ -90,6 +90,17 @@ func OptParam[Type any](param parameter.Parameter, keys ...any) func(BinderT[Typ
 		o.ModifyKey(func(v []key.Key) []key.Key {
 
 			return append(v, key.NewParameter(param, keys...))
+		})
+	}
+}
+
+func OptKey[Type any](keys any) func(BinderT[Type]) {
+
+	return func(o BinderT[Type]) {
+
+		o.ModifyKey(func(v []key.Key) []key.Key {
+
+			return append(v, key.New(keys))
 		})
 	}
 }

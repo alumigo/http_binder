@@ -41,23 +41,23 @@ func (this *ComposeKey[Type]) ForParameter(T parameter.Parameter) (result Compos
 	}, true
 }
 
-func (this *ComposeKey[Type]) Get(source container.Getter) (container.Getter, key.Key, bool, error) {
-
-	if len(this.key) == 0 {
-
-		return source, key.Nil, true, nil
-	}
-
-	for _, k := range this.key {
-
-		result, ok, err := k.Get(source)
-		if ok || err != nil {
-			return result, k, ok, errors.NewWithKeySkipEmpty(k.Keys(), err)
-		}
-	}
-
-	return nil, nil, false, nil
-}
+//func (this *ComposeKey[Type]) Get(source container.Getter) (container.Getter, key.Key, bool, error) {
+//
+//	if len(this.key) == 0 {
+//
+//		return source, key.Nil, true, nil
+//	}
+//
+//	for _, k := range this.key {
+//
+//		result, ok, err := k.Get(source)
+//		if ok || err != nil {
+//			return result, k, ok, errors.NewWithKeySkipEmpty(k.Keys(), err)
+//		}
+//	}
+//
+//	return nil, nil, false, nil
+//}
 
 func (this *ComposeKey[Type]) SetTo(
 	target *Type,
@@ -70,6 +70,7 @@ func (this *ComposeKey[Type]) SetTo(
 		return handler(target, source)
 	}
 
+	//var k key.Key
 	for _, k := range this.key {
 
 		var result container.Getter

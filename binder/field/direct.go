@@ -49,13 +49,13 @@ func (this *Direct[Struct]) ref(target *Struct) any {
 
 }
 
-func (this *Direct[Struct]) Set(target *Struct, source container.Getter, bindable Bindable) (bool, error) {
+func (this *Direct[Struct]) Set(target *Struct, source container.Getter, bindable Setter) (bool, error) {
 
 	return bindable.Set(this.ref(target), source)
 
 }
 
-func (this *Direct[Struct]) SetDefault(target *Struct, bindable Bindable) (bool, error) {
+func (this *Direct[Struct]) SetDefault(target *Struct, bindable Setter) (bool, error) {
 
 	return bindable.SetDefault(this.ref(target))
 

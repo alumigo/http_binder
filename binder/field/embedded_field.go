@@ -58,12 +58,12 @@ func (this *EmbeddedField[Struct]) Ref(c *Struct) any {
 
 }
 
-func (this *EmbeddedField[Struct]) Set(target *Struct, source container.Getter, setter Bindable) (bool, error) {
+func (this *EmbeddedField[Struct]) Set(target *Struct, source container.Getter, setter Setter) (bool, error) {
 
 	return setter.Set(this.Ref(target), source)
 }
 
-func (this *EmbeddedField[Struct]) SetDefault(target *Struct, bindable Bindable) (bool, error) {
+func (this *EmbeddedField[Struct]) SetDefault(target *Struct, bindable Setter) (bool, error) {
 
 	return bindable.SetDefault(this.Ref(target))
 

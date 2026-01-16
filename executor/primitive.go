@@ -50,12 +50,12 @@ package executor
 //		return
 //	}
 //
-//	result, err = b.Convert(data.Get())
+//	result, err = b.ConvertT(data.Get())
 //	if err != nil {
 //		return
 //	}
 //
-//	err = b.Validate(result)
+//	err = b.ValidateT(result)
 //	if err != nil {
 //		return
 //	}
