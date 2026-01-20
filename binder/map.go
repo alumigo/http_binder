@@ -18,7 +18,7 @@ type Map[Key comparable, Value any] struct {
 	key   BinderT[Key]
 	value BinderT[Value]
 
-	convertedValidator validator.Validators[map[Key]Value]
+	convertedValidator validator.ValidatorsT[map[Key]Value]
 }
 
 func NewMapPrimitive[Key PrimitiveType, Value PrimitiveType](
@@ -49,11 +49,11 @@ func NewMap[Key comparable, Value any](
 
 	keyValidator := key.GetValidator()
 	if keyValidator != nil {
-		this.convertedValidator = append(this.convertedValidator, validator.NewMapKey[Key, Value](validator.Validators[Key](keyValidator)))
+		this.convertedValidator = append(this.convertedValidator, validator.NewMapKey[Key, Value](validator.ValidatorsT[Key](keyValidator)))
 	}
 	valueValidator := value.GetValidator()
 	if valueValidator != nil {
-		this.convertedValidator = append(this.convertedValidator, validator.NewMapItem[Key, Value](validator.Validators[Value](valueValidator)))
+		this.convertedValidator = append(this.convertedValidator, validator.NewMapItem[Key, Value](validator.ValidatorsT[Value](valueValidator)))
 	}
 
 	return this

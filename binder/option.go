@@ -45,7 +45,7 @@ func OptConvertible[Type any](conversions ...conversion.Conversion) Option[Type]
 
 		o.ModifyConversion(func(v []conversion.ConversionT[Type]) []conversion.ConversionT[Type] {
 
-			return conversion.ConversionsT[Type](v).AddConvertibles(conversions)
+			return conversion.ConversionsT[Type](v).AddConversions(conversions)
 		})
 	}
 }

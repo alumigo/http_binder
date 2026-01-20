@@ -8,10 +8,10 @@ package executor
 //
 //type Executor[T any] interface {
 //	SetDefault(options T)
-//	AddConvertibles(convertibles []conversion.Convertible)
-//	AddValidator(validators validator.Validators[T])
+//	AddConversions(convertibles []conversion.Convertible)
+//	AddValidator(validators validator.ValidatorsT[T])
 //
-//	//AddConvertibles(convertibles conversion.GetConvertibles)
+//	//AddConversions(convertibles conversion.GetConvertibles)
 //	//Set(dest any, v container.Getter, suffix ...any) error
 //}
 //

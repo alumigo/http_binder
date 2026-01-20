@@ -7,7 +7,7 @@ import (
 )
 
 type ComposeValidator[Type any] struct {
-	validator validator.Validators[Type]
+	validator validator.ValidatorsT[Type]
 }
 
 func (this *ComposeValidator[Type]) GetValidator() []validator.ValidatorT[Type] {

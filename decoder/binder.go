@@ -57,11 +57,11 @@ func (this *Binder[T]) Unwrap() any {
 //		b.AddConvertible(s.parsers...)
 //
 //		//for _, e := range binders {
-//		//	e.AddConvertibles(s.parsers)
+//		//	e.AddConversions(s.parsers)
 //		//}
 //
 //		//b, ok := bind.TypedForParameter(s.types)
-//		//	b.AddConvertibles(s.parsers)
+//		//	b.AddConversions(s.parsers)
 //		s.binders = append(s.binders, lo.Entry[int, binder.Binder[T]]{
 //			Key:   i,
 //			Value: b,

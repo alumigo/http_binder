@@ -68,7 +68,7 @@ func (this *Slice[Field]) SetConverted(target *[]Field, v container.Getter) (ok 
 
 	itemValidator := this.item.GetValidator()
 	if itemValidator != nil {
-		err = validator.NewSliceItem(validator.Validators[Field](itemValidator)).ValidateT(result)
+		err = validator.NewSliceItem(validator.ValidatorsT[Field](itemValidator)).ValidateT(result)
 		if err != nil {
 			return false, err
 		}

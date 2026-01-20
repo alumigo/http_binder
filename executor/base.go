@@ -13,14 +13,14 @@ package executor
 //type Base[Field any] struct {
 //	sources     source.Sources
 //	conversions conversion.ConversionsT[Field]
-//	validators  validator.Validators[Field]
+//	validators  validator.ValidatorsT[Field]
 //	defaults    *container.StdValue[Field]
 //}
 //
 //func NewBase[Field any](
 //	source source.Sources,
 //	conversions conversion.ConversionsT[Field],
-//	validators validator.Validators[Field],
+//	validators validator.ValidatorsT[Field],
 //	defaults *container.StdValue[Field],
 //) *Base[Field] {
 //
@@ -34,9 +34,9 @@ package executor
 //	return result
 //}
 //
-////func (this *Base[T]) AddConvertibles(convertibles []conversion.Convertible) {
+////func (this *Base[T]) AddConversions(convertibles []conversion.Convertible) {
 ////
-////	this.ConversionsT = this.ConversionsT.AddConvertibles(convertibles)
+////	this.ConversionsT = this.ConversionsT.AddConversions(convertibles)
 ////}
 //
 //func (this *Base[Field]) ConvertT(data any) (result Field, err error) {

@@ -34,7 +34,7 @@ func (this *ComposeConversion[Type]) GetConvertible() []conversion.Conversion {
 
 func (this *ComposeConversion[Type]) SetConvertibles(convertibles []conversion.Conversion) {
 
-	this.conversion = slices.Clip((conversion.ConversionsT[Type]{}).AddConvertibles(convertibles))
+	this.conversion = slices.Clip((conversion.ConversionsT[Type]{}).AddConversions(convertibles))
 
 }
 
