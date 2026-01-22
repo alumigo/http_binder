@@ -19,34 +19,40 @@ type SliceReflect struct {
 	conversion conversion.Conversions
 }
 
-func NewSliceObject(n node.Node, tags []string) (Bind, bool, error) {
+func NewSliceObject(n node.Node, options []Option) (Bind, bool, error) {
 
 	asserted, ok := n.(*node.Slice)
 	if !ok {
 		return nil, false, nil
 	}
 
-	bind, ok1, err := Auto(asserted.Element(), tags)
+	bind, ok1, err := Auto(asserted.Element(), options)
 	if !ok1 || err != nil {
 		return nil, ok1, err
 	}
 
-	return &SliceReflect{
+	result := &SliceReflect{
 		Slice: asserted,
 		item:  bind,
-	}, true, nil
+	}
+
+	return result, true, result.ApplyOption(options)
 
 }
 
-//func (this *SliceReflect) AddValidators([]validator.Validator) {
+// func (this *SliceReflect) AddValidators([]validator.Validator) {
 //
-//	this.conversion.A
-//}
+//		this.conversion.A
+//	}
+func (this *SliceReflect) ApplyOption(options []Option) error {
+
+	return Options(options).Apply(this, nil)
+}
 
 func (this *SliceReflect) AddConversions(conversions []conversion.Conversion) {
 
 	this.conversion.AddConversions(conversions)
-	this.conversion = slices.Clip(conversion.FilterConvertible(this.conversion, this.Element().Create()))
+	this.conversion = slices.Clip(conversion.FilterType(this.conversion, this.Element().Create()))
 }
 
 func (this *SliceReflect) AddConversionsNested(conversions []conversion.Conversion) {
@@ -147,7 +153,7 @@ func (this *SliceReflect) SetConverted(rv reflect.Value, value container.Getter)
 	return true, nil
 }
 
-//func (this *SliceReflect) SetReflect(rv reflect.Value, value container.Getter) (bool, error) {
+//func (this *SliceReflect) SetIterator(rv reflect.Value, value container.Getter) (bool, error) {
 //
 //	if len(this.conversion) > 0 {
 //
@@ -162,7 +168,7 @@ func (this *SliceReflect) Set(target any, value container.Getter) (bool, error) 
 
 	rv := reflect.ValueOf(target)
 
-	//return this.SetReflect(rv, value)
+	//return this.SetIterator(rv, value)
 
 	if len(this.conversion) > 0 {
 

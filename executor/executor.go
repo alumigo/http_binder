@@ -8,7 +8,7 @@ package executor
 //
 //type Executor[T any] interface {
 //	SetDefault(options T)
-//	AddConversions(convertibles []conversion.Convertible)
+//	AddConversions(convertibles []conversion.CanConvert)
 //	AddValidator(validators validator.ValidatorsT[T])
 //
 //	//AddConversions(convertibles conversion.GetConvertibles)

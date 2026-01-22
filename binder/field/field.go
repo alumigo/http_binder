@@ -23,7 +23,7 @@ type Setter interface {
 }
 
 //type OptionConvertible interface {
-//	GetConvertible() []conversion.Convertible
-//	ModifyConvertible(func([]conversion.Convertible) []conversion.Convertible)
-//	ModifyConvertibleRecursive(func([]conversion.Convertible) []conversion.Convertible)
+//	GetConvertible() []conversion.CanConvert
+//	ModifyConvertible(func([]conversion.CanConvert) []conversion.CanConvert)
+//	ModifyConvertibleRecursive(func([]conversion.CanConvert) []conversion.CanConvert)
 //}

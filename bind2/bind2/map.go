@@ -1,8 +1,6 @@
 package bind2
 
 import (
-	"slices"
-
 	"github.com/aeralia/conversion/conversion"
 	"github.com/aeralia/errors/errors"
 	"github.com/aeralia/reflection/node"
@@ -16,10 +14,10 @@ type Map[K comparable, V any] struct {
 	item BindT[V]
 
 	validator.ValidatorsT[map[K]V]
-	conversion conversion.ConversionsT[map[K]V]
+	conversion.ConversionsT[map[K]V]
 }
 
-func NewMap[K comparable, V any](n node.Node, tags []string) (Bind, bool, error) {
+func NewMap[K comparable, V any](n node.Node, options []Option) (Bind, bool, error) {
 
 	asserted, ok := n.(*node.Map)
 	if !ok {
@@ -34,7 +32,7 @@ func NewMap[K comparable, V any](n node.Node, tags []string) (Bind, bool, error)
 	var bind Bind
 
 	{
-		bind, ok, err = Auto(asserted.Key(), tags)
+		bind, ok, err = Auto(asserted.Key(), options)
 		if !ok || err != nil {
 			return nil, ok, err
 		}
@@ -45,7 +43,7 @@ func NewMap[K comparable, V any](n node.Node, tags []string) (Bind, bool, error)
 	}
 
 	{
-		bind, ok, err = Auto(asserted.Element(), tags)
+		bind, ok, err = Auto(asserted.Element(), options)
 		if !ok || err != nil {
 			return nil, ok, err
 		}
@@ -55,7 +53,7 @@ func NewMap[K comparable, V any](n node.Node, tags []string) (Bind, bool, error)
 		}
 	}
 
-	return m, true, nil
+	return m, true, m.ApplyOption(options)
 
 }
 
@@ -64,11 +62,16 @@ func NewMap[K comparable, V any](n node.Node, tags []string) (Bind, bool, error)
 //	this.conversion.A
 //}
 
-func (this *Map[K, V]) AddConversions(conversions []conversion.Conversion) {
+func (this *Map[K, V]) ApplyOption(options []Option) error {
 
-	this.conversion.AddConversions(conversions)
-	this.conversion = slices.Clip(conversion.FilterConvertible(this.conversion, this.Element().Create()))
+	return Options(options).Apply(this, nil)
 }
+
+//func (this *Map[K, V]) AddConversions(conversions []conversion.Conversion) {
+//
+//	this.conversion.AddConversions(conversions)
+//	this.conversion = slices.Clip(conversion.FilterType(this.conversion, this.Element().Create()))
+//}
 
 func (this *Map[K, V]) AddConversionsNested(conversions []conversion.Conversion) {
 
@@ -80,7 +83,7 @@ func (this *Map[K, V]) SetConverted(target *map[K]V, v container.Getter) (ok boo
 
 	var result map[K]V
 
-	result, ok, err = this.conversion.ConvertT(v.Get())
+	result, ok, err = this.ConvertT(v.Get())
 	if err != nil {
 		return false, err
 	}
@@ -110,19 +113,10 @@ func (this *Map[K, V]) SetIterator(target *map[K]V, source container.Getter) (bo
 		return false, errors.NewTypeFromValue(sourceKeyValue, source, nil)
 	}
 
-	//var errs []error
-	//
-	//var key K
-	//var val V
-
 	closureArg := struct {
-		key    K
-		val    V
-		err    error
 		errs   []error
 		values map[K]V
-		ok     bool
-		isSet  bool
+		//isSet  bool
 	}{}
 
 	closureArg.values = *target
@@ -131,34 +125,34 @@ func (this *Map[K, V]) SetIterator(target *map[K]V, source container.Getter) (bo
 		closureArg.values = make(map[K]V)
 	}
 
+	currentLength := len(closureArg.values)
+
 	sourceKeyValue.Iterate(func(k any, value container.Getter) bool {
 
-		{
-			closureArg.ok, closureArg.err = this.key.Set(&closureArg.key, container.NewValue(k))
-			if closureArg.err != nil {
-				closureArg.errs = append(closureArg.errs, errors.NewWithKey([]any{closureArg.key}, closureArg.err))
-				return true
-			}
-			if !closureArg.ok {
-				return true
-			}
+		var key K
+
+		ok, err := this.key.Set(&key, container.NewValue(k))
+		if err != nil {
+			closureArg.errs = append(closureArg.errs, errors.NewWithKey([]any{key}, err))
+			return true
+		}
+		if !ok {
+			return true
 		}
 
-		closureArg.val, _ = closureArg.values[closureArg.key]
+		val, _ := closureArg.values[key]
 
-		{
-			closureArg.ok, closureArg.err = this.item.Set(&closureArg.val, value)
-			if closureArg.err != nil {
-				closureArg.errs = append(closureArg.errs, errors.NewWithKey([]any{closureArg.key}, closureArg.err))
-				return true
-			}
-			if !closureArg.ok {
-				return true
-			}
+		ok, err = this.item.Set(&val, value)
+		if err != nil {
+			closureArg.errs = append(closureArg.errs, errors.NewWithKey([]any{key}, err))
+			return true
+		}
+		if !ok {
+			return true
 		}
 
-		closureArg.isSet = true
-		closureArg.values[closureArg.key] = closureArg.val
+		//closureArg.isSet = true
+		closureArg.values[key] = val
 		return true
 	})
 
@@ -166,17 +160,21 @@ func (this *Map[K, V]) SetIterator(target *map[K]V, source container.Getter) (bo
 		return false, errors.NewErrors(closureArg.errs)
 	}
 
-	closureArg.err = this.Validate(closureArg.values)
-	if closureArg.err != nil {
-		return false, closureArg.err
+	err := this.Validate(closureArg.values)
+	if err != nil {
+		return false, err
 	}
 
-	*target = closureArg.values
+	if currentLength != len(closureArg.values) {
 
-	return closureArg.isSet, nil
+		*target = closureArg.values
+		return true, nil
+	}
+
+	return false, nil
 }
 
-//func (this *Map[K, V]) SetReflect(rv reflect.Value, value container.Getter) (bool, error) {
+//func (this *Map[K, V]) SetIterator(rv reflect.Value, value container.Getter) (bool, error) {
 //
 //	return this.Set(rv.Interface(), value)
 //
@@ -189,7 +187,7 @@ func (this *Map[K, V]) Set(target any, value container.Getter) (bool, error) {
 
 func (this *Map[K, V]) SetT(target *map[K]V, value container.Getter) (bool, error) {
 
-	if len(this.conversion) > 0 {
+	if len(this.ConversionsT) > 0 {
 
 		return this.SetConverted(target, value)
 	}

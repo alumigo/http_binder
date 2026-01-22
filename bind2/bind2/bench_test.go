@@ -4,33 +4,54 @@ import (
 	"encoding/json"
 	"reflect"
 	"runtime"
+	"sync"
 	"testing"
 	"time"
 
-	conversion_type "github.com/aeralia/conversion/type"
+	"github.com/aeralia/conversion/conversion"
 	"github.com/aeralia/reflection/node"
 	"github.com/aeralia/value/container"
 )
 
-func init() {
+var (
+	benchmarkBinder Bind
+	once            sync.Once
+)
 
-	RegisterFactory(NewStruct[Struct[StructTest]])
+func BindFactoryBenchmark() Bind {
+	once.Do(func() {
+		N, ok := node.NewStruct(reflect.TypeOf(StructRegisteredTest{}))
+		if !ok {
+			panic("failed to construct StructRegisteredTest")
+		}
+
+		str, ok, err := Auto(N, []Option{TagKey([]string{"json"})})
+		if err != nil {
+			panic(err)
+		}
+		if !ok {
+			panic("failed to construct StructRegisteredTest")
+		}
+
+		str.AddConversionsNested(conversion.Json())
+
+		benchmarkBinder = str
+	})
+	return benchmarkBinder
 }
 
 func BenchmarkBind(b *testing.B) {
 
-	N, _ := node.NewStruct(reflect.TypeOf(StructTest{}))
-	str, _, _ := NewStructReflect(N, []string{"json"})
-	str.AddConversionsNested(conversion_type.Json())
+	benchStr := BindFactoryBenchmark()
 
 	runtime.GC()
 	b.ReportAllocs()
 	b.ResetTimer()
 	for i := 0; i < b.N; i++ {
 
-		instance := &StructTest{}
+		instance := &StructRegisteredTest{}
 		src, _ := container.NewJson(testBasic)
-		_, _ = str.Set(instance, src)
+		_, _ = benchStr.Set(instance, src)
 	}
 	b.StopTimer()
 	b.ReportMetric(float64(b.N)/(float64(b.Elapsed())/float64(time.Second)), "iter/sec")
@@ -38,12 +59,7 @@ func BenchmarkBind(b *testing.B) {
 
 func BenchmarkBindStaticJson(b *testing.B) {
 
-	f := factories
-	_ = f
-	N, _ := node.NewStruct(reflect.TypeOf(StructTest{}))
-	str1, _, _ := NewStruct[StructTest](N, []string{"json"})
-	str := str1.(*Struct[StructTest])
-	str.AddConversionsNested(conversion_type.Json())
+	benchStr := BindFactoryBenchmark()
 	src, _ := container.NewJson(testBasic)
 
 	runtime.GC()
@@ -51,8 +67,8 @@ func BenchmarkBindStaticJson(b *testing.B) {
 	b.ResetTimer()
 	for i := 0; i < b.N; i++ {
 
-		instance := &StructTest{}
-		_, _ = str.Set(instance, src)
+		instance := &StructRegisteredTest{}
+		_, _ = benchStr.Set(instance, src)
 	}
 	b.StopTimer()
 	b.ReportMetric(float64(b.N)/(float64(b.Elapsed())/float64(time.Second)), "iter/sec")
@@ -65,7 +81,7 @@ func BenchmarkNative(b *testing.B) {
 	b.ResetTimer()
 	for i := 0; i < b.N; i++ {
 
-		instance := &StructTest{}
+		instance := &StructRegisteredTest{}
 		_ = json.Unmarshal(testBasic, instance)
 
 	}

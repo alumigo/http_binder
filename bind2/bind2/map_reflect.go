@@ -20,7 +20,7 @@ type MapReflect struct {
 	conversion conversion.Conversions
 }
 
-func NewMapReflect(n node.Node, tags []string) (Bind, bool, error) {
+func NewMapReflect(n node.Node, options []Option) (Bind, bool, error) {
 
 	asserted, ok := n.(*node.Map)
 	if !ok {
@@ -33,17 +33,17 @@ func NewMapReflect(n node.Node, tags []string) (Bind, bool, error) {
 
 	var err error
 
-	m.item, ok, err = Auto(asserted.Element(), tags)
+	m.item, ok, err = Auto(asserted.Element(), options)
 	if !ok || err != nil {
 		return nil, ok, err
 	}
 
-	m.key, ok, err = Auto(asserted.Key(), tags)
+	m.key, ok, err = Auto(asserted.Key(), options)
 	if !ok || err != nil {
 		return nil, ok, err
 	}
 
-	return m, true, nil
+	return m, true, m.ApplyOption(options)
 
 }
 
@@ -52,10 +52,15 @@ func NewMapReflect(n node.Node, tags []string) (Bind, bool, error) {
 //	this.conversion.A
 //}
 
+func (this *MapReflect) ApplyOption(options []Option) error {
+
+	return Options(options).Apply(this, nil)
+}
+
 func (this *MapReflect) AddConversions(conversions []conversion.Conversion) {
 
 	this.conversion.AddConversions(conversions)
-	this.conversion = slices.Clip(conversion.FilterConvertible(this.conversion, this.Element().Create()))
+	this.conversion = slices.Clip(conversion.FilterType(this.conversion, this.Element().Create()))
 }
 
 func (this *MapReflect) AddConversionsNested(conversions []conversion.Conversion) {
@@ -158,7 +163,7 @@ func (this *MapReflect) SetConvertedReflect(rv reflect.Value, value container.Ge
 	return true, nil
 }
 
-//func (this *MapReflect) SetReflect(rv reflect.Value, value container.Getter) (bool, error) {
+//func (this *MapReflect) SetIterator(rv reflect.Value, value container.Getter) (bool, error) {
 //
 //	if len(this.conversion) > 0 {
 //

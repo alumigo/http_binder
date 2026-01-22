@@ -19,7 +19,7 @@ type Struct[T any] struct {
 
 func NewStruct[T any](
 	n node.Node,
-	tags []string,
+	tags []Option,
 ) (Bind, bool, error) {
 
 	str, ok, err := NewStructReflect(n, tags)
@@ -39,14 +39,14 @@ func NewStruct[T any](
 
 	//for _, f := range structNode.Fields() {
 	//
-	//	field, ok2, err := NewFieldReflect(f, tags)
+	//	nodeField, ok2, err := NewFieldReflect(f, tags)
 	//	if err != nil {
 	//		return nil, false, err
 	//	}
 	//	if !ok2 {
-	//		return nil, false, errors.New("unable to resolve field")
+	//		return nil, false, errors.New("unable to resolve nodeField")
 	//	}
-	//	result.fields = append(result.fields, field)
+	//	result.fields = append(result.fields, nodeField)
 	//
 	//}
 
@@ -60,8 +60,8 @@ func NewStruct[T any](
 //	conv.AddConversions(conversions)
 //	this.StructReflect.Conversions = conv.Conversions()
 //
-//	for _, field := range this.fields {
-//		field.AddConversionsNested(conversions)
+//	for _, nodeField := range this.fields {
+//		nodeField.AddConversionsNested(conversions)
 //	}
 //}
 //func (this *Struct[T]) AddConversionsNested(conversions []conversion.Conversion) {
@@ -71,8 +71,8 @@ func NewStruct[T any](
 //	conv.AddConversions(conversions)
 //	this.StructReflect.Conversions = conv.Conversions()
 //
-//	for _, field := range this.fields {
-//		field.AddConversionsNested(conversions)
+//	for _, nodeField := range this.fields {
+//		nodeField.AddConversionsNested(conversions)
 //	}
 //}
 

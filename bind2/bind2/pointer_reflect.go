@@ -18,29 +18,36 @@ type PointerReflect struct {
 	conversion conversion.Conversions
 }
 
-func NewPointerReflect(n node.Node, tags []string) (Bind, bool, error) {
+func NewPointerReflect(n node.Node, options []Option) (Bind, bool, error) {
 
 	asserted, ok := n.(*node.Pointer)
 	if !ok {
 		return nil, false, nil
 	}
 
-	bind, ok1, err := Auto(asserted.Element(), tags)
+	bind, ok1, err := Auto(asserted.Element(), options)
 	if !ok1 || err != nil {
 		return nil, ok1, err
 	}
 
-	return &PointerReflect{
+	result := &PointerReflect{
 		Pointer: asserted,
 		item:    bind,
-	}, true, nil
+	}
 
+	return result, true, result.ApplyOption(options)
+
+}
+
+func (this *PointerReflect) ApplyOption(options []Option) error {
+
+	return Options(options).Apply(this, nil)
 }
 
 func (this *PointerReflect) AddConversions(conversions []conversion.Conversion) {
 
 	this.conversion.AddConversions(conversions)
-	this.conversion = slices.Clip(conversion.FilterConvertible(this.conversion, this.Element().Create()))
+	this.conversion = slices.Clip(conversion.FilterType(this.conversion, this.Create()))
 }
 
 func (this *PointerReflect) AddConversionsNested(conversions []conversion.Conversion) {
@@ -61,7 +68,7 @@ func (this *PointerReflect) extractNonNil(target reflect.Value) reflect.Value {
 	return data
 }
 
-func (this *PointerReflect) SetConverted(target any, value container.Getter) (bool, error) {
+func (this *PointerReflect) SetConverted(target reflect.Value, value container.Getter) (bool, error) {
 
 	result, ok, err := this.conversion.Convert(value.Get())
 	if err != nil {
@@ -76,14 +83,13 @@ func (this *PointerReflect) SetConverted(target any, value container.Getter) (bo
 		return false, err
 	}
 
-	reflect.ValueOf(target).Elem().Set(reflect.ValueOf(result))
+	target.Elem().Set(reflect.ValueOf(result))
 
 	return true, nil
 }
 
-func (this *PointerReflect) SetItem(target any, value container.Getter) (bool, error) {
+func (this *PointerReflect) SetItem(targetRv reflect.Value, value container.Getter) (bool, error) {
 
-	targetRv := reflect.ValueOf(target)
 	rv := this.extractNonNil(targetRv)
 
 	ok, err := this.item.Set(rv.Interface(), value)
@@ -100,8 +106,9 @@ func (this *PointerReflect) SetItem(target any, value container.Getter) (bool, e
 
 }
 
-func (this *PointerReflect) Set(rv any, value container.Getter) (bool, error) {
+func (this *PointerReflect) Set(dest any, value container.Getter) (bool, error) {
 
+	rv := reflect.ValueOf(dest)
 	if len(this.conversion) > 0 {
 
 		return this.SetConverted(rv, value)

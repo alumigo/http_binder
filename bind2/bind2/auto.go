@@ -4,11 +4,15 @@ import "github.com/aeralia/reflection/node"
 
 var factories []AutoFactory
 
-type AutoFactory func(node.Node, []string) (Bind, bool, error)
+type AutoFactory func(node.Node, []Option) (Bind, bool, error)
 
 func init() {
 
 	factories = []AutoFactory{
+
+		NewAny,
+		NewStructReflect,
+		NewInterfaceReflect,
 
 		// primitive
 		NewPrimitive[bool],
@@ -26,7 +30,7 @@ func init() {
 		NewPrimitive[float64],
 		NewPrimitive[string],
 
-		// primitive
+		// pointer
 		NewPointer[bool],
 		NewPointer[int],
 		NewPointer[int8],
@@ -41,6 +45,8 @@ func init() {
 		NewPointer[float32],
 		NewPointer[float64],
 		NewPointer[string],
+
+		NewPointerReflect,
 
 		// slice
 		NewSliceT[bool],
@@ -57,6 +63,8 @@ func init() {
 		NewSliceT[float32],
 		NewSliceT[float64],
 		NewSliceT[string],
+
+		NewSliceObject,
 
 		// map[bool]x
 		NewMap[bool, bool],
@@ -298,10 +306,6 @@ func init() {
 		NewMap[string, float64],
 		NewMap[string, string],
 
-		// reflect
-		NewPointerReflect,
-		NewStructReflect,
-		NewSliceObject,
 		NewMapReflect,
 	}
 
@@ -312,7 +316,7 @@ func RegisterFactory(factory ...AutoFactory) {
 	factories = append(factory, factories...)
 }
 
-func Auto(n node.Node, tags []string) (result Bind, ok bool, err error) {
+func Auto(n node.Node, tags []Option) (result Bind, ok bool, err error) {
 
 	for _, val := range factories {
 
@@ -327,30 +331,4 @@ func Auto(n node.Node, tags []string) (result Bind, ok bool, err error) {
 
 	return nil, false, err
 
-	//switch asserted := n.(type) {
-	//
-	//case *node.StructReflect:
-	//case *node.SliceReflect:
-	//case *node.Array:
-	//case *node.MapReflect:
-	//case *node.Pointer:
-	//case *node.Interface:
-	//case *node.Any:
-	//case *node.Primitive[bool]:
-	//case *node.Primitive[int]:
-	//case *node.Primitive[int8]:
-	//case *node.Primitive[int16]:
-	//case *node.Primitive[int32]:
-	//case *node.Primitive[int64]:
-	//case *node.Primitive[uint]:
-	//case *node.Primitive[uint8]:
-	//case *node.Primitive[uint16]:
-	//case *node.Primitive[uint32]:
-	//case *node.Primitive[uint64]:
-	//case *node.Primitive[float32]:
-	//case *node.Primitive[float64]:
-	//case *node.Primitive[string]:
-	//	NewPrimitive(n)
-	//
-	//}
 }

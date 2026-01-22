@@ -15,14 +15,14 @@ type Pointer[T any] struct {
 	conversion.ConversionsT[*T]
 }
 
-func NewPointer[T any](n node.Node, tags []string) (Bind, bool, error) {
+func NewPointer[T any](n node.Node, options []Option) (Bind, bool, error) {
 
 	pointer, ok := n.(*node.Pointer)
 	if !ok {
 		return nil, false, nil
 	}
 
-	bind, ok1, err := Auto(pointer.Element(), tags)
+	bind, ok1, err := Auto(pointer.Element(), options)
 	if !ok1 || err != nil {
 		return nil, ok1, err
 	}
@@ -32,11 +32,18 @@ func NewPointer[T any](n node.Node, tags []string) (Bind, bool, error) {
 		return nil, false, nil
 	}
 
-	return &Pointer[T]{
+	result := &Pointer[T]{
 		Pointer: pointer,
 		item:    assert,
-	}, true, nil
+	}
 
+	return result, true, result.ApplyOption(options)
+
+}
+
+func (this *Pointer[T]) ApplyOption(options []Option) error {
+
+	return Options(options).Apply(this, nil)
 }
 
 func (this *Pointer[T]) extractNonNil(target **T) *T {
@@ -98,19 +105,27 @@ func (this *Pointer[T]) SetElement(target **T, value container.Getter) (bool, er
 
 	*target = data
 	return true, nil
+
 }
 
 func (this *Pointer[T]) SetT(target **T, value container.Getter) (bool, error) {
 
-	data := this.extractNonNil(target)
+	if len(this.ConversionsT) > 0 {
 
-	ok, err := this.item.SetT(data, value)
-	if !ok || err != nil {
-		return ok, err
+		return this.SetConversion(target, value)
 	}
 
-	*target = data
-	return true, nil
+	return this.SetElement(target, value)
+
+	//data := this.extractNonNil(target)
+	//
+	//ok, err := this.item.SetT(data, value)
+	//if !ok || err != nil {
+	//	return ok, err
+	//}
+	//
+	//*target = data
+	//return true, nil
 }
 
 func (this *Pointer[T]) Set(rv any, value container.Getter) (bool, error) {

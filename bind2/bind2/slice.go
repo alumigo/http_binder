@@ -13,10 +13,10 @@ type Slice[T any] struct {
 	item BindT[T]
 
 	validator.ValidatorsT[[]T]
-	conversion conversion.ConversionsT[[]T]
+	conversion.ConversionsT[[]T]
 }
 
-//func newSlicePrimitive[T number.Number | bool | string | rune](slice *node.Slice, primitive *Primitive[T]) Bind {
+//func newSlicePrimitive[T number.Number | bool | string | rune](slice *node.Slice, primitive *Primitive[T]) ComposeBind {
 //
 //	return &Slice[T]{
 //		Slice: slice,
@@ -24,14 +24,14 @@ type Slice[T any] struct {
 //	}
 //}
 
-func NewSliceT[T any](n node.Node, tags []string) (Bind, bool, error) {
+func NewSliceT[T any](n node.Node, options []Option) (Bind, bool, error) {
 
 	slice, ok := n.(*node.Slice)
 	if !ok {
 		return nil, false, nil
 	}
 
-	bind, ok1, err := Auto(slice.Element(), tags)
+	bind, ok1, err := Auto(slice.Element(), options)
 	if !ok1 || err != nil {
 		return nil, ok1, err
 	}
@@ -41,44 +41,12 @@ func NewSliceT[T any](n node.Node, tags []string) (Bind, bool, error) {
 		return nil, false, nil
 	}
 
-	return &Slice[T]{
+	result := &Slice[T]{
 		Slice: slice,
 		item:  assert,
-	}, true, nil
+	}
 
-	//switch primitive := bind.(type) {
-	//case *Primitive[bool]:
-	//	return newSlicePrimitive[bool](slice, primitive), true, nil
-	//case *Primitive[int]:
-	//	return newSlicePrimitive[int](slice, primitive), true, nil
-	//case *Primitive[int8]:
-	//	return newSlicePrimitive[int8](slice, primitive), true, nil
-	//case *Primitive[int16]:
-	//	return newSlicePrimitive[int16](slice, primitive), true, nil
-	//case *Primitive[int32]:
-	//	return newSlicePrimitive[int32](slice, primitive), true, nil
-	//case *Primitive[int64]:
-	//	return newSlicePrimitive[int64](slice, primitive), true, nil
-	//case *Primitive[uint]:
-	//	return newSlicePrimitive[uint](slice, primitive), true, nil
-	//case *Primitive[uint8]:
-	//	return newSlicePrimitive[uint8](slice, primitive), true, nil
-	//case *Primitive[uint16]:
-	//	return newSlicePrimitive[uint16](slice, primitive), true, nil
-	//case *Primitive[uint32]:
-	//	return newSlicePrimitive[uint32](slice, primitive), true, nil
-	//case *Primitive[uint64]:
-	//	return newSlicePrimitive[uint64](slice, primitive), true, nil
-	//case *Primitive[float32]:
-	//	return newSlicePrimitive[float32](slice, primitive), true, nil
-	//case *Primitive[float64]:
-	//	return newSlicePrimitive[float64](slice, primitive), true, nil
-	//case *Primitive[string]:
-	//	return newSlicePrimitive[string](slice, primitive), true, nil
-	//
-	//}
-	//
-	//return nil, false, nil
+	return result, true, result.ApplyOption(options)
 
 }
 
@@ -87,11 +55,16 @@ func NewSliceT[T any](n node.Node, tags []string) (Bind, bool, error) {
 //	this.conversion.A
 //}
 
-func (this *Slice[T]) AddConversions(conversions []conversion.Conversion) {
+func (this *Slice[T]) ApplyOption(options []Option) error {
 
-	this.conversion.AddConversions(conversions)
-	//this.conversion = slices.Clip(conversion.FilterConvertible(this.conversion, this.Element().Create()))
+	return Options(options).Apply(this, nil)
 }
+
+//func (this *Slice[T]) AddConversions(conversions []conversion.Conversion) {
+//
+//	this.conversion.AddConversions(conversions)
+//	//this.conversion = slices.Clip(conversion.FilterConvertible(this.conversion, this.Element().Create()))
+//}
 
 func (this *Slice[T]) AddConversionsNested(conversions []conversion.Conversion) {
 
@@ -145,7 +118,7 @@ func (this *Slice[T]) AddConversionsNested(conversions []conversion.Conversion) 
 //		}
 //
 //		var err error
-//		ok, err = this.item.SetReflect(&rValue, item)
+//		ok, err = this.item.SetIterator(&rValue, item)
 //		if err != nil {
 //			errs = append(errs, errors.NewWithKey([]any{i}, err))
 //			return true
@@ -204,7 +177,7 @@ func (this *Slice[T]) AddConversionsNested(conversions []conversion.Conversion) 
 //	return true, nil
 //}
 
-//func (this *Slice[T]) SetReflect(rv reflect.Value, value container.Getter) (bool, error) {
+//func (this *Slice[T]) SetIterator(rv reflect.Value, value container.Getter) (bool, error) {
 //
 //	//if len(this.conversion) > 0 {
 //	//
@@ -217,19 +190,12 @@ func (this *Slice[T]) AddConversionsNested(conversions []conversion.Conversion) 
 
 func (this *Slice[T]) Set(rv any, value container.Getter) (bool, error) {
 
-	slice := rv.(*[]T)
-
-	if len(this.conversion) > 0 {
-
-		return this.SetConverted(slice, value)
-	}
-
-	return this.SetIterator(slice, value)
+	return this.SetT(rv.(*[]T), value)
 }
 
 func (this *Slice[T]) SetT(slice *[]T, value container.Getter) (bool, error) {
 
-	if len(this.conversion) > 0 {
+	if len(this.ConversionsT) > 0 {
 
 		return this.SetConverted(slice, value)
 	}
@@ -278,9 +244,6 @@ func (this *Slice[T]) IsSettable(value any) bool {
 
 func (this *Slice[Field]) SetIterator(target *[]Field, source container.Getter) (bool, error) {
 
-	values := *target
-	targetLen := len(values)
-
 	//var errs []error
 
 	sourceKeyValue, srcOk := source.(container.KeyValueGetter)
@@ -289,23 +252,29 @@ func (this *Slice[Field]) SetIterator(target *[]Field, source container.Getter) 
 	}
 
 	closureArg := struct {
-		errs  []error
-		isSet bool
-	}{}
+		errs   []error
+		values []Field
+	}{
+		values: *target,
+	}
+
+	currentLength := len(closureArg.values)
 
 	sourceKeyValue.Iterate(func(k any, item container.Getter) bool {
 
 		i, ok := k.(int)
 		if !ok {
-			closureArg.errs = append(closureArg.errs, errors.NewWithKey([]any{k}, errors.NewTypeFromValue(i, k, nil)))
+			closureArg.errs = append(closureArg.errs,
+				errors.NewWithKey([]any{k}, errors.NewTypeFromValue(i, k, nil)),
+			)
 			return true
 		}
 
 		var val Field
 
-		exists := targetLen > i
+		exists := currentLength > i
 		if exists {
-			val = values[i]
+			val = closureArg.values[i]
 		}
 
 		var err error
@@ -319,12 +288,12 @@ func (this *Slice[Field]) SetIterator(target *[]Field, source container.Getter) 
 		}
 
 		if exists {
-			values[i] = val
+			closureArg.values[i] = val
 		} else {
-			values = append(values, val)
+			closureArg.values = append(closureArg.values, val)
 		}
 
-		closureArg.isSet = true
+		//closureArg.isSet = true
 		return true
 	})
 
@@ -333,23 +302,24 @@ func (this *Slice[Field]) SetIterator(target *[]Field, source container.Getter) 
 		return false, errors.NewErrors(closureArg.errs)
 	}
 
-	err := this.ValidatorsT.ValidateT(values)
+	err := this.ValidatorsT.ValidateT(closureArg.values)
 	if err != nil {
 		return false, err
 	}
 
-	if closureArg.isSet {
-		*target = values
+	if currentLength != len(closureArg.values) {
+		*target = closureArg.values
+		return true, nil
 	}
 
-	return closureArg.isSet, nil
+	return false, nil
 }
 
 func (this *Slice[T]) SetConverted(target *[]T, v container.Getter) (ok bool, err error) {
 
 	var result []T
 
-	result, ok, err = this.conversion.ConvertT(v.Get())
+	result, ok, err = this.ConvertT(v.Get())
 	if err != nil {
 		return false, err
 	}

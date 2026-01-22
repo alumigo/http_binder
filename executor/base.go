@@ -34,7 +34,7 @@ package executor
 //	return result
 //}
 //
-////func (this *Base[T]) AddConversions(convertibles []conversion.Convertible) {
+////func (this *Base[T]) AddConversions(convertibles []conversion.CanConvert) {
 ////
 ////	this.ConversionsT = this.ConversionsT.AddConversions(convertibles)
 ////}
