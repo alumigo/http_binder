@@ -198,7 +198,7 @@ func (this *SliceReflect) IsSettable(value any) bool {
 //
 //	var errs []error
 //	var i int
-//	var isSet bool
+//	var settable bool
 //	var rValue reflect.Value
 //
 //	sourceKeyValue.Iterate(func(k any, item container.Getter) bool {
@@ -242,7 +242,7 @@ func (this *SliceReflect) IsSettable(value any) bool {
 //		//	//destElement = reflect.Append(destElement, val)
 //		//}
 //
-//		isSet = true
+//		settable = true
 //		return true
 //	})
 //
@@ -256,14 +256,14 @@ func (this *SliceReflect) IsSettable(value any) bool {
 //		return false, err
 //	}
 //
-//	if isSet {
+//	if settable {
 //
 //		slice := reflect.MakeSlice(this.Slice.Type(), 0, len(values))
 //		slice = reflect.Append(slice, values...)
 //		destRv.Elem().Set(slice)
 //	}
 //
-//	return isSet, nil
+//	return settable, nil
 //}
 //
 //func (this *SliceReflect) SetConverted(rv any, value container.Getter) (bool, error) {

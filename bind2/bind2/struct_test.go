@@ -9,6 +9,9 @@ import (
 	"github.com/aeralia/conversion/conversion"
 	"github.com/aeralia/reflection/node"
 	"github.com/aeralia/value/container"
+	"github.com/fatih/structtag"
+	"github.com/gookit/goutil/arrutil"
+	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 )
 
@@ -198,8 +201,36 @@ func init() {
 	RegisterFactory(NewPointer[StructSubRegisteredTest])
 	RegisterFactory(NewStruct[StructSubRegisteredTest])
 	RegisterFactory(NewPointer[StructSubRegisteredTest])
-	RegisterFactory(NewSliceT[StructSubRegisteredTest])
-	RegisterFactory(NewSliceT[StructSubRegisteredTest])
+	RegisterFactory(NewSlice[StructSubRegisteredTest])
+	RegisterFactory(NewSlice[StructSubRegisteredTest])
+}
+
+func TagKeyTest(tags []string) Option {
+
+	return func(bind Bind, field *lo.Entry[int, Field]) error {
+
+		if field == nil {
+			return nil
+		}
+		parsed, err := structtag.Parse(string(field.Value.Field().Tag))
+		if err != nil {
+			return err
+		}
+
+		result := arrutil.Map(parsed.Tags(), func(input *structtag.Tag) (target string, find bool) {
+
+			ok := arrutil.In(input.Key, tags)
+			if !ok {
+				return
+			}
+
+			return input.Name, true
+		})
+
+		bind.(StructBind).SetKey(field.Key, result)
+
+		return nil
+	}
 }
 
 func TestStructVsNativeJson(t *testing.T) {
@@ -225,7 +256,7 @@ func TestStructVsNativeJson(t *testing.T) {
 				Node, ok := node.NewStruct(reflect.TypeOf(StructRegisteredTest{}))
 				assert.Equal(t, ok, true)
 
-				str, ok, err := Auto(Node, []Option{TagKey([]string{"json"})})
+				str, ok, err := Auto(Node, []Option{TagKeyTest([]string{"json"})})
 				assert.NoError(t, err)
 				assert.Equal(t, ok, true)
 
@@ -250,7 +281,7 @@ func TestStructVsNativeJson(t *testing.T) {
 				Node, ok := node.NewStruct(reflect.TypeOf(StructTest{}))
 				assert.Equal(t, ok, true)
 
-				str, ok, err := Auto(Node, []Option{TagKey([]string{"json"})})
+				str, ok, err := Auto(Node, []Option{TagKeyTest([]string{"json"})})
 				assert.NoError(t, err)
 				assert.Equal(t, ok, true)
 
@@ -288,6 +319,7 @@ func TestStructVsNativeJson(t *testing.T) {
 
 				instanceJson := testCase.instance()
 				err = json.Unmarshal(testBasic, instanceJson)
+				assert.NoError(t, err)
 				assert.Equal(t, target, instanceJson)
 			}
 

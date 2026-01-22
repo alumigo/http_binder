@@ -1,6 +1,7 @@
-package bind2
+package embedded
 
 import (
+	"github.com/aeralia/http_binder/bind2/bind2"
 	"github.com/aeralia/reflection/node"
 	"github.com/aeralia/validator/validator"
 	"github.com/samber/lo"
@@ -8,7 +9,7 @@ import (
 
 type Validator[T any] struct {
 	address    string
-	validators []validator.ValidatorT[T]
+	validators validator.ValidatorsT[T]
 }
 
 func NewValidator[T any](field *T, validators ...validator.ValidatorT[T]) *Validator[T] {
@@ -25,12 +26,21 @@ func NewValidator[T any](field *T, validators ...validator.ValidatorT[T]) *Valid
 	return result
 }
 
-func (v *Validator[T]) Address() string {
+func (this *Validator[T]) Address() string {
 
-	return v.address
+	return this.address
 }
 
-func (v *Validator[T]) Apply(bind Bind, field *lo.Entry[int, Field]) error {
+func (this *Validator[T]) Apply(bind bind2.Bind, field *lo.Entry[int, bind2.Field]) error {
+
+	if field != nil {
+
+		field.Value.AddValidators(this.validators.Validators())
+
+	} else {
+
+		bind.AddValidators(this.validators.Validators())
+	}
 
 	return nil
 }

@@ -25,7 +25,7 @@ func BindFactoryBenchmark() Bind {
 			panic("failed to construct StructRegisteredTest")
 		}
 
-		str, ok, err := Auto(N, []Option{TagKey([]string{"json"})})
+		str, ok, err := Auto(N, []Option{TagKeyTest([]string{"json"})})
 		if err != nil {
 			panic(err)
 		}

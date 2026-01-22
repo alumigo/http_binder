@@ -14,6 +14,7 @@ type Any struct {
 
 	validator.Validators
 	conversion.Conversions
+	ComposeIsSettableType[any]
 }
 
 func NewAny(n node.Node, options []Option) (Bind, bool, error) {
@@ -74,8 +75,8 @@ func (this *Any) Set(rv any, value container.Getter) (bool, error) {
 	return this.SetT(rv.(*any), value)
 }
 
-func (this *Any) IsSettable(value any) (ok bool) {
-
-	_, ok = value.(*any)
-	return ok
-}
+//func (this *Any) IsSettable(value any) (ok bool) {
+//
+//	_, ok = value.(*any)
+//	return ok
+//}

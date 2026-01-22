@@ -12,8 +12,11 @@ import (
 type Interface[T any] struct {
 	*node.Interface
 
+	//cc conversion.ConversionsT[T]
+
 	validator.ValidatorsT[T]
 	conversion.ConversionsT[T]
+	ComposeIsSettableType[T]
 }
 
 func NewInterface[T any](
@@ -54,10 +57,28 @@ func (this *Interface[T]) ApplyOption(options []Option) error {
 //		}
 //	}
 
+//func (this *Interface[T]) AddConversionsNested(conversions []conversion.Conversion) {
+//
+//	this.AddConversions(conversions)
+//
+//}
+
 func (this *Interface[T]) AddConversionsNested(conversions []conversion.Conversion) {
 
 	this.AddConversions(conversions)
 
+}
+
+func (this *Interface[T]) AddConversions(conversions []conversion.Conversion) {
+
+	//this.cc.AddConversions(conversions)
+
+	this.ConversionsT.AddConversions(conversions)
+	//this.Conversions = slices.Clip(arrutil.Filter(this.Conversions, func(v conversion.Conversion) bool {
+	//	return this.Interface.Implement(reflect.TypeOf(v.Target()))
+	//}))
+
+	return
 }
 
 //func (this *Interface[T]) IsSettable(value any) bool {
@@ -72,6 +93,8 @@ func (this *Interface[T]) SetT(rv *T, value container.Getter) (bool, error) {
 	if err != nil {
 		return false, err
 	}
+	//_ = a
+	//var result T
 
 	if ok {
 		*rv = result
@@ -98,8 +121,8 @@ func (this *Interface[T]) Set(rv any, value container.Getter) (bool, error) {
 	return this.SetT(rv.(*T), value)
 }
 
-func (this *Interface[T]) IsSettable(value any) (ok bool) {
-
-	_, ok = value.(*T)
-	return ok
-}
+//func (this *Interface[T]) IsSettable(value any) (ok bool) {
+//
+//	_, ok = value.(*T)
+//	return ok
+//}

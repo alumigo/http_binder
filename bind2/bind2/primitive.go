@@ -4,6 +4,7 @@ import (
 	"reflect"
 
 	"github.com/aeralia/conversion/conversion"
+	"github.com/aeralia/errors/errors"
 	"github.com/aeralia/number/number"
 	"github.com/aeralia/reflection/node"
 	"github.com/aeralia/validator/validator"
@@ -15,6 +16,7 @@ type Primitive[T number.Number | bool | string | rune] struct {
 
 	validator.ValidatorsT[T]
 	conversion.ConversionsT[T]
+	ComposeIsSettableType[T]
 }
 
 func NewPrimitive[T number.Number | bool | string | rune](n node.Node, options []Option) (Bind, bool, error) {
@@ -43,29 +45,25 @@ func (this *Primitive[T]) AddConversionsNested(conversions []conversion.Conversi
 
 func (this *Primitive[T]) SetT(rv *T, value container.Getter) (bool, error) {
 
-	result, ok, err := this.ConvertT(value.Get())
+	raw := value.Get()
+	result, ok, err := this.ConvertT(raw)
 	if err != nil {
 		return false, err
 	}
 
-	if ok {
-		*rv = result
-
-		err = this.ValidateT(result)
-		if err != nil {
-			return false, err
-		}
-
-		return true, nil
-
+	if !ok {
+		var zero T
+		return false, errors.NewTypeFromValue(zero, raw, nil)
 	}
+
+	*rv = result
 
 	err = this.ValidateT(result)
 	if err != nil {
 		return false, err
 	}
 
-	return false, nil
+	return true, nil
 }
 
 func (this *Primitive[T]) Set(rv any, value container.Getter) (bool, error) {
@@ -73,8 +71,8 @@ func (this *Primitive[T]) Set(rv any, value container.Getter) (bool, error) {
 	return this.SetT(rv.(*T), value)
 }
 
-func (this *Primitive[T]) IsSettable(value any) (ok bool) {
-
-	_, ok = value.(*T)
-	return ok
-}
+//func (this *Primitive[T]) IsSettable(value any) (ok bool) {
+//
+//	_, ok = value.(*T)
+//	return ok
+//}

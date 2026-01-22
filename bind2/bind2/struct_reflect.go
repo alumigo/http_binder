@@ -198,7 +198,7 @@ func (this *StructReflect) IsSettable(value any) bool {
 //
 //	closureArg := struct {
 //		errs  []error
-//		isSet bool
+//		settable bool
 //	}{}
 //	sourceKeyValue.Iterate(func(key any, getter container.Getter) bool {
 //
@@ -226,7 +226,7 @@ func (this *StructReflect) IsSettable(value any) bool {
 //			return true
 //		}
 //
-//		closureArg.isSet = closureArg.isSet || ok
+//		closureArg.settable = closureArg.settable || ok
 //		return true
 //
 //	})
@@ -247,7 +247,7 @@ func (this *StructReflect) IsSettable(value any) bool {
 //
 //		return false, errors2.NewErrors(closureArg.errs)
 //	}
-//	return closureArg.isSet, nil
+//	return closureArg.settable, nil
 //}
 
 func (this *StructReflect) SetIterator(target reflect.Value, value container.Getter) (bool, error) {

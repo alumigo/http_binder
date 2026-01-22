@@ -13,6 +13,7 @@ type Pointer[T any] struct {
 
 	validator.ValidatorsT[*T]
 	conversion.ConversionsT[*T]
+	ComposeIsSettableType[*T]
 }
 
 func NewPointer[T any](n node.Node, options []Option) (Bind, bool, error) {
@@ -133,8 +134,8 @@ func (this *Pointer[T]) Set(rv any, value container.Getter) (bool, error) {
 	return this.SetT(rv.(**T), value)
 }
 
-func (this *Pointer[T]) IsSettable(value any) (ok bool) {
-
-	_, ok = value.(**T)
-	return ok
-}
+//func (this *Pointer[T]) IsSettable(value any) (ok bool) {
+//
+//	_, ok = value.(**T)
+//	return ok
+//}

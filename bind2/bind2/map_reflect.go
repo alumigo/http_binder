@@ -85,7 +85,7 @@ func (this *MapReflect) SetIteratorReflect(dest reflect.Value, source container.
 	//var errs []error
 	//var key Key
 	//var val Value
-	//var isSet bool
+	//var settable bool
 	closureArg := struct {
 		errs  []error
 		isSet bool
@@ -207,7 +207,7 @@ func (this *MapReflect) IsSettable(value any) bool {
 //
 //	var errs []error
 //	var i int
-//	var isSet bool
+//	var settable bool
 //	var rValue reflect.Value
 //
 //	sourceKeyValue.Iterate(func(k any, item container.Getter) bool {
@@ -251,7 +251,7 @@ func (this *MapReflect) IsSettable(value any) bool {
 //		//	//destElement = reflect.Append(destElement, val)
 //		//}
 //
-//		isSet = true
+//		settable = true
 //		return true
 //	})
 //
@@ -265,14 +265,14 @@ func (this *MapReflect) IsSettable(value any) bool {
 //		return false, err
 //	}
 //
-//	if isSet {
+//	if settable {
 //
 //		slice := reflect.MakeSlice(this.Slice.Type(), 0, len(values))
 //		slice = reflect.Append(slice, values...)
 //		destRv.Elem().Set(slice)
 //	}
 //
-//	return isSet, nil
+//	return settable, nil
 //}
 //
 //func (this *MapReflect) SetConverted(rv any, value container.Getter) (bool, error) {

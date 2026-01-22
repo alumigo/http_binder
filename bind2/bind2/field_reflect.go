@@ -102,10 +102,9 @@ func NewFieldReflect(field node.Field, tags []Option) (*FieldReflect, bool, erro
 
 func (this *FieldReflect) SetReflect(dest reflect.Value, value container.Getter) (ok bool, err error) {
 
-	return this.ComposeBind.Set(
-		this.nodeField.StructField(dest.Elem()).Addr().Interface(),
-		value,
-	)
+	ptr := this.nodeField.StructField(dest.Elem()).Addr().Interface()
+	//*ptr.(*json.Unmarshaler) = &time.Time{}
+	return this.ComposeBind.Set(ptr, value)
 }
 
 //func (this *FieldReflect) Set(rv any, value container.Getter) (ok bool, err error) {

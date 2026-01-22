@@ -1,4 +1,4 @@
-package bind2
+package embedded
 
 import (
 	"fmt"

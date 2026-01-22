@@ -9,6 +9,7 @@ import (
 	"github.com/aeralia/reflection/node"
 	"github.com/aeralia/validator/validator"
 	"github.com/aeralia/value/container"
+	"github.com/gookit/goutil/arrutil"
 )
 
 type InterfaceReflect struct {
@@ -54,15 +55,17 @@ func (this *InterfaceReflect) ApplyOption(options []Option) error {
 
 func (this *InterfaceReflect) AddConversionsNested(conversions []conversion.Conversion) {
 
-	this.Conversions = slices.Clip(conversion.FilterType(this.Conversions, this.Create()))
+	this.AddConversions(conversions)
 
 }
 
-//func (this *InterfaceReflect) IsSettable(value any) bool {
-//
-//	return PointerTo(this.Type(), value)
-//
-//}
+func (this *InterfaceReflect) AddConversions(conversions []conversion.Conversion) {
+
+	this.Conversions.AddConversions(conversions)
+	this.Conversions = slices.Clip(arrutil.Filter(this.Conversions, func(v conversion.Conversion) bool {
+		return this.Interface.Implement(reflect.TypeOf(v.Target()))
+	}))
+}
 
 func (this *InterfaceReflect) Set(rv any, value container.Getter) (bool, error) {
 
@@ -75,7 +78,7 @@ func (this *InterfaceReflect) Set(rv any, value container.Getter) (bool, error) 
 		result = value.Get()
 
 		resultType := reflect.TypeOf(result)
-		if this.Interface.Type().Implements(resultType) {
+		if this.Interface.Implement(resultType) {
 			return false, errors.NewType(this.Interface.Type(), resultType, nil)
 		}
 	}
@@ -85,7 +88,7 @@ func (this *InterfaceReflect) Set(rv any, value container.Getter) (bool, error) 
 		return false, err
 	}
 
-	reflect.ValueOf(rv).Set(reflect.ValueOf(result))
+	reflect.ValueOf(rv).Elem().Set(reflect.ValueOf(result))
 
 	return true, nil
 }

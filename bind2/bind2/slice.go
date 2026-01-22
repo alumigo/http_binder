@@ -24,7 +24,7 @@ type Slice[T any] struct {
 //	}
 //}
 
-func NewSliceT[T any](n node.Node, options []Option) (Bind, bool, error) {
+func NewSlice[T any](n node.Node, options []Option) (Bind, bool, error) {
 
 	slice, ok := n.(*node.Slice)
 	if !ok {
@@ -86,7 +86,7 @@ func (this *Slice[T]) AddConversionsNested(conversions []conversion.Conversion) 
 //
 //	var errs []error
 //	var i int
-//	var isSet bool
+//	var settable bool
 //	var rValue reflect.Value
 //	values := make([]reflect.Value, 0, 4)
 //
@@ -134,7 +134,7 @@ func (this *Slice[T]) AddConversionsNested(conversions []conversion.Conversion) 
 //		//	*rv = reflect.Append(*rv, val)
 //		//}
 //
-//		isSet = true
+//		settable = true
 //		return true
 //	})
 //
@@ -148,14 +148,14 @@ func (this *Slice[T]) AddConversionsNested(conversions []conversion.Conversion) 
 //		return false, err
 //	}
 //
-//	if isSet {
+//	if settable {
 //
 //		slice := reflect.MakeSlice(this.Slice.Type(), 0, len(values))
 //		slice = reflect.Append(slice, values...)
 //		destRv.Elem().Set(slice)
 //	}
 //
-//	return isSet, nil
+//	return settable, nil
 //}
 //
 //func (this *Slice[T]) SetConverted(rv *reflect.Value, value container.Getter) (bool, error) {
@@ -293,7 +293,7 @@ func (this *Slice[Field]) SetIterator(target *[]Field, source container.Getter) 
 			closureArg.values = append(closureArg.values, val)
 		}
 
-		//closureArg.isSet = true
+		//closureArg.settable = true
 		return true
 	})
 
