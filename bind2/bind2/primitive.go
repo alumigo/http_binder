@@ -17,9 +17,10 @@ type Primitive[T number.Number | bool | string | rune] struct {
 	validator.ValidatorsT[T]
 	conversion.ConversionsT[T]
 	ComposeIsSettableType[T]
+	ComposeExecution
 }
 
-func NewPrimitive[T number.Number | bool | string | rune](n node.Node, options []Option) (Bind, bool, error) {
+func NewPrimitive[T number.Number | bool | string | rune](n node.Node /*, options []Option*/) (Bind, bool, error) {
 
 	if reflect.TypeFor[T]() != n.Type() {
 		return nil, false, nil
@@ -29,19 +30,30 @@ func NewPrimitive[T number.Number | bool | string | rune](n node.Node, options [
 		Primitive: n.(*node.Primitive[T]),
 	}
 
-	return result, true, result.ApplyOption(options)
+	//return result, true, result.ApplyOption(options)
+	return result, true, nil
 
 }
 
-func (this *Primitive[T]) ApplyOption(options []Option) error {
+func (this *Primitive[T]) ApplyOption(options ...Option) error {
 
 	return Options(options).Apply(this, nil)
 }
 
-func (this *Primitive[T]) AddConversionsNested(conversions []conversion.Conversion) {
+func (this *Primitive[T]) ApplyOptionsRecursively(options ...Option) error {
 
-	this.AddConversions(conversions)
+	return this.ApplyOption(options...)
+	//if err != nil {
+	//	return err
+	//}
+	//
+	//return this.item.ApplyOptionsRecursively(options)
 }
+
+//func (this *Primitive[T]) AddConversionsNested(conversions []conversion.Conversion) {
+//
+//	this.AddConversions(conversions)
+//}
 
 func (this *Primitive[T]) SetT(rv *T, value container.Getter) (bool, error) {
 

@@ -25,7 +25,7 @@ func BindFactoryBenchmark() Bind {
 			panic("failed to construct StructRegisteredTest")
 		}
 
-		str, ok, err := Auto(N, []Option{TagKeyTest([]string{"json"})})
+		str, ok, err := Auto(N)
 		if err != nil {
 			panic(err)
 		}
@@ -33,7 +33,15 @@ func BindFactoryBenchmark() Bind {
 			panic("failed to construct StructRegisteredTest")
 		}
 
-		str.AddConversionsNested(conversion.Json())
+		err = str.ApplyOptionsRecursively(OptTagKey([]string{"json"}))
+		if err != nil {
+			panic(err)
+		}
+
+		_ = str.ApplyOptionsRecursively(OptApplyToBindAndField(func(bind Bind) error {
+			bind.AddConversions(conversion.Json())
+			return nil
+		}))
 
 		benchmarkBinder = str
 	})

@@ -18,9 +18,10 @@ type MapReflect struct {
 
 	validator.Validators
 	conversion conversion.Conversions
+	ComposeExecution
 }
 
-func NewMapReflect(n node.Node, options []Option) (Bind, bool, error) {
+func NewMapReflect(n node.Node /*, options []Option*/) (Bind, bool, error) {
 
 	asserted, ok := n.(*node.Map)
 	if !ok {
@@ -33,17 +34,18 @@ func NewMapReflect(n node.Node, options []Option) (Bind, bool, error) {
 
 	var err error
 
-	m.item, ok, err = Auto(asserted.Element(), options)
+	m.item, ok, err = Auto(asserted.Element() /*, options*/)
 	if !ok || err != nil {
 		return nil, ok, err
 	}
 
-	m.key, ok, err = Auto(asserted.Key(), options)
+	m.key, ok, err = Auto(asserted.Key() /*, options*/)
 	if !ok || err != nil {
 		return nil, ok, err
 	}
 
-	return m, true, m.ApplyOption(options)
+	return m, true, nil
+	//return m, true, m.ApplyOption(options)
 
 }
 
@@ -52,7 +54,7 @@ func NewMapReflect(n node.Node, options []Option) (Bind, bool, error) {
 //	this.conversion.A
 //}
 
-func (this *MapReflect) ApplyOption(options []Option) error {
+func (this *MapReflect) ApplyOption(options ...Option) error {
 
 	return Options(options).Apply(this, nil)
 }
@@ -63,10 +65,25 @@ func (this *MapReflect) AddConversions(conversions []conversion.Conversion) {
 	this.conversion = slices.Clip(conversion.FilterType(this.conversion, this.Element().Create()))
 }
 
-func (this *MapReflect) AddConversionsNested(conversions []conversion.Conversion) {
+//func (this *MapReflect) AddConversionsNested(conversions []conversion.Conversion) {
+//
+//	this.AddConversions(conversions)
+//	this.item.AddConversionsNested(conversions)
+//}
 
-	this.AddConversions(conversions)
-	this.item.AddConversionsNested(conversions)
+func (this *MapReflect) ApplyOptionsRecursively(options ...Option) error {
+
+	err := this.ApplyOption(options...)
+	if err != nil {
+		return err
+	}
+
+	err = this.item.ApplyOptionsRecursively(options...)
+	if err != nil {
+		return err
+	}
+
+	return this.key.ApplyOptionsRecursively(options...)
 }
 
 func (this *MapReflect) SetIteratorReflect(dest reflect.Value, source container.Getter) (bool, error) {

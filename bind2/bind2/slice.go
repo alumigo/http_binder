@@ -14,24 +14,17 @@ type Slice[T any] struct {
 
 	validator.ValidatorsT[[]T]
 	conversion.ConversionsT[[]T]
+	ComposeExecution
 }
 
-//func newSlicePrimitive[T number.Number | bool | string | rune](slice *node.Slice, primitive *Primitive[T]) ComposeBind {
-//
-//	return &Slice[T]{
-//		Slice: slice,
-//		item:  primitive,
-//	}
-//}
-
-func NewSlice[T any](n node.Node, options []Option) (Bind, bool, error) {
+func NewSlice[T any](n node.Node /*, options []Option*/) (Bind, bool, error) {
 
 	slice, ok := n.(*node.Slice)
 	if !ok {
 		return nil, false, nil
 	}
 
-	bind, ok1, err := Auto(slice.Element(), options)
+	bind, ok1, err := Auto(slice.Element() /*, options*/)
 	if !ok1 || err != nil {
 		return nil, ok1, err
 	}
@@ -46,7 +39,8 @@ func NewSlice[T any](n node.Node, options []Option) (Bind, bool, error) {
 		item:  assert,
 	}
 
-	return result, true, result.ApplyOption(options)
+	return result, true, nil
+	//return result, true, result.ApplyOption(options)
 
 }
 
@@ -55,7 +49,7 @@ func NewSlice[T any](n node.Node, options []Option) (Bind, bool, error) {
 //	this.conversion.A
 //}
 
-func (this *Slice[T]) ApplyOption(options []Option) error {
+func (this *Slice[T]) ApplyOption(options ...Option) error {
 
 	return Options(options).Apply(this, nil)
 }
@@ -66,10 +60,20 @@ func (this *Slice[T]) ApplyOption(options []Option) error {
 //	//this.conversion = slices.Clip(conversion.FilterConvertible(this.conversion, this.Element().Create()))
 //}
 
-func (this *Slice[T]) AddConversionsNested(conversions []conversion.Conversion) {
+//func (this *Slice[T]) AddConversionsNested(conversions []conversion.Conversion) {
+//
+//	this.AddConversions(conversions)
+//	this.item.AddConversionsNested(conversions)
+//}
 
-	this.AddConversions(conversions)
-	this.item.AddConversionsNested(conversions)
+func (this *Slice[T]) ApplyOptionsRecursively(options ...Option) error {
+
+	err := this.ApplyOption(options...)
+	if err != nil {
+		return err
+	}
+
+	return this.item.ApplyOptionsRecursively(options...)
 }
 
 //func (this *Slice[T]) SetIterator(dest *reflect.Value, value container.Getter) (bool, error) {

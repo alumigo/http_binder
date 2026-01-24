@@ -9,9 +9,6 @@ import (
 	"github.com/aeralia/conversion/conversion"
 	"github.com/aeralia/reflection/node"
 	"github.com/aeralia/value/container"
-	"github.com/fatih/structtag"
-	"github.com/gookit/goutil/arrutil"
-	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 )
 
@@ -205,33 +202,56 @@ func init() {
 	RegisterFactory(NewSlice[StructSubRegisteredTest])
 }
 
-func TagKeyTest(tags []string) Option {
-
-	return func(bind Bind, field *lo.Entry[int, Field]) error {
-
-		if field == nil {
-			return nil
-		}
-		parsed, err := structtag.Parse(string(field.Value.Field().Tag))
-		if err != nil {
-			return err
-		}
-
-		result := arrutil.Map(parsed.Tags(), func(input *structtag.Tag) (target string, find bool) {
-
-			ok := arrutil.In(input.Key, tags)
-			if !ok {
-				return
-			}
-
-			return input.Name, true
-		})
-
-		bind.(StructBind).SetKey(field.Key, result)
-
-		return nil
-	}
-}
+//
+//func TagKeyTest(tags []string) Option {
+//
+//	return func(bind Bind, field *lo.Entry[int, Field]) error {
+//
+//		if field == nil {
+//			return nil
+//		}
+//		parsed, err := structtag.Parse(string(field.Value.Field().Tag))
+//		if err != nil {
+//			panic(err)
+//			return nil
+//		}
+//
+//		result := arrutil.Map(parsed.Tags(), func(input *structtag.Tag) (target string, find bool) {
+//
+//			ok := arrutil.In(input.Key, tags)
+//			if !ok {
+//				return
+//			}
+//
+//			return input.Name, true
+//		})
+//
+//		bind.(StructBind).AddKey(field.Key, result)
+//
+//		return nil
+//	}
+//}
+//
+//func SeparateTest(fn func(bind Bind) error) Option {
+//
+//	return func(bind Bind, l *lo.Entry[int, Field]) error {
+//
+//		err := fn(bind)
+//		if err != nil {
+//			panic(err)
+//		}
+//
+//		if l != nil {
+//			err = fn(l.Value)
+//			if err != nil {
+//				panic(err)
+//			}
+//		}
+//
+//		return nil
+//
+//	}
+//}
 
 func TestStructVsNativeJson(t *testing.T) {
 
@@ -256,11 +276,15 @@ func TestStructVsNativeJson(t *testing.T) {
 				Node, ok := node.NewStruct(reflect.TypeOf(StructRegisteredTest{}))
 				assert.Equal(t, ok, true)
 
-				str, ok, err := Auto(Node, []Option{TagKeyTest([]string{"json"})})
+				str, ok, err := AutoWithOptionRecursive(Node, OptTagKey([]string{"json"}))
 				assert.NoError(t, err)
 				assert.Equal(t, ok, true)
 
-				str.AddConversionsNested(conversion.Json())
+				err = str.ApplyOptionsRecursively(OptApplyToBindAndField(func(bind Bind) error {
+					bind.AddConversions(conversion.Json())
+					return nil
+				}))
+				assert.NoError(t, err)
 				return str
 
 			}(),
@@ -281,11 +305,16 @@ func TestStructVsNativeJson(t *testing.T) {
 				Node, ok := node.NewStruct(reflect.TypeOf(StructTest{}))
 				assert.Equal(t, ok, true)
 
-				str, ok, err := Auto(Node, []Option{TagKeyTest([]string{"json"})})
+				str, ok, err := AutoWithOptionRecursive(Node, OptTagKey([]string{"json"}))
 				assert.NoError(t, err)
 				assert.Equal(t, ok, true)
 
-				str.AddConversionsNested(conversion.Json())
+				err = str.ApplyOptionsRecursively(OptApplyToBindAndField(func(bind Bind) error {
+					bind.AddConversions(conversion.Json())
+					return nil
+				}))
+				assert.NoError(t, err)
+
 				return str
 
 			}(),

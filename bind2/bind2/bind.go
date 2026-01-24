@@ -7,6 +7,7 @@ import (
 	"github.com/aeralia/reflection/node"
 	"github.com/aeralia/validator/validator"
 	"github.com/aeralia/value/container"
+	"github.com/samber/lo"
 )
 
 type nodeField = node.Field
@@ -22,7 +23,7 @@ type StructBind interface {
 	node.Node
 	ComposeBind
 
-	SetKey(int, []string)
+	AddKey(int, []string)
 	//Tags() map[string]int
 
 	//SetIterator(reflect.Value, container.Getter) (bool, error)
@@ -44,8 +45,19 @@ type Field interface {
 type ComposeBind interface {
 	AddValidators([]validator.Validator)
 	AddConversions([]conversion.Conversion)
-	AddConversionsNested([]conversion.Conversion)
+	//AddConversionsNested([]conversion.Conversion)
+
 	Set(any, container.Getter) (bool, error)
 	IsSettable(any) bool
-	ApplyOption([]Option) error
+	ApplyOption(...Option) error
+	ApplyOptionsRecursively(...Option) error
+
+	AddPreExecution(fn ...OptionExecutionEvent)
+	AddPostExecution(fn ...OptionExecutionEvent)
+
+	PreExecute(any any) error
+	PostExecute(any any) error
 }
+
+type Option = func(Bind, *lo.Entry[int, Field]) error
+type OptionExecutionEvent = func(any) error

@@ -16,16 +16,22 @@ type PointerReflect struct {
 
 	validator.Validators
 	conversion conversion.Conversions
+	ComposeExecution
 }
 
-func NewPointerReflect(n node.Node, options []Option) (Bind, bool, error) {
+func (this *PointerReflect) AddPreExecution(fn ...OptionExecutionEvent) {
+	//TODO implement me
+	panic("implement me")
+}
+
+func NewPointerReflect(n node.Node /*, options []Option*/) (Bind, bool, error) {
 
 	asserted, ok := n.(*node.Pointer)
 	if !ok {
 		return nil, false, nil
 	}
 
-	bind, ok1, err := Auto(asserted.Element(), options)
+	bind, ok1, err := Auto(asserted.Element() /*, options*/)
 	if !ok1 || err != nil {
 		return nil, ok1, err
 	}
@@ -35,13 +41,24 @@ func NewPointerReflect(n node.Node, options []Option) (Bind, bool, error) {
 		item:    bind,
 	}
 
-	return result, true, result.ApplyOption(options)
+	return result, true, nil
+	//return result, true, result.ApplyOption(options)
 
 }
 
-func (this *PointerReflect) ApplyOption(options []Option) error {
+func (this *PointerReflect) ApplyOption(options ...Option) error {
 
 	return Options(options).Apply(this, nil)
+}
+
+func (this *PointerReflect) ApplyOptionsRecursively(options ...Option) error {
+
+	err := this.ApplyOption(options...)
+	if err != nil {
+		return err
+	}
+
+	return this.item.ApplyOptionsRecursively(options...)
 }
 
 func (this *PointerReflect) AddConversions(conversions []conversion.Conversion) {
@@ -50,12 +67,12 @@ func (this *PointerReflect) AddConversions(conversions []conversion.Conversion) 
 	this.conversion = slices.Clip(conversion.FilterType(this.conversion, this.Create()))
 }
 
-func (this *PointerReflect) AddConversionsNested(conversions []conversion.Conversion) {
-
-	this.AddConversions(conversions)
-	this.item.AddConversionsNested(conversions)
-
-}
+//func (this *PointerReflect) AddConversionsNested(conversions []conversion.Conversion) {
+//
+//	this.AddConversions(conversions)
+//	this.item.AddConversionsNested(conversions)
+//
+//}
 
 func (this *PointerReflect) extractNonNil(target reflect.Value) reflect.Value {
 

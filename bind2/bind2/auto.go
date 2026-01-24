@@ -4,7 +4,7 @@ import "github.com/aeralia/reflection/node"
 
 var factories []AutoFactory
 
-type AutoFactory func(node.Node, []Option) (Bind, bool, error)
+type AutoFactory func(node.Node /*, []Option*/) (Bind, bool, error)
 
 func init() {
 
@@ -316,11 +316,11 @@ func RegisterFactory(factory ...AutoFactory) {
 	factories = append(factory, factories...)
 }
 
-func Auto(n node.Node, tags []Option) (result Bind, ok bool, err error) {
+func Auto(n node.Node /*, tags []Option*/) (result Bind, ok bool, err error) {
 
 	for _, val := range factories {
 
-		result, ok, err = val(n, tags)
+		result, ok, err = val(n /*, tags*/)
 		if err != nil {
 			return
 		}
@@ -331,4 +331,30 @@ func Auto(n node.Node, tags []Option) (result Bind, ok bool, err error) {
 
 	return nil, false, err
 
+}
+
+func AutoWithOption(n node.Node, options ...Option) (result Bind, ok bool, err error) {
+
+	result, ok, err = Auto(n)
+	if !ok || err != nil {
+		return nil, false, err
+	}
+
+	err = result.ApplyOption(options...)
+	return nil, err == nil, err
+
+}
+func AutoWithOptionRecursive(n node.Node, options ...Option) (result Bind, ok bool, err error) {
+
+	result, ok, err = Auto(n)
+	if !ok || err != nil {
+		return nil, false, err
+	}
+
+	err = result.ApplyOptionsRecursively(options...)
+	if err != nil {
+		return nil, false, err
+	}
+
+	return result, true, nil
 }

@@ -15,9 +15,10 @@ type Any struct {
 	validator.Validators
 	conversion.Conversions
 	ComposeIsSettableType[any]
+	ComposeExecution
 }
 
-func NewAny(n node.Node, options []Option) (Bind, bool, error) {
+func NewAny(n node.Node /*, options []Option*/) (Bind, bool, error) {
 
 	asserted, ok := n.(*node.Any)
 	if !ok {
@@ -28,11 +29,18 @@ func NewAny(n node.Node, options []Option) (Bind, bool, error) {
 		Any: asserted,
 	}
 
-	return result, true, result.ApplyOption(options)
+	return result, true, nil
+	//return result, true, result.ApplyOption(options)
 
 }
 
-func (this *Any) ApplyOption(options []Option) error {
+func (this *Any) ApplyOptionsRecursively(options ...Option) error {
+
+	return this.ApplyOption(options...)
+
+}
+
+func (this *Any) ApplyOption(options ...Option) error {
 
 	return Options(options).Apply(this, nil)
 }
@@ -43,10 +51,10 @@ func (this *Any) AddConversions(conversions []conversion.Conversion) {
 	this.Conversions = slices.Clip(conversion.FilterType(this.Conversions, this.Any.Create()))
 }
 
-func (this *Any) AddConversionsNested(conversions []conversion.Conversion) {
-
-	this.AddConversions(conversions)
-}
+//func (this *Any) AddConversionsNested(conversions []conversion.Conversion) {
+//
+//	this.AddConversions(conversions)
+//}
 
 func (this *Any) SetT(rv *any, value container.Getter) (bool, error) {
 

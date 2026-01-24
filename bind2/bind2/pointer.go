@@ -14,16 +14,17 @@ type Pointer[T any] struct {
 	validator.ValidatorsT[*T]
 	conversion.ConversionsT[*T]
 	ComposeIsSettableType[*T]
+	ComposeExecution
 }
 
-func NewPointer[T any](n node.Node, options []Option) (Bind, bool, error) {
+func NewPointer[T any](n node.Node /*, options []Option*/) (Bind, bool, error) {
 
 	pointer, ok := n.(*node.Pointer)
 	if !ok {
 		return nil, false, nil
 	}
 
-	bind, ok1, err := Auto(pointer.Element(), options)
+	bind, ok1, err := Auto(pointer.Element() /*, options*/)
 	if !ok1 || err != nil {
 		return nil, ok1, err
 	}
@@ -38,11 +39,12 @@ func NewPointer[T any](n node.Node, options []Option) (Bind, bool, error) {
 		item:    assert,
 	}
 
-	return result, true, result.ApplyOption(options)
+	return result, true, nil
+	//return result, true, result.ApplyOption(options)
 
 }
 
-func (this *Pointer[T]) ApplyOption(options []Option) error {
+func (this *Pointer[T]) ApplyOption(options ...Option) error {
 
 	return Options(options).Apply(this, nil)
 }
@@ -58,10 +60,20 @@ func (this *Pointer[T]) extractNonNil(target **T) *T {
 	return data
 }
 
-func (this *Pointer[T]) AddConversionsNested(conversions []conversion.Conversion) {
+//func (this *Pointer[T]) AddConversionsNested(conversions []conversion.Conversion) {
+//
+//	this.AddConversions(conversions)
+//	this.item.AddConversionsNested(conversions)
+//}
 
-	this.AddConversions(conversions)
-	this.item.AddConversionsNested(conversions)
+func (this *Pointer[T]) ApplyOptionsRecursively(options ...Option) error {
+
+	err := this.ApplyOption(options...)
+	if err != nil {
+		return err
+	}
+
+	return this.item.ApplyOptionsRecursively(options...)
 }
 
 func (this *Pointer[T]) SetConversion(target **T, value container.Getter) (bool, error) {

@@ -44,15 +44,21 @@ func TestAny(t *testing.T) {
 				Node, ok := node.NewAuto(reflect.TypeOf(TestAnyStruct{}))
 				assert.Equal(t, ok, true)
 
-				str, ok, err := Auto(Node, []Option{TagKeyTest([]string{"json"})})
+				str, ok, err := Auto(Node)
 				assert.NoError(t, err)
 				assert.Equal(t, ok, true)
 
-				str.AddConversionsNested(conversion.Json())
-				str.AddConversionsNested([]conversion.Conversion{
-					conversion.NewPointerDereference[time.Time](conversion.NewJsonUnmarshaler[*time.Time](function.New[time.Time]())),
-					conversion.NewJsonUnmarshaler[*time.Time](function.New[time.Time]()),
-				})
+				err = str.ApplyOptionsRecursively(OptTagKey([]string{"json"}))
+				assert.NoError(t, err)
+
+				_ = str.ApplyOptionsRecursively(OptApplyToBindAndField(func(bind Bind) error {
+					bind.AddConversions(conversion.Json())
+					bind.AddConversions([]conversion.Conversion{
+						conversion.NewPointerDereference[time.Time](conversion.NewJsonUnmarshaler[*time.Time](function.New[time.Time]())),
+						conversion.NewJsonUnmarshaler[*time.Time](function.New[time.Time]()),
+					})
+					return nil
+				}))
 				return str
 
 			}(),
@@ -120,9 +126,12 @@ func TestAnySettable(t *testing.T) {
 				Node, ok := node.NewAuto(reflect.TypeOf(map[string]encoding.TextUnmarshaler{}))
 				assert.Equal(t, ok, true)
 
-				str, ok, err := Auto(Node, []Option{TagKeyTest([]string{"json"})})
+				str, ok, err := Auto(Node)
 				assert.NoError(t, err)
 				assert.Equal(t, ok, true)
+
+				err = str.ApplyOptionsRecursively(OptTagKey([]string{"json"}))
+				assert.NoError(t, err)
 
 				return str
 
@@ -137,7 +146,7 @@ func TestAnySettable(t *testing.T) {
 				Node, ok := node.NewAuto(reflect.TypeOf(map[string]json.Unmarshaler{}))
 				assert.Equal(t, ok, true)
 
-				str, ok, err := Auto(Node, []Option{TagKeyTest([]string{"json"})})
+				str, ok, err := AutoWithOptionRecursive(Node, OptTagKey([]string{"json"}))
 				assert.NoError(t, err)
 				assert.Equal(t, ok, true)
 

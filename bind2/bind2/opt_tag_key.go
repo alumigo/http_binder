@@ -1,15 +1,14 @@
-package option
+package bind2
 
 import (
-	"github.com/aeralia/http_binder/bind2/bind2"
 	"github.com/fatih/structtag"
 	"github.com/gookit/goutil/arrutil"
 	"github.com/samber/lo"
 )
 
-func TagKey(tags []string) bind2.Option {
+func OptTagKey(tags []string) Option {
 
-	return func(bind bind2.Bind, field *lo.Entry[int, bind2.Field]) error {
+	return func(bind Bind, field *lo.Entry[int, Field]) error {
 
 		if field == nil {
 			return nil
@@ -29,7 +28,7 @@ func TagKey(tags []string) bind2.Option {
 			return input.Name, true
 		})
 
-		bind.(bind2.StructBind).SetKey(field.Key, result)
+		bind.(StructBind).AddKey(field.Key, result)
 
 		return nil
 	}

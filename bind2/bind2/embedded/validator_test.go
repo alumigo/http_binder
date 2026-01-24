@@ -8,7 +8,6 @@ import (
 	"github.com/aeralia/conversion/conversion"
 	"github.com/aeralia/errors/errors"
 	"github.com/aeralia/http_binder/bind2/bind2"
-	"github.com/aeralia/http_binder/bind2/bind2/option"
 	"github.com/aeralia/reflection/node"
 	errors2 "github.com/aeralia/validator/errors"
 	"github.com/aeralia/validator/validator"
@@ -17,22 +16,28 @@ import (
 )
 
 type TestValidatorStruct struct {
-	Primitive string `json:"primitive"`
-	Slice     []int  `json:"slice"`
+	Primitive string         `json:"primitive"`
+	Slice     []int          `json:"slice"`
+	Map       map[int]string `json:"map"`
 }
 
-func (this *TestValidatorStruct) Validator() []Addressable {
+func (this *TestValidatorStruct) EmbeddedOption() []Addressable {
 
 	return []Addressable{
 
-		NewValidator(&this.Primitive,
+		NewOption(&this.Primitive, Validator[string](
 			validator.NewStringsLength(validator.NewMinimum(5, true)),
-		),
+		)),
 
-		NewValidator(&this.Slice,
+		NewOption(&this.Slice, Validator[[]int](
 			validator.NewSliceItem[int](validator.NewMinimum(0, true)),
 			validator.NewSliceLength[int](validator.NewMaximum(5, true)),
-		),
+		)),
+
+		NewOption(&this.Map, Validator[[]int](
+			validator.NewSliceItem[int](validator.NewMinimum(0, true)),
+			validator.NewSliceLength[int](validator.NewMaximum(5, true)),
+		)),
 	}
 }
 
@@ -48,12 +53,26 @@ func TestValidator(t *testing.T) {
 		assert.Equal(t, ok, true)
 
 		var err error
-		bind, ok, err = bind2.Auto(Node, []bind2.Option{option.TagKey([]string{"json"})})
+		bind, ok, err = bind2.AutoWithOptionRecursive(Node, bind2.OptTagKey([]string{"json"}))
 		assert.NoError(t, err)
 		assert.Equal(t, ok, true)
 
-		bind.AddConversionsNested(conversion.Json())
-		err = bind.ApplyOption([]bind2.Option{Embedded(ValidatorUnpack)})
+		err = bind.ApplyOptionsRecursively(bind2.OptApplyToBindAndField(func(bind bind2.Bind) error {
+
+			bind.AddConversions(conversion.Json())
+			return nil
+		}))
+		assert.NoError(t, err)
+		//_ = bind.ApplyOptionsRecursively([]bind2.Option{func(bind bind2.Bind, l *lo.Entry[int, bind2.Field]) error {
+		//
+		//	bind.AddConversions(conversion.Json())
+		//	if l != nil {
+		//		l.Value.AddConversions(conversion.Json())
+		//	}
+		//	return nil
+		//}})
+
+		err = bind.ApplyOption(ToBindOption(Unpack))
 		assert.NoError(t, err)
 	}
 

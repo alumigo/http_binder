@@ -19,10 +19,10 @@ type Struct[T any] struct {
 
 func NewStruct[T any](
 	n node.Node,
-	tags []Option,
+	// tags []Option,
 ) (Bind, bool, error) {
 
-	str, ok, err := NewStructReflect(n, tags)
+	str, ok, err := NewStructReflect(n /*, tags*/)
 	if !ok || err != nil {
 		return nil, ok, err
 	}

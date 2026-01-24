@@ -15,9 +15,15 @@ type Map[K comparable, V any] struct {
 
 	validator.ValidatorsT[map[K]V]
 	conversion.ConversionsT[map[K]V]
+	ComposeExecution
 }
 
-func NewMap[K comparable, V any](n node.Node, options []Option) (Bind, bool, error) {
+func (this *Map[K, V]) AddPreExecution(fn ...OptionExecutionEvent) {
+	//TODO implement me
+	panic("implement me")
+}
+
+func NewMap[K comparable, V any](n node.Node /*, options []Option*/) (Bind, bool, error) {
 
 	asserted, ok := n.(*node.Map)
 	if !ok {
@@ -32,7 +38,7 @@ func NewMap[K comparable, V any](n node.Node, options []Option) (Bind, bool, err
 	var bind Bind
 
 	{
-		bind, ok, err = Auto(asserted.Key(), options)
+		bind, ok, err = Auto(asserted.Key() /*, options*/)
 		if !ok || err != nil {
 			return nil, ok, err
 		}
@@ -43,7 +49,7 @@ func NewMap[K comparable, V any](n node.Node, options []Option) (Bind, bool, err
 	}
 
 	{
-		bind, ok, err = Auto(asserted.Element(), options)
+		bind, ok, err = Auto(asserted.Element() /*, options*/)
 		if !ok || err != nil {
 			return nil, ok, err
 		}
@@ -53,7 +59,8 @@ func NewMap[K comparable, V any](n node.Node, options []Option) (Bind, bool, err
 		}
 	}
 
-	return m, true, m.ApplyOption(options)
+	//return m, true, m.ApplyOption(options)
+	return m, true, nil
 
 }
 
@@ -62,7 +69,7 @@ func NewMap[K comparable, V any](n node.Node, options []Option) (Bind, bool, err
 //	this.conversion.A
 //}
 
-func (this *Map[K, V]) ApplyOption(options []Option) error {
+func (this *Map[K, V]) ApplyOption(options ...Option) error {
 
 	return Options(options).Apply(this, nil)
 }
@@ -73,11 +80,26 @@ func (this *Map[K, V]) ApplyOption(options []Option) error {
 //	this.conversion = slices.Clip(conversion.FilterType(this.conversion, this.Element().Create()))
 //}
 
-func (this *Map[K, V]) AddConversionsNested(conversions []conversion.Conversion) {
+func (this *Map[K, V]) ApplyOptionsRecursively(options ...Option) error {
 
-	this.AddConversions(conversions)
-	this.item.AddConversionsNested(conversions)
+	err := this.ApplyOption(options...)
+	if err != nil {
+		return err
+	}
+
+	err = this.key.ApplyOptionsRecursively(options...)
+	if err != nil {
+		return err
+	}
+
+	return this.item.ApplyOptionsRecursively(options...)
 }
+
+//func (this *Map[K, V]) AddConversionsNested(conversions []conversion.Conversion) {
+//
+//	this.AddConversions(conversions)
+//	this.item.AddConversionsNested(conversions)
+//}
 
 func (this *Map[K, V]) SetConverted(target *map[K]V, v container.Getter) (ok bool, err error) {
 

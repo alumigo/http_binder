@@ -17,16 +17,17 @@ type SliceReflect struct {
 
 	validator.Validators
 	conversion conversion.Conversions
+	ComposeExecution
 }
 
-func NewSliceObject(n node.Node, options []Option) (Bind, bool, error) {
+func NewSliceObject(n node.Node /*, options []Option*/) (Bind, bool, error) {
 
 	asserted, ok := n.(*node.Slice)
 	if !ok {
 		return nil, false, nil
 	}
 
-	bind, ok1, err := Auto(asserted.Element(), options)
+	bind, ok1, err := Auto(asserted.Element() /*, options*/)
 	if !ok1 || err != nil {
 		return nil, ok1, err
 	}
@@ -36,7 +37,8 @@ func NewSliceObject(n node.Node, options []Option) (Bind, bool, error) {
 		item:  bind,
 	}
 
-	return result, true, result.ApplyOption(options)
+	return result, true, nil
+	//return result, true, result.ApplyOption(options)
 
 }
 
@@ -44,7 +46,7 @@ func NewSliceObject(n node.Node, options []Option) (Bind, bool, error) {
 //
 //		this.conversion.A
 //	}
-func (this *SliceReflect) ApplyOption(options []Option) error {
+func (this *SliceReflect) ApplyOption(options ...Option) error {
 
 	return Options(options).Apply(this, nil)
 }
@@ -55,11 +57,21 @@ func (this *SliceReflect) AddConversions(conversions []conversion.Conversion) {
 	this.conversion = slices.Clip(conversion.FilterType(this.conversion, this.Element().Create()))
 }
 
-func (this *SliceReflect) AddConversionsNested(conversions []conversion.Conversion) {
+func (this *SliceReflect) ApplyOptionsRecursively(options ...Option) error {
 
-	this.AddConversions(conversions)
-	this.item.AddConversionsNested(conversions)
+	err := this.ApplyOption(options...)
+	if err != nil {
+		return err
+	}
+
+	return this.item.ApplyOptionsRecursively(options...)
 }
+
+//func (this *SliceReflect) AddConversionsNested(conversions []conversion.Conversion) {
+//
+//	this.AddConversions(conversions)
+//	this.item.AddConversionsNested(conversions)
+//}
 
 func (this *SliceReflect) SetIterator(dest reflect.Value, value container.Getter) (bool, error) {
 

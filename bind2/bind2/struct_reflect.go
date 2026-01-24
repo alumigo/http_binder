@@ -2,6 +2,7 @@ package bind2
 
 import (
 	"errors"
+	"fmt"
 	"reflect"
 	"slices"
 
@@ -13,29 +14,29 @@ import (
 	"github.com/samber/lo"
 )
 
-type structReflectField struct {
-	Public bool
-	Key    []string
-	Field  Field
-}
+//	type structReflectField struct {
+//		Public bool
+//		Key    []string
+//		Field  Field
+//	}
 type StructReflect struct {
 	node.StructNode
-
-	//validator  []validator.Validator
-	//conversion []conversion.Conversion
 
 	validator.Validators
 	conversion.Conversions
 
-	fields         []*structReflectField
-	hasPublicField bool
-	//keys   map[string]int
-	//keys [][]string
+	fields       []Field
+	fieldPublics []Field
+	//hasPublicField bool
+	//keys map[int][]string
+	keys [][]string //map[int][]string
+
+	ComposeExecution
 }
 
 func NewStructReflect(
 	n node.Node,
-	options []Option,
+	// options []Option,
 ) (Bind, bool, error) {
 
 	structNode, ok := n.(node.StructNode)
@@ -45,30 +46,48 @@ func NewStructReflect(
 
 	result := &StructReflect{
 		StructNode: structNode,
+		//fieldPublics: map[int]Field{},
 		//fields:     make([]Field, 0, structNode.FieldLength()),
-		//keys:       make(map[string]int),
+		//keys: make(map[int][]string),
 	}
 
-	for _, f := range structNode.Fields() {
+	for _, nodeF := range structNode.Fields() {
 
-		field, ok2, err := NewFieldReflect(f, options)
+		bindField, ok2, err := NewFieldReflect(nodeF /*, options*/)
 		if err != nil {
 			return nil, false, err
 		}
-		if !ok2 {
+		if !ok2 || bindField == nil {
 			return nil, false, errors.New("unable to resolve nodeField")
 		}
 
-		pair := &structReflectField{
-			Public: field.Field().IsExported(),
-			Field:  field,
-		}
+		//pair := &structReflectField{
+		//	Public: bindField.Field().IsExported(),
+		//	Field:  bindField,
+		//}
 
-		result.hasPublicField = result.hasPublicField || pair.Public
+		//result.hasPublicField = result.hasPublicField || pair.Public
 
-		result.fields = append(result.fields, pair)
+		result.fields = append(result.fields, bindField)
+
+		//if bindField.Field().IsExported() {
+		//
+		//	result.fieldPublics[i] = bindField
+		//}
 
 	}
+
+	result.fields = slices.Clip(result.fields)
+	result.fieldPublics = lo.Map(result.fields, func(item Field, index int) Field {
+
+		if item.Field().IsExported() {
+			return item
+		}
+
+		return nil
+	})
+
+	result.keys = make([][]string, len(result.fields))
 
 	//result.publicFields = lo.Map(result.fields)
 
@@ -113,25 +132,47 @@ func NewStructReflect(
 	//	}
 	//}
 
-	return result, true, result.ApplyOption(options)
+	return result, true, nil
 }
 
-func (this *StructReflect) ApplyOption(options []Option) error {
+func (this *StructReflect) ApplyOptionsRecursively(options ...Option) error {
+
+	err := this.ApplyOption(options...)
+	if err != nil {
+		return err
+	}
+
+	for _, field := range this.fieldPublics {
+
+		if field == nil {
+			continue
+		}
+
+		err = field.ApplyOptionsRecursively(options...)
+		if err != nil {
+			return err
+		}
+	}
+
+	return err
+}
+
+func (this *StructReflect) ApplyOption(options ...Option) error {
 
 	err := Options(options).Apply(this, nil)
 	if err != nil {
 		return err
 	}
 
-	for i, field := range this.fields {
+	for i, field := range this.fieldPublics {
 
-		if !field.Public {
+		if field == nil {
 			continue
 		}
 
 		err = Options(options).Apply(this, &lo.Entry[int, Field]{
 			Key:   i,
-			Value: field.Field,
+			Value: field,
 		})
 
 		if err != nil {
@@ -148,20 +189,20 @@ func (this *StructReflect) AddConversions(conversions []conversion.Conversion) {
 	this.Conversions = slices.Clip(conversion.FilterType(this.Conversions, this.Create()))
 }
 
-func (this *StructReflect) AddConversionsNested(conversions []conversion.Conversion) {
-
-	this.AddConversions(conversions)
-	for _, field := range this.fields {
-		if field.Public {
-			field.Field.AddConversionsNested(conversions)
-		}
-	}
-}
+//func (this *StructReflect) AddConversionsNested(conversions []conversion.Conversion) {
+//
+//	this.AddConversions(conversions)
+//	for _, field := range this.fields {
+//		if field.Public {
+//			field.Field.AddConversionsNested(conversions)
+//		}
+//	}
+//}
 
 //SetTags(int, []string)
 //Tags() map[string]int
 
-func (this *StructReflect) SetKey(index int, keys []string) {
+func (this *StructReflect) AddKey(index int, keys []string) {
 
 	//for _, key := range keys {
 	//	this.keys[key] = index
@@ -170,9 +211,18 @@ func (this *StructReflect) SetKey(index int, keys []string) {
 	//this.keys = maps.Clone(this.keys)
 	//this.keys[index] = append(this.keys[index], keys...)
 
-	if this.fields[index].Public {
-		this.fields[index].Key = slices.Clip(append(this.fields[index].Key, keys...))
+	if len(this.fieldPublics) < index || this.fieldPublics[index] == nil {
+		panic(errors2.NewArgument(fmt.Sprintf("no public field at index %d", index)))
 	}
+
+	//_, ok := this.fieldPublics[index]
+	//if !ok {
+	//	// TODO FIX PANIC
+	//	panic(errors2.NewArgument(fmt.Sprintf("no public field at index %d", index)))
+	//}
+
+	this.keys[index] = slices.Clip(append(this.keys[index], keys...))
+
 }
 
 //func (this *StructReflect)Key() map[string]int {
@@ -260,17 +310,21 @@ func (this *StructReflect) SetIterator(target reflect.Value, value container.Get
 	var oks bool
 	var errs []error
 
-	for _, field := range this.fields {
+	for i, keys := range this.keys {
 
-		if !field.Public || len(field.Key) == 0 {
+		if len(keys) == 0 {
 			continue
 		}
+
+		//if !keys.Public || len(keys.Key) == 0 {
+		//	continue
+		//}
 
 		var result container.Getter
 		var tag string
 		var err error
 
-		for _, tag = range field.Key {
+		for _, tag = range keys {
 
 			result, ok, err = sourceKeyValue.GetItem(tag)
 			if err != nil {
@@ -285,7 +339,7 @@ func (this *StructReflect) SetIterator(target reflect.Value, value container.Get
 			continue
 		}
 
-		ok, err = field.Field.SetReflect(target, result)
+		ok, err = this.fieldPublics[i].SetReflect(target, result)
 		if err != nil {
 			errs = append(errs, errors2.NewWithKey([]any{tag}, err))
 			continue

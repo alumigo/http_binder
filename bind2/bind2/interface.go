@@ -17,11 +17,12 @@ type Interface[T any] struct {
 	validator.ValidatorsT[T]
 	conversion.ConversionsT[T]
 	ComposeIsSettableType[T]
+	ComposeExecution
 }
 
 func NewInterface[T any](
 	n node.Node,
-	options []Option,
+	// options []Option,
 ) (Bind, bool, error) {
 
 	asserted, ok := n.(*node.Interface)
@@ -37,12 +38,18 @@ func NewInterface[T any](
 		Interface: asserted,
 	}
 
-	return result, true, result.ApplyOption(options)
+	return result, true, nil
 }
 
-func (this *Interface[T]) ApplyOption(options []Option) error {
+func (this *Interface[T]) ApplyOption(options ...Option) error {
 
 	return Options(options).Apply(this, nil)
+}
+
+func (this *Interface[T]) ApplyOptionsRecursively(options ...Option) error {
+
+	return this.ApplyOption(options...)
+
 }
 
 // func (this *Interface[T]) AddValidators(conversions []conversion.Conversion) {
@@ -63,11 +70,11 @@ func (this *Interface[T]) ApplyOption(options []Option) error {
 //
 //}
 
-func (this *Interface[T]) AddConversionsNested(conversions []conversion.Conversion) {
-
-	this.AddConversions(conversions)
-
-}
+//func (this *Interface[T]) AddConversionsNested(conversions []conversion.Conversion) {
+//
+//	this.AddConversions(conversions)
+//
+//}
 
 func (this *Interface[T]) AddConversions(conversions []conversion.Conversion) {
 

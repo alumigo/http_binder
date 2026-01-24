@@ -9,14 +9,13 @@ import (
 
 type FieldReflect struct {
 	nodeField
-	//tags []lo.Entry[string, []string]
-	//tagsMap map[string]struct{}
+
 	ComposeBind
 }
 
-func NewFieldReflect(field node.Field, tags []Option) (*FieldReflect, bool, error) {
+func NewFieldReflect(field node.Field /*, tags []Option*/) (*FieldReflect, bool, error) {
 
-	bind, ok, err := Auto(field.Element(), tags)
+	bind, ok, err := Auto(field.Element() /*, tags*/)
 	if !ok || err != nil {
 		return nil, ok, err
 	}
@@ -129,6 +128,17 @@ func (this *FieldReflect) SetReflect(dest reflect.Value, value container.Getter)
 func (this *FieldReflect) Set(dest any, value container.Getter) (ok bool, err error) {
 
 	return this.SetReflect(reflect.ValueOf(dest), value)
+
+}
+func (this *FieldReflect) PreExecute(dest any) (err error) {
+
+	return this.ComposeBind.PreExecute(reflect.ValueOf(dest))
+
+}
+
+func (this *FieldReflect) PostExecute(dest any) (err error) {
+
+	return this.ComposeBind.PostExecute(reflect.ValueOf(dest))
 
 }
 

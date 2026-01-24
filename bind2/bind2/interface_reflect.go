@@ -17,11 +17,12 @@ type InterfaceReflect struct {
 
 	validator.Validators
 	conversion.Conversions
+	ComposeExecution
 }
 
 func NewInterfaceReflect(
 	n node.Node,
-	options []Option,
+	// options []Option,
 ) (Bind, bool, error) {
 
 	asserted, ok := n.(*node.Interface)
@@ -33,10 +34,11 @@ func NewInterfaceReflect(
 		Interface: asserted,
 	}
 
-	return result, true, result.ApplyOption(options)
+	return result, true, nil
+	//return result, true, result.ApplyOption(options)
 }
 
-func (this *InterfaceReflect) ApplyOption(options []Option) error {
+func (this *InterfaceReflect) ApplyOption(options ...Option) error {
 
 	return Options(options).Apply(this, nil)
 }
@@ -53,9 +55,15 @@ func (this *InterfaceReflect) ApplyOption(options []Option) error {
 //		}
 //	}
 
-func (this *InterfaceReflect) AddConversionsNested(conversions []conversion.Conversion) {
+//func (this *InterfaceReflect) AddConversionsNested(conversions []conversion.Conversion) {
+//
+//	this.AddConversions(conversions)
+//
+//}
 
-	this.AddConversions(conversions)
+func (this *InterfaceReflect) ApplyOptionsRecursively(options ...Option) error {
+
+	return this.ApplyOption(options...)
 
 }
 
