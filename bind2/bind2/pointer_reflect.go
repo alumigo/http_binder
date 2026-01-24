@@ -6,7 +6,6 @@ import (
 
 	"github.com/aeralia/conversion/conversion"
 	"github.com/aeralia/reflection/node"
-	"github.com/aeralia/validator/validator"
 	"github.com/aeralia/value/container"
 )
 
@@ -14,8 +13,7 @@ type PointerReflect struct {
 	*node.Pointer
 	item Bind
 
-	validator.Validators
-	conversion conversion.Conversions
+	ComposeBase
 	ComposeExecution
 }
 
@@ -24,14 +22,14 @@ func (this *PointerReflect) AddPreExecution(fn ...OptionExecutionEvent) {
 	panic("implement me")
 }
 
-func NewPointerReflect(n node.Node /*, options []Option*/) (Bind, bool, error) {
+func NewPointerReflect(n node.Node) (Bind, bool, error) {
 
 	asserted, ok := n.(*node.Pointer)
 	if !ok {
 		return nil, false, nil
 	}
 
-	bind, ok1, err := Auto(asserted.Element() /*, options*/)
+	bind, ok1, err := Auto(asserted.Element())
 	if !ok1 || err != nil {
 		return nil, ok1, err
 	}
@@ -42,13 +40,22 @@ func NewPointerReflect(n node.Node /*, options []Option*/) (Bind, bool, error) {
 	}
 
 	return result, true, nil
-	//return result, true, result.ApplyOption(options)
 
 }
 
 func (this *PointerReflect) ApplyOption(options ...Option) error {
 
-	return Options(options).Apply(this, nil)
+	return Options(options).Apply(this /*, nil*/)
+}
+
+func (this *PointerReflect) Validate(target any) error {
+
+	if len(this.validators) > 0 {
+		return nil
+	}
+
+	rv := reflect.ValueOf(target)
+	return this.validators.Validate(rv.Elem().Interface())
 }
 
 func (this *PointerReflect) ApplyOptionsRecursively(options ...Option) error {
@@ -63,16 +70,9 @@ func (this *PointerReflect) ApplyOptionsRecursively(options ...Option) error {
 
 func (this *PointerReflect) AddConversions(conversions []conversion.Conversion) {
 
-	this.conversion.AddConversions(conversions)
-	this.conversion = slices.Clip(conversion.FilterType(this.conversion, this.Create()))
+	this.conversions.AddConversions(conversions)
+	this.conversions = slices.Clip(conversion.FilterType(this.conversions, this.Create()))
 }
-
-//func (this *PointerReflect) AddConversionsNested(conversions []conversion.Conversion) {
-//
-//	this.AddConversions(conversions)
-//	this.item.AddConversionsNested(conversions)
-//
-//}
 
 func (this *PointerReflect) extractNonNil(target reflect.Value) reflect.Value {
 
@@ -87,7 +87,7 @@ func (this *PointerReflect) extractNonNil(target reflect.Value) reflect.Value {
 
 func (this *PointerReflect) SetConverted(target reflect.Value, value container.Getter) (bool, error) {
 
-	result, ok, err := this.conversion.Convert(value.Get())
+	result, ok, err := this.conversions.Convert(value.Get())
 	if err != nil {
 		return false, err
 	}
@@ -126,7 +126,7 @@ func (this *PointerReflect) SetItem(targetRv reflect.Value, value container.Gett
 func (this *PointerReflect) Set(dest any, value container.Getter) (bool, error) {
 
 	rv := reflect.ValueOf(dest)
-	if len(this.conversion) > 0 {
+	if len(this.conversions) > 0 {
 
 		return this.SetConverted(rv, value)
 	}

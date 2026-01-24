@@ -1,10 +1,8 @@
 package bind2
 
 import (
-	"github.com/aeralia/conversion/conversion"
 	"github.com/aeralia/errors/errors"
 	"github.com/aeralia/reflection/node"
-	"github.com/aeralia/validator/validator"
 	"github.com/aeralia/value/container"
 )
 
@@ -13,8 +11,9 @@ type Map[K comparable, V any] struct {
 	key  BindT[K]
 	item BindT[V]
 
-	validator.ValidatorsT[map[K]V]
-	conversion.ConversionsT[map[K]V]
+	ComposeBaseT[map[K]V]
+	//validator.ValidatorsT[map[K]V]
+	//conversion.ConversionsT[map[K]V]
 	ComposeExecution
 }
 
@@ -38,7 +37,7 @@ func NewMap[K comparable, V any](n node.Node /*, options []Option*/) (Bind, bool
 	var bind Bind
 
 	{
-		bind, ok, err = Auto(asserted.Key() /*, options*/)
+		bind, ok, err = Auto(asserted.Key())
 		if !ok || err != nil {
 			return nil, ok, err
 		}
@@ -49,7 +48,7 @@ func NewMap[K comparable, V any](n node.Node /*, options []Option*/) (Bind, bool
 	}
 
 	{
-		bind, ok, err = Auto(asserted.Element() /*, options*/)
+		bind, ok, err = Auto(asserted.Element())
 		if !ok || err != nil {
 			return nil, ok, err
 		}
@@ -59,26 +58,14 @@ func NewMap[K comparable, V any](n node.Node /*, options []Option*/) (Bind, bool
 		}
 	}
 
-	//return m, true, m.ApplyOption(options)
 	return m, true, nil
 
 }
 
-//func (this *MapReflect) AddValidators([]validator.Validator) {
-//
-//	this.conversion.A
-//}
-
 func (this *Map[K, V]) ApplyOption(options ...Option) error {
 
-	return Options(options).Apply(this, nil)
+	return Options(options).Apply(this /*, nil*/)
 }
-
-//func (this *Map[K, V]) AddConversions(conversions []conversion.Conversion) {
-//
-//	this.conversion.AddConversions(conversions)
-//	this.conversion = slices.Clip(conversion.FilterType(this.conversion, this.Element().Create()))
-//}
 
 func (this *Map[K, V]) ApplyOptionsRecursively(options ...Option) error {
 
@@ -95,17 +82,11 @@ func (this *Map[K, V]) ApplyOptionsRecursively(options ...Option) error {
 	return this.item.ApplyOptionsRecursively(options...)
 }
 
-//func (this *Map[K, V]) AddConversionsNested(conversions []conversion.Conversion) {
-//
-//	this.AddConversions(conversions)
-//	this.item.AddConversionsNested(conversions)
-//}
-
 func (this *Map[K, V]) SetConverted(target *map[K]V, v container.Getter) (ok bool, err error) {
 
 	var result map[K]V
 
-	result, ok, err = this.ConvertT(v.Get())
+	result, ok, err = this.conversions.ConvertT(v.Get())
 	if err != nil {
 		return false, err
 	}
@@ -138,7 +119,6 @@ func (this *Map[K, V]) SetIterator(target *map[K]V, source container.Getter) (bo
 	closureArg := struct {
 		errs   []error
 		values map[K]V
-		//settable  bool
 	}{}
 
 	closureArg.values = *target
@@ -196,12 +176,6 @@ func (this *Map[K, V]) SetIterator(target *map[K]V, source container.Getter) (bo
 	return false, nil
 }
 
-//func (this *Map[K, V]) SetIterator(rv reflect.Value, value container.Getter) (bool, error) {
-//
-//	return this.Set(rv.Interface(), value)
-//
-//}
-
 func (this *Map[K, V]) Set(target any, value container.Getter) (bool, error) {
 
 	return this.SetT(target.(*map[K]V), value)
@@ -209,7 +183,7 @@ func (this *Map[K, V]) Set(target any, value container.Getter) (bool, error) {
 
 func (this *Map[K, V]) SetT(target *map[K]V, value container.Getter) (bool, error) {
 
-	if len(this.ConversionsT) > 0 {
+	if len(this.conversions) > 0 {
 
 		return this.SetConverted(target, value)
 	}
@@ -221,105 +195,3 @@ func (this *Map[K, V]) IsSettable(value any) bool {
 
 	return PointerTo(this.Type(), value)
 }
-
-//func (this *MapReflect) SetIterator(dest any, value container.Getter) (bool, error) {
-//
-//	sourceKeyValue, ok := value.(container.KeyValueGetter)
-//	if !ok {
-//		return false, errors.NewTypeFromValue(sourceKeyValue, value, nil)
-//	}
-//
-//	destRv := reflect.ValueOf(dest)
-//	destElement := destRv.Elem()
-//
-//	targetLen := destElement.Len()
-//	values := make([]reflect.Value, 0, 4)
-//
-//	var errs []error
-//	var i int
-//	var settable bool
-//	var rValue reflect.Value
-//
-//	sourceKeyValue.Iterate(func(k any, item container.Getter) bool {
-//
-//		i, ok = k.(int)
-//		if !ok {
-//			errs = append(errs, errors.NewWithKey([]any{k}, errors.NewTypeFromValue(i, k, nil)))
-//			return true
-//		}
-//
-//		//var val any
-//		exists := targetLen > i
-//		if exists {
-//
-//			rValue = destElement.Index(i)
-//			//val = add.Addr().Interface()
-//			values = append(values, rValue)
-//
-//		} else {
-//
-//			rVal := reflect.New(this.Slice.Element().Type())
-//			rValue = rVal.Elem()
-//			//val = rElement.Addr().Interface()
-//			values = append(values, rValue)
-//		}
-//
-//		var err error
-//		ok, err = this.item.Set(rValue.Addr().Interface(), item)
-//		if err != nil {
-//			errs = append(errs, errors.NewWithKey([]any{i}, err))
-//			return true
-//		}
-//
-//		if !ok {
-//			return true
-//		}
-//
-//		//if exists {
-//		//	//val.Set(val)
-//		//} else {
-//		//	//destElement = reflect.Append(destElement, val)
-//		//}
-//
-//		settable = true
-//		return true
-//	})
-//
-//	if len(errs) > 0 {
-//
-//		return false, errors.NewErrors(errs)
-//	}
-//
-//	err := this.Validate(destElement.Interface())
-//	if err != nil {
-//		return false, err
-//	}
-//
-//	if settable {
-//
-//		slice := reflect.MakeSlice(this.Slice.Type(), 0, len(values))
-//		slice = reflect.Append(slice, values...)
-//		destRv.Elem().Set(slice)
-//	}
-//
-//	return settable, nil
-//}
-//
-//func (this *MapReflect) SetConverted(rv any, value container.Getter) (bool, error) {
-//
-//	result, ok, err := this.conversion.Convert(value.Get())
-//	if err != nil {
-//		return false, err
-//	}
-//	if !ok {
-//		return this.SetIterator(rv, value)
-//	}
-//
-//	err = this.Validate(result)
-//	if err != nil {
-//		return false, err
-//	}
-//
-//	reflect.ValueOf(rv).Elem().Set(reflect.ValueOf(result))
-//	return true, nil
-//}

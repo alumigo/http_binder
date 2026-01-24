@@ -8,8 +8,11 @@ import (
 	"time"
 
 	"github.com/aeralia/conversion/conversion"
+	"github.com/aeralia/errors/errors"
 	"github.com/aeralia/function/function"
 	"github.com/aeralia/reflection/node"
+	errors2 "github.com/aeralia/validator/errors"
+	"github.com/aeralia/validator/validator"
 	"github.com/aeralia/value/container"
 	"github.com/stretchr/testify/assert"
 )
@@ -51,7 +54,7 @@ func TestAny(t *testing.T) {
 				err = str.ApplyOptionsRecursively(OptTagKey([]string{"json"}))
 				assert.NoError(t, err)
 
-				_ = str.ApplyOptionsRecursively(OptApplyToBindAndField(func(bind Bind) error {
+				err = str.ApplyOptionsRecursively(OptApplyToBindAndField(func(bind Bind) error {
 					bind.AddConversions(conversion.Json())
 					bind.AddConversions([]conversion.Conversion{
 						conversion.NewPointerDereference[time.Time](conversion.NewJsonUnmarshaler[*time.Time](function.New[time.Time]())),
@@ -59,6 +62,7 @@ func TestAny(t *testing.T) {
 					})
 					return nil
 				}))
+				assert.NoError(t, err)
 				return str
 
 			}(),
@@ -68,6 +72,109 @@ func TestAny(t *testing.T) {
 					"field": map[string]any{
 						"1": "A",
 					},
+				})
+				assert.NoError(t, err)
+
+				result, err := container.NewJson(bytes)
+				assert.NoError(t, err)
+				return result
+			}(),
+		},
+		{
+			name:     "validated",
+			isSet:    true,
+			instance: &TestAnyStruct{},
+			expect: &TestAnyStruct{
+				Field: map[string]any{
+					"1": "A",
+				},
+			},
+			bind: func() Bind {
+				Node, ok := node.NewAuto(reflect.TypeOf(TestAnyStruct{}))
+				assert.Equal(t, ok, true)
+
+				str, ok, err := Auto(Node)
+				assert.NoError(t, err)
+				assert.Equal(t, ok, true)
+
+				err = str.ApplyOptionsRecursively(OptTagKey([]string{"json"}))
+				assert.NoError(t, err)
+
+				str.AddValidators([]validator.Validator{validator.NewStringsLength(validator.NewMinimum[int](0, true))})
+				err = str.ApplyOptionsRecursively(OptApplyToBindAndField(func(bind Bind) error {
+					bind.AddConversions(conversion.Json())
+					bind.AddConversions([]conversion.Conversion{
+						conversion.NewPointerDereference[time.Time](conversion.NewJsonUnmarshaler[*time.Time](function.New[time.Time]())),
+						conversion.NewJsonUnmarshaler[*time.Time](function.New[time.Time]()),
+					})
+					return nil
+				}))
+				assert.NoError(t, err)
+				return str
+
+			}(),
+			source: func() container.Getter {
+
+				bytes, err := json.Marshal(map[string]any{
+					"field": map[string]any{
+						"1": "A",
+					},
+				})
+				assert.NoError(t, err)
+
+				result, err := container.NewJson(bytes)
+				assert.NoError(t, err)
+				return result
+			}(),
+		},
+		{
+			name:     "validated invalid",
+			isSet:    false,
+			instance: &TestAnyStruct{},
+			expect: &TestAnyStruct{
+				Field: nil,
+			},
+			error: errors.Errors{
+				errors.NewWithKey(
+					[]any{"field"},
+					errors.Errors{
+						errors2.NewValidator(
+							validator.NewStringsLength(validator.NewMinimum[int](0, true)),
+							"",
+							nil,
+							errors2.NewValidator(validator.NewMinimum[int](0, true), 0, nil, nil),
+						),
+					},
+				),
+			},
+			bind: func() Bind {
+				Node, ok := node.NewAuto(reflect.TypeOf(TestAnyStruct{}))
+				assert.Equal(t, ok, true)
+
+				str, ok, err := Auto(Node)
+				assert.NoError(t, err)
+				assert.Equal(t, ok, true)
+
+				err = str.ApplyOptionsRecursively(OptTagKey([]string{"json"}))
+				assert.NoError(t, err)
+
+				err = str.ApplyOptionsRecursively(OptApplyToBindAndField(func(bind Bind) error {
+					bind.AddValidators([]validator.Validator{validator.NewStringsLength(validator.NewMinimum[int](0, true))})
+					bind.AddConversions(conversion.Json())
+					bind.AddConversions([]conversion.Conversion{
+						conversion.NewPointerDereference[time.Time](conversion.NewJsonUnmarshaler[*time.Time](function.New[time.Time]())),
+						conversion.NewJsonUnmarshaler[*time.Time](function.New[time.Time]()),
+					})
+					return nil
+				}))
+				assert.NoError(t, err)
+				return str
+
+			}(),
+			source: func() container.Getter {
+
+				bytes, err := json.Marshal(map[string]any{
+					"field": "",
 				})
 				assert.NoError(t, err)
 
@@ -90,6 +197,10 @@ func TestAny(t *testing.T) {
 
 			if testCase.error != nil {
 
+				sTestCase, _ := json.Marshal(testCase.error)
+				sE, _ := json.Marshal(err)
+				_ = sTestCase
+				_ = sE
 				assert.Equal(t, testCase.isSet, ok)
 				assert.Equal(t, testCase.error, err)
 

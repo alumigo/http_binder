@@ -3,32 +3,38 @@ package bind2
 import (
 	"github.com/fatih/structtag"
 	"github.com/gookit/goutil/arrutil"
-	"github.com/samber/lo"
 )
 
 func OptTagKey(tags []string) Option {
 
-	return func(bind Bind, field *lo.Entry[int, Field]) error {
+	return func(bind Bind /*, field *lo.Entry[int, Field]*/) error {
 
-		if field == nil {
+		Str, ok := bind.(StructBind)
+		if !ok {
 			return nil
 		}
-		parsed, err := structtag.Parse(string(field.Value.Field().Tag))
-		if err != nil {
-			return err
-		}
 
-		result := arrutil.Map(parsed.Tags(), func(input *structtag.Tag) (target string, find bool) {
+		for i := range Str.FieldIndexes() {
 
-			ok := arrutil.In(input.Key, tags)
-			if !ok {
-				return
+			field := Str.Field(i)
+
+			parsed, err := structtag.Parse(string(field.Field().Tag))
+			if err != nil {
+				return err
 			}
 
-			return input.Name, true
-		})
+			result := arrutil.Map(parsed.Tags(), func(input *structtag.Tag) (target string, find bool) {
 
-		bind.(StructBind).AddKey(field.Key, result)
+				ok = arrutil.In(input.Key, tags)
+				if !ok {
+					return
+				}
+
+				return input.Name, true
+			})
+
+			bind.(StructBind).AddKey(i, result)
+		}
 
 		return nil
 	}

@@ -8,8 +8,11 @@ import (
 	"time"
 
 	"github.com/aeralia/conversion/conversion"
+	"github.com/aeralia/errors/errors"
 	"github.com/aeralia/function/function"
 	"github.com/aeralia/reflection/node"
+	errors2 "github.com/aeralia/validator/errors"
+	"github.com/aeralia/validator/validator"
 	"github.com/aeralia/value/container"
 	"github.com/stretchr/testify/assert"
 )
@@ -102,7 +105,7 @@ func TestInterface(t *testing.T) {
 				err = str.ApplyOptionsRecursively(OptTagKey([]string{"json"}))
 				assert.NoError(t, err)
 
-				_ = str.ApplyOptionsRecursively(OptApplyToBindAndField(func(bind Bind) error {
+				err = str.ApplyOptionsRecursively(OptApplyToBindAndField(func(bind Bind) error {
 
 					bind.AddConversions(conversion.Json())
 					bind.AddConversions([]conversion.Conversion{
@@ -111,6 +114,7 @@ func TestInterface(t *testing.T) {
 					})
 					return nil
 				}))
+				assert.NoError(t, err)
 				return str
 
 			}(),
@@ -119,6 +123,104 @@ func TestInterface(t *testing.T) {
 				bytes, err := json.Marshal(map[string]any{
 					"field": frozenTime.Format(time.RFC3339),
 				})
+				assert.NoError(t, err)
+
+				result, err := container.NewJson(bytes)
+				assert.NoError(t, err)
+				return result
+			}(),
+		},
+		{
+			name:     "validated",
+			isSet:    true,
+			instance: &TestInterfaceStructRegistered{},
+			expect: &TestInterfaceStructRegistered{
+				Field: &frozenTime,
+			},
+			bind: func() Bind {
+				Node, ok := node.NewAuto(reflect.TypeOf(TestInterfaceStructRegistered{}))
+				assert.Equal(t, ok, true)
+
+				str, ok, err := Auto(Node)
+				assert.NoError(t, err)
+				assert.Equal(t, ok, true)
+
+				err = str.ApplyOptionsRecursively(OptTagKey([]string{"json"}))
+				assert.NoError(t, err)
+
+				err = str.ApplyOptionsRecursively(OptApplyToBindAndField(func(bind Bind) error {
+
+					bind.AddValidators([]validator.Validator{
+						validator.NewNotNil[time.Time](),
+					})
+					bind.AddConversions(conversion.Json())
+					bind.AddConversions([]conversion.Conversion{
+						conversion.NewPointerDereference[time.Time](conversion.NewJsonUnmarshaler[*time.Time](function.New[time.Time]())),
+						conversion.NewJsonUnmarshaler[*time.Time](function.New[time.Time]()),
+					})
+					return nil
+				}))
+				assert.NoError(t, err)
+				return str
+
+			}(),
+			source: func() container.Getter {
+
+				bytes, err := json.Marshal(map[string]any{
+					"field": frozenTime.Format(time.RFC3339),
+				})
+				assert.NoError(t, err)
+
+				result, err := container.NewJson(bytes)
+				assert.NoError(t, err)
+				return result
+			}(),
+		},
+		{
+			name:     "validated invalid",
+			isSet:    false,
+			instance: &TestInterfaceStructRegistered{},
+			expect: &TestInterfaceStructRegistered{
+				Field: nil,
+			},
+			error: errors.Errors{
+				errors.NewWithKey(
+					[]any{"field"},
+					errors.Errors{
+						errors2.NewValidator(validator.NewNotNil[time.Time](), func() (t *time.Time) { return }(), nil, nil),
+					},
+				),
+			},
+			bind: func() Bind {
+				Node, ok := node.NewAuto(reflect.TypeOf(TestInterfaceStructRegistered{}))
+				assert.Equal(t, ok, true)
+
+				str, ok, err := Auto(Node)
+				assert.NoError(t, err)
+				assert.Equal(t, ok, true)
+
+				err = str.ApplyOptionsRecursively(OptTagKey([]string{"json"}))
+				assert.NoError(t, err)
+
+				err = str.ApplyOptionsRecursively(OptApplyToBindAndField(func(bind Bind) error {
+
+					bind.AddValidators([]validator.Validator{
+						validator.NewNotNil[time.Time](),
+					})
+					bind.AddConversions(conversion.Json())
+					bind.AddConversions([]conversion.Conversion{
+						conversion.NewPointerDereference[time.Time](conversion.NewJsonUnmarshaler[*time.Time](function.New[time.Time]())),
+						conversion.NewJsonUnmarshaler[*time.Time](function.New[time.Time]()),
+					})
+					return nil
+				}))
+				assert.NoError(t, err)
+				return str
+
+			}(),
+			source: func() container.Getter {
+
+				bytes, err := json.Marshal(map[string]any{})
 				assert.NoError(t, err)
 
 				result, err := container.NewJson(bytes)

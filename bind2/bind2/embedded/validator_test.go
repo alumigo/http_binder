@@ -63,14 +63,6 @@ func TestValidator(t *testing.T) {
 			return nil
 		}))
 		assert.NoError(t, err)
-		//_ = bind.ApplyOptionsRecursively([]bind2.Option{func(bind bind2.Bind, l *lo.Entry[int, bind2.Field]) error {
-		//
-		//	bind.AddConversions(conversion.Json())
-		//	if l != nil {
-		//		l.Value.AddConversions(conversion.Json())
-		//	}
-		//	return nil
-		//}})
 
 		err = bind.ApplyOption(ToBindOption(Unpack))
 		assert.NoError(t, err)

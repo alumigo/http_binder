@@ -1,9 +1,7 @@
 package bind2
 
 import (
-	"github.com/aeralia/conversion/conversion"
 	"github.com/aeralia/reflection/node"
-	"github.com/aeralia/validator/validator"
 	"github.com/aeralia/value/container"
 )
 
@@ -11,20 +9,22 @@ type Pointer[T any] struct {
 	*node.Pointer
 	item BindT[T]
 
-	validator.ValidatorsT[*T]
-	conversion.ConversionsT[*T]
+	ComposeBaseT[*T]
+
+	//validator.ValidatorsT[*T]
+	//conversion.ConversionsT[*T]
 	ComposeIsSettableType[*T]
 	ComposeExecution
 }
 
-func NewPointer[T any](n node.Node /*, options []Option*/) (Bind, bool, error) {
+func NewPointer[T any](n node.Node) (Bind, bool, error) {
 
 	pointer, ok := n.(*node.Pointer)
 	if !ok {
 		return nil, false, nil
 	}
 
-	bind, ok1, err := Auto(pointer.Element() /*, options*/)
+	bind, ok1, err := Auto(pointer.Element())
 	if !ok1 || err != nil {
 		return nil, ok1, err
 	}
@@ -40,13 +40,12 @@ func NewPointer[T any](n node.Node /*, options []Option*/) (Bind, bool, error) {
 	}
 
 	return result, true, nil
-	//return result, true, result.ApplyOption(options)
 
 }
 
 func (this *Pointer[T]) ApplyOption(options ...Option) error {
 
-	return Options(options).Apply(this, nil)
+	return Options(options).Apply(this /*, nil*/)
 }
 
 func (this *Pointer[T]) extractNonNil(target **T) *T {
@@ -60,12 +59,6 @@ func (this *Pointer[T]) extractNonNil(target **T) *T {
 	return data
 }
 
-//func (this *Pointer[T]) AddConversionsNested(conversions []conversion.Conversion) {
-//
-//	this.AddConversions(conversions)
-//	this.item.AddConversionsNested(conversions)
-//}
-
 func (this *Pointer[T]) ApplyOptionsRecursively(options ...Option) error {
 
 	err := this.ApplyOption(options...)
@@ -78,7 +71,7 @@ func (this *Pointer[T]) ApplyOptionsRecursively(options ...Option) error {
 
 func (this *Pointer[T]) SetConversion(target **T, value container.Getter) (bool, error) {
 
-	result, ok, err := this.ConvertT(value.Get())
+	result, ok, err := this.conversions.ConvertT(value.Get())
 	if err != nil {
 		return false, err
 	}
@@ -88,19 +81,10 @@ func (this *Pointer[T]) SetConversion(target **T, value container.Getter) (bool,
 		return this.SetElement(target, value)
 	}
 
-	//itemValidator := this.item.GetValidator()
-	//if itemValidator != nil {
-	//	err = validator.NewSliceItem(validator.ValidatorsT[Field](itemValidator)).ValidateT(result)
-	//	if err != nil {
-	//		return false, err
-	//	}
-	//}
-
 	err = this.Validate(result)
 	if err != nil {
 		return false, err
 	}
-	//data := this.extractNonNil(target)
 
 	*target = result
 
@@ -123,31 +107,16 @@ func (this *Pointer[T]) SetElement(target **T, value container.Getter) (bool, er
 
 func (this *Pointer[T]) SetT(target **T, value container.Getter) (bool, error) {
 
-	if len(this.ConversionsT) > 0 {
+	if len(this.conversions) > 0 {
 
 		return this.SetConversion(target, value)
 	}
 
 	return this.SetElement(target, value)
 
-	//data := this.extractNonNil(target)
-	//
-	//ok, err := this.item.SetT(data, value)
-	//if !ok || err != nil {
-	//	return ok, err
-	//}
-	//
-	//*target = data
-	//return true, nil
 }
 
 func (this *Pointer[T]) Set(rv any, value container.Getter) (bool, error) {
 
 	return this.SetT(rv.(**T), value)
 }
-
-//func (this *Pointer[T]) IsSettable(value any) (ok bool) {
-//
-//	_, ok = value.(**T)
-//	return ok
-//}

@@ -5,25 +5,20 @@ import (
 
 	"github.com/aeralia/conversion/conversion"
 	"github.com/aeralia/reflection/node"
-	"github.com/aeralia/validator/validator"
 	"github.com/aeralia/value/container"
 )
 
 type Interface[T any] struct {
 	*node.Interface
 
-	//cc conversion.ConversionsT[T]
-
-	validator.ValidatorsT[T]
-	conversion.ConversionsT[T]
+	ComposeBaseT[T]
+	//validator.ValidatorsT[T]
+	//conversion.ConversionsT[T]
 	ComposeIsSettableType[T]
 	ComposeExecution
 }
 
-func NewInterface[T any](
-	n node.Node,
-	// options []Option,
-) (Bind, bool, error) {
+func NewInterface[T any](n node.Node) (Bind, bool, error) {
 
 	asserted, ok := n.(*node.Interface)
 	if !ok {
@@ -43,7 +38,7 @@ func NewInterface[T any](
 
 func (this *Interface[T]) ApplyOption(options ...Option) error {
 
-	return Options(options).Apply(this, nil)
+	return Options(options).Apply(this /*, nil*/)
 }
 
 func (this *Interface[T]) ApplyOptionsRecursively(options ...Option) error {
@@ -52,61 +47,34 @@ func (this *Interface[T]) ApplyOptionsRecursively(options ...Option) error {
 
 }
 
-// func (this *Interface[T]) AddValidators(conversions []conversion.Conversion) {
-//
-//		conv := conversion.ConversionsT[T]{}
-//		conv.AddConversions(this.InterfaceReflect.Conversions)
-//		conv.AddConversions(conversions)
-//		this.InterfaceReflect.Conversions = conv.Conversions()
-//
-//		for _, nodeField := range this.fields {
-//			nodeField.AddConversionsNested(conversions)
-//		}
-//	}
-
-//func (this *Interface[T]) AddConversionsNested(conversions []conversion.Conversion) {
-//
-//	this.AddConversions(conversions)
-//
-//}
-
-//func (this *Interface[T]) AddConversionsNested(conversions []conversion.Conversion) {
-//
-//	this.AddConversions(conversions)
-//
-//}
-
 func (this *Interface[T]) AddConversions(conversions []conversion.Conversion) {
 
-	//this.cc.AddConversions(conversions)
-
-	this.ConversionsT.AddConversions(conversions)
-	//this.Conversions = slices.Clip(arrutil.Filter(this.Conversions, func(v conversion.Conversion) bool {
-	//	return this.Interface.Implement(reflect.TypeOf(v.Target()))
-	//}))
+	this.conversions.AddConversions(conversions)
 
 	return
 }
 
-//func (this *Interface[T]) IsSettable(value any) bool {
+//func (this *Interface[T]) Validate(target any) error {
 //
-//	return PointerTo(this.Type(), value)
+//	return this.ValidateT(target.(*T))
+//}
 //
+//func (this *Interface[T]) ValidateT(target *T) error {
+//
+//	return this.validators.ValidateT(*target)
 //}
 
 func (this *Interface[T]) SetT(rv *T, value container.Getter) (bool, error) {
 
-	result, ok, err := this.ConvertT(value.Get())
+	result, ok, err := this.conversions.ConvertT(value.Get())
 	if err != nil {
 		return false, err
 	}
-	//_ = a
-	//var result T
 
 	if ok {
 		*rv = result
 
-		err = this.ValidateT(result)
+		err = this.validators.Validate(result)
 		if err != nil {
 			return false, err
 		}
@@ -115,7 +83,7 @@ func (this *Interface[T]) SetT(rv *T, value container.Getter) (bool, error) {
 
 	}
 
-	err = this.ValidateT(result)
+	err = this.validators.Validate(result)
 	if err != nil {
 		return false, err
 	}
@@ -127,9 +95,3 @@ func (this *Interface[T]) Set(rv any, value container.Getter) (bool, error) {
 
 	return this.SetT(rv.(*T), value)
 }
-
-//func (this *Interface[T]) IsSettable(value any) (ok bool) {
-//
-//	_, ok = value.(*T)
-//	return ok
-//}

@@ -202,57 +202,6 @@ func init() {
 	RegisterFactory(NewSlice[StructSubRegisteredTest])
 }
 
-//
-//func TagKeyTest(tags []string) Option {
-//
-//	return func(bind Bind, field *lo.Entry[int, Field]) error {
-//
-//		if field == nil {
-//			return nil
-//		}
-//		parsed, err := structtag.Parse(string(field.Value.Field().Tag))
-//		if err != nil {
-//			panic(err)
-//			return nil
-//		}
-//
-//		result := arrutil.Map(parsed.Tags(), func(input *structtag.Tag) (target string, find bool) {
-//
-//			ok := arrutil.In(input.Key, tags)
-//			if !ok {
-//				return
-//			}
-//
-//			return input.Name, true
-//		})
-//
-//		bind.(StructBind).AddKey(field.Key, result)
-//
-//		return nil
-//	}
-//}
-//
-//func SeparateTest(fn func(bind Bind) error) Option {
-//
-//	return func(bind Bind, l *lo.Entry[int, Field]) error {
-//
-//		err := fn(bind)
-//		if err != nil {
-//			panic(err)
-//		}
-//
-//		if l != nil {
-//			err = fn(l.Value)
-//			if err != nil {
-//				panic(err)
-//			}
-//		}
-//
-//		return nil
-//
-//	}
-//}
-
 func TestStructVsNativeJson(t *testing.T) {
 
 	t.Parallel()

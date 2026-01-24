@@ -1,24 +1,23 @@
 package bind2
 
 import (
+	"reflect"
 	"slices"
 
 	"github.com/aeralia/conversion/conversion"
 	"github.com/aeralia/reflection/node"
-	"github.com/aeralia/validator/validator"
 	"github.com/aeralia/value/container"
 )
 
 type Any struct {
 	*node.Any
 
-	validator.Validators
-	conversion.Conversions
+	ComposeBase
 	ComposeIsSettableType[any]
 	ComposeExecution
 }
 
-func NewAny(n node.Node /*, options []Option*/) (Bind, bool, error) {
+func NewAny(n node.Node) (Bind, bool, error) {
 
 	asserted, ok := n.(*node.Any)
 	if !ok {
@@ -30,7 +29,6 @@ func NewAny(n node.Node /*, options []Option*/) (Bind, bool, error) {
 	}
 
 	return result, true, nil
-	//return result, true, result.ApplyOption(options)
 
 }
 
@@ -40,27 +38,32 @@ func (this *Any) ApplyOptionsRecursively(options ...Option) error {
 
 }
 
+func (this *Any) Validate(target any) error {
+
+	if len(this.validators) > 0 {
+		return nil
+	}
+
+	rv := reflect.ValueOf(target)
+	return this.validators.Validate(rv.Elem().Interface())
+}
+
 func (this *Any) ApplyOption(options ...Option) error {
 
-	return Options(options).Apply(this, nil)
+	return Options(options).Apply(this /*, nil*/)
 }
 
 func (this *Any) AddConversions(conversions []conversion.Conversion) {
 
-	this.Conversions.AddConversions(conversions)
-	this.Conversions = slices.Clip(conversion.FilterType(this.Conversions, this.Any.Create()))
+	this.conversions.AddConversions(conversions)
+	this.conversions = slices.Clip(conversion.FilterType(this.conversions, this.Any.Create()))
 }
-
-//func (this *Any) AddConversionsNested(conversions []conversion.Conversion) {
-//
-//	this.AddConversions(conversions)
-//}
 
 func (this *Any) SetT(rv *any, value container.Getter) (bool, error) {
 
 	result := value.Get()
 
-	converted, ok, err := this.Convert(result)
+	converted, ok, err := this.conversions.Convert(result)
 	if err != nil {
 		return false, err
 	}
@@ -82,9 +85,3 @@ func (this *Any) Set(rv any, value container.Getter) (bool, error) {
 
 	return this.SetT(rv.(*any), value)
 }
-
-//func (this *Any) IsSettable(value any) (ok bool) {
-//
-//	_, ok = value.(*any)
-//	return ok
-//}

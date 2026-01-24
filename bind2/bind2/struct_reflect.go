@@ -9,35 +9,25 @@ import (
 	"github.com/aeralia/conversion/conversion"
 	errors2 "github.com/aeralia/errors/errors"
 	"github.com/aeralia/reflection/node"
-	"github.com/aeralia/validator/validator"
 	"github.com/aeralia/value/container"
 	"github.com/samber/lo"
 )
 
-//	type structReflectField struct {
-//		Public bool
-//		Key    []string
-//		Field  Field
-//	}
 type StructReflect struct {
 	node.StructNode
 
-	validator.Validators
-	conversion.Conversions
+	//validators  validator.Validators
+	//conversions conversion.Conversions
+	ComposeBase
 
 	fields       []Field
-	fieldPublics []Field
-	//hasPublicField bool
-	//keys map[int][]string
-	keys [][]string //map[int][]string
+	publicFields []Field
+	keys         [][]string
 
 	ComposeExecution
 }
 
-func NewStructReflect(
-	n node.Node,
-	// options []Option,
-) (Bind, bool, error) {
+func NewStructReflect(n node.Node) (Bind, bool, error) {
 
 	structNode, ok := n.(node.StructNode)
 	if !ok {
@@ -46,14 +36,11 @@ func NewStructReflect(
 
 	result := &StructReflect{
 		StructNode: structNode,
-		//fieldPublics: map[int]Field{},
-		//fields:     make([]Field, 0, structNode.FieldLength()),
-		//keys: make(map[int][]string),
 	}
 
 	for _, nodeF := range structNode.Fields() {
 
-		bindField, ok2, err := NewFieldReflect(nodeF /*, options*/)
+		bindField, ok2, err := NewFieldReflect(nodeF)
 		if err != nil {
 			return nil, false, err
 		}
@@ -61,24 +48,12 @@ func NewStructReflect(
 			return nil, false, errors.New("unable to resolve nodeField")
 		}
 
-		//pair := &structReflectField{
-		//	Public: bindField.Field().IsExported(),
-		//	Field:  bindField,
-		//}
-
-		//result.hasPublicField = result.hasPublicField || pair.Public
-
 		result.fields = append(result.fields, bindField)
-
-		//if bindField.Field().IsExported() {
-		//
-		//	result.fieldPublics[i] = bindField
-		//}
 
 	}
 
 	result.fields = slices.Clip(result.fields)
-	result.fieldPublics = lo.Map(result.fields, func(item Field, index int) Field {
+	result.publicFields = lo.Map(result.fields, func(item Field, index int) Field {
 
 		if item.Field().IsExported() {
 			return item
@@ -88,49 +63,6 @@ func NewStructReflect(
 	})
 
 	result.keys = make([][]string, len(result.fields))
-
-	//result.publicFields = lo.Map(result.fields)
-
-	//result.keys = make([][]string, len(result.fields))
-
-	//{ // apply option
-	//	err := Options(options).Apply(result, nil)
-	//	if err != nil {
-	//		return nil, false, err
-	//	}
-	//
-	//	for i, field := range result.fields {
-	//
-	//		err = Options(options).Apply(result, &lo.Entry[int, Field]{
-	//			Key:   i,
-	//			Value: field,
-	//		})
-	//
-	//		if err != nil {
-	//			return nil, false, err
-	//		}
-	//	}
-	//}
-
-	//for _, option := range options {
-	//
-	//	err := option(result, nil)
-	//	if err != nil {
-	//		return nil, false, err
-	//	}
-	//
-	//	for i, field := range result.fields {
-	//
-	//		err = option(result, &lo.Entry[int, Field]{
-	//			Key:   i,
-	//			Value: field,
-	//		})
-	//
-	//		if err != nil {
-	//			return nil, false, err
-	//		}
-	//	}
-	//}
 
 	return result, true, nil
 }
@@ -142,7 +74,7 @@ func (this *StructReflect) ApplyOptionsRecursively(options ...Option) error {
 		return err
 	}
 
-	for _, field := range this.fieldPublics {
+	for _, field := range this.publicFields {
 
 		if field == nil {
 			continue
@@ -157,65 +89,62 @@ func (this *StructReflect) ApplyOptionsRecursively(options ...Option) error {
 	return err
 }
 
+func (this *StructReflect) FieldIndexes() (result []int) {
+
+	for i, field := range this.publicFields {
+
+		if field != nil {
+			result = append(result, i)
+		}
+	}
+
+	return
+}
+
+func (this *StructReflect) Field(index int) Field {
+
+	return this.publicFields[index]
+}
+
 func (this *StructReflect) ApplyOption(options ...Option) error {
 
-	err := Options(options).Apply(this, nil)
+	err := Options(options).Apply(this)
 	if err != nil {
 		return err
 	}
 
-	for i, field := range this.fieldPublics {
-
-		if field == nil {
-			continue
-		}
-
-		err = Options(options).Apply(this, &lo.Entry[int, Field]{
-			Key:   i,
-			Value: field,
-		})
-
-		if err != nil {
-			return err
-		}
-	}
+	//for i, field := range this.publicFields {
+	//
+	//	if field == nil {
+	//		continue
+	//	}
+	//
+	//	err = Options(options).Apply(this, &lo.Entry[int, Field]{
+	//		Key:   i,
+	//		Value: field,
+	//	})
+	//
+	//	if err != nil {
+	//		return err
+	//	}
+	//}
 
 	return nil
 }
 
 func (this *StructReflect) AddConversions(conversions []conversion.Conversion) {
 
-	this.Conversions.AddConversions(conversions)
-	this.Conversions = slices.Clip(conversion.FilterType(this.Conversions, this.Create()))
+	this.conversions.AddConversions(conversions)
+	this.conversions = slices.Clip(conversion.FilterType(this.conversions, this.Create()))
 }
-
-//func (this *StructReflect) AddConversionsNested(conversions []conversion.Conversion) {
-//
-//	this.AddConversions(conversions)
-//	for _, field := range this.fields {
-//		if field.Public {
-//			field.Field.AddConversionsNested(conversions)
-//		}
-//	}
-//}
-
-//SetTags(int, []string)
-//Tags() map[string]int
 
 func (this *StructReflect) AddKey(index int, keys []string) {
 
-	//for _, key := range keys {
-	//	this.keys[key] = index
-	//}
-	//
-	//this.keys = maps.Clone(this.keys)
-	//this.keys[index] = append(this.keys[index], keys...)
-
-	if len(this.fieldPublics) < index || this.fieldPublics[index] == nil {
+	if len(this.publicFields) < index || this.publicFields[index] == nil {
 		panic(errors2.NewArgument(fmt.Sprintf("no public field at index %d", index)))
 	}
 
-	//_, ok := this.fieldPublics[index]
+	//_, ok := this.publicFields[index]
 	//if !ok {
 	//	// TODO FIX PANIC
 	//	panic(errors2.NewArgument(fmt.Sprintf("no public field at index %d", index)))
@@ -225,80 +154,11 @@ func (this *StructReflect) AddKey(index int, keys []string) {
 
 }
 
-//func (this *StructReflect)Key() map[string]int {
-//
-//	return this.keys
-//}
-
 func (this *StructReflect) IsSettable(value any) bool {
 
 	return PointerTo(this.Type(), value)
 
 }
-
-//func (this *StructReflect) SetIterator(target reflect.Value, value container.Getter) (bool, error) {
-//
-//	sourceKeyValue, srcOk := value.(container.KeyValueGetter)
-//	if !srcOk {
-//		return false, errors2.NewTypeFromValue(sourceKeyValue, value, nil)
-//	}
-//
-//	//iface := sourceKeyValue.Get()
-//	//_ = iface
-//
-//	closureArg := struct {
-//		errs  []error
-//		settable bool
-//	}{}
-//	sourceKeyValue.Iterate(func(key any, getter container.Getter) bool {
-//
-//		i, ok := key.(string)
-//		if !ok {
-//			closureArg.errs = append(
-//				closureArg.errs,
-//				errors2.NewWithKey([]any{key}, errors2.NewTypeFromValue(i, key, nil)),
-//			)
-//			return true
-//		}
-//
-//		var err error
-//		var result int
-//		result, ok = this.keys[i]
-//		if !ok {
-//			return true
-//		}
-//		ok, err = this.fields[result].SetIterator(target, getter)
-//		if err != nil {
-//			closureArg.errs = append(
-//				closureArg.errs,
-//				errors2.NewWithKey([]any{key}, errors2.NewTypeFromValue(i, key, nil)),
-//			)
-//			return true
-//		}
-//
-//		closureArg.settable = closureArg.settable || ok
-//		return true
-//
-//	})
-//
-//	//var oks bool
-//	//
-//	//for _, nodeField := range this.fields {
-//	//
-//	//	ok, err := nodeField.SetIterator(target, value)
-//	//
-//	//	if err != nil {
-//	//		return false, err
-//	//	}
-//	//
-//	//	oks = oks || ok
-//	//}
-//	if len(closureArg.errs) > 0 {
-//
-//		return false, errors2.NewErrors(closureArg.errs)
-//	}
-//	return closureArg.settable, nil
-//}
 
 func (this *StructReflect) SetIterator(target reflect.Value, value container.Getter) (bool, error) {
 
@@ -316,10 +176,6 @@ func (this *StructReflect) SetIterator(target reflect.Value, value container.Get
 			continue
 		}
 
-		//if !keys.Public || len(keys.Key) == 0 {
-		//	continue
-		//}
-
 		var result container.Getter
 		var tag string
 		var err error
@@ -335,11 +191,23 @@ func (this *StructReflect) SetIterator(target reflect.Value, value container.Get
 				break
 			}
 		}
+
+		field := this.publicFields[i]
+
 		if !ok {
+
+			// validate zero value if no value is provided
+			if field.ValidatorLength() > 0 {
+				err = field.ValidateReflect(target)
+				if err != nil {
+					errs = append(errs, errors2.NewWithKey([]any{tag}, err))
+				}
+			}
+
 			continue
 		}
 
-		ok, err = this.fieldPublics[i].SetReflect(target, result)
+		ok, err = field.SetReflect(target, result)
 		if err != nil {
 			errs = append(errs, errors2.NewWithKey([]any{tag}, err))
 			continue
@@ -357,7 +225,7 @@ func (this *StructReflect) SetIterator(target reflect.Value, value container.Get
 
 func (this *StructReflect) SetConverted(rv reflect.Value, value container.Getter) (bool, error) {
 
-	result, ok, err := this.Conversions.Convert(value.Get())
+	result, ok, err := this.conversions.Convert(value.Get())
 	if err != nil {
 		return false, err
 	}
@@ -382,7 +250,7 @@ func (this *StructReflect) Set(target any, value container.Getter) (bool, error)
 
 func (this *StructReflect) SetReflect(rv reflect.Value, value container.Getter) (bool, error) {
 
-	if len(this.Conversions) > 0 {
+	if len(this.conversions) > 0 {
 
 		return this.SetConverted(rv, value)
 	}
@@ -391,21 +259,12 @@ func (this *StructReflect) SetReflect(rv reflect.Value, value container.Getter) 
 
 }
 
-//func (this *StructReflect) SetDirect(rv reflect.Value, value container.Getter) (bool, error) {
-//
-//	result, ok, err := this.Conversions.Convert(value.Get())
-//	if err != nil {
-//		return false, err
-//	}
-//	if !ok {
-//		return this.SetIterator(rv, value)
-//	}
-//
-//	err = this.Validate(result)
-//	if err != nil {
-//		return false, err
-//	}
-//
-//	rv.Elem().Set(reflect.ValueOf(result))
-//	return true, nil
-//}
+func (this *StructReflect) Validate(target any) error {
+
+	if len(this.validators) > 0 {
+		return nil
+	}
+
+	rv := reflect.ValueOf(target)
+	return this.validators.Validate(rv.Elem().Interface())
+}

@@ -9,12 +9,6 @@ type ComposeExecution struct {
 	postExecutions []OptionExecutionEvent
 }
 
-//func (this *ComposeExecution[Type]) GetDefault() container.TypedGetter[Type] {
-//
-//	return this.preExecutions
-//
-//}
-
 func (this *ComposeExecution) AddPreExecution(fn ...OptionExecutionEvent) {
 
 	this.preExecutions = slices.Clip(append(this.preExecutions, fn...))

@@ -316,11 +316,11 @@ func RegisterFactory(factory ...AutoFactory) {
 	factories = append(factory, factories...)
 }
 
-func Auto(n node.Node /*, tags []Option*/) (result Bind, ok bool, err error) {
+func Auto(n node.Node) (result Bind, ok bool, err error) {
 
 	for _, val := range factories {
 
-		result, ok, err = val(n /*, tags*/)
+		result, ok, err = val(n)
 		if err != nil {
 			return
 		}
