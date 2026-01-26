@@ -2,41 +2,59 @@ package decoder
 
 import (
 	"net/http"
+	"reflect"
 
-	"github.com/aeralia/conversion/conversion"
+	"github.com/aeralia/errors/errors"
 	"github.com/aeralia/http_binder/binder"
-	"github.com/aeralia/http_binder/parameter"
 	"github.com/aeralia/http_server/decoder"
 	accessor "github.com/aeralia/value/container"
 )
 
 type Binder[T any] struct {
 	decoder.DecoderT[func(accessor.KeyValueGetter) error]
+	binder binder.Bind
+}
 
-	types  parameter.Parameter
-	binder binder.BinderT[T]
+func NewBinderKey[T any](
+	types []string,
+	decoder decoder.DecoderT[func(accessor.KeyValueGetter) error],
+	options ...binder.Option,
+) (*Binder[T], error) {
+
+	options = append(options, binder.OptTagKey(types))
+
+	return NewBinder[T](decoder, options)
+
 }
 
 func NewBinder[T any](
-	types parameter.Parameter,
 	decoder decoder.DecoderT[func(accessor.KeyValueGetter) error],
-	convertable []conversion.Conversion,
-	b binder.BinderT[T],
-) *Binder[T] {
+	options []binder.Option,
+) (*Binder[T], error) {
+
+	var t T
+	b, ok, err := binder.AutoWithOptionRecursiveFromReflection(reflect.TypeOf(t), options...)
+	if err != nil {
+		return nil, err
+	}
+	if !ok {
+		return nil, errors.NewArgument("cannot create binder for type T")
+	}
 
 	result := &Binder[T]{
-		types:    types,
+		binder:   b,
 		DecoderT: decoder,
 	}
+	return result, err
 
-	binderParam, ok := b.ForParameter(types)
-	if ok {
-		binderParamT := binderParam.(binder.BinderT[T])
-		binder.OptConvertiblesRecursive[T](convertable...)(binderParamT)
-		result.binder = binderParamT
-	}
-
-	return result
+	//binderParam, ok := b.ForParameter(types)
+	//if ok {
+	//	binderParamT := binderParam.(binder.BinderT[T])
+	//	binder.OptConvertiblesRecursive[T](option...)(binderParamT)
+	//	result.binder = binderParamT
+	//}
+	//
+	//return result
 }
 
 func (this *Binder[T]) Unwrap() any {
@@ -85,7 +103,7 @@ func (this *Binder[T]) DecodeT(req *http.Request, in T) (out T, err error) {
 
 	_, err = this.DecoderT.DecodeT(req, func(value accessor.KeyValueGetter) error {
 
-		_, err = this.binder.SetT(&in, value)
+		_, err = this.binder.Set(&in, value)
 
 		return err
 	})

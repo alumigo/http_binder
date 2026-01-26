@@ -1,44 +1,54 @@
 package binder
 
 import (
-	"github.com/aeralia/conversion/conversion"
-	"github.com/aeralia/http_binder/parameter"
+	"github.com/aeralia/reflection/node"
 	"github.com/aeralia/value/container"
 )
 
-type PointerImpl[Field any] struct {
-	ComposeConversion[*Field]
-	ComposeValidator[*Field]
-	ComposeDefault[*Field]
-	ComposeKey[*Field]
+type Pointer[T any] struct {
+	*node.Pointer
+	item BindT[T]
 
-	binder BinderT[Field]
+	ComposeBaseT[*T]
+
+	//validator.ValidatorsT[*T]
+	//conversion.ConversionsT[*T]
+	ComposeIsSettableType[*T]
+	ComposeExecution
 }
 
-func Pointer[Field any](
-	binder BinderT[Field],
-	opts ...Option[*Field],
-) BinderT[*Field] {
+func NewPointer[T any](n node.Node) (Bind, bool, error) {
 
-	this := &PointerImpl[Field]{
-		binder: binder,
+	pointer, ok := n.(*node.Pointer)
+	if !ok {
+		return nil, false, nil
 	}
 
-	//result := NewWrapBase[*Field](this)
+	bind, ok1, err := Auto(pointer.Element())
+	if !ok1 || err != nil {
+		return nil, ok1, err
+	}
 
-	Options[*Field](opts).Apply(this)
+	assert, ok := bind.(BindT[T])
+	if !ok {
+		return nil, false, nil
+	}
 
-	return this
+	result := &Pointer[T]{
+		Pointer: pointer,
+		item:    assert,
+	}
+
+	return result, true, nil
 
 }
 
-func (this *PointerImpl[Field]) ModifyConvertibleRecursive(modifier func([]conversion.Conversion) []conversion.Conversion) {
+func (this *Pointer[T]) ApplyOption(options ...Option) error {
 
-	this.ComposeConversion.ModifyConvertibleRecursive(modifier)
-	this.binder.ModifyConvertibleRecursive(modifier)
+	return Options(options).Apply(this /*, nil*/)
 }
 
-func (this *PointerImpl[T]) extractNonNil(target **T) *T {
+func (this *Pointer[T]) extractNonNil(target **T) *T {
 
 	data := *target
 
@@ -49,76 +59,64 @@ func (this *PointerImpl[T]) extractNonNil(target **T) *T {
 	return data
 }
 
-func (this *PointerImpl[T]) ForParameter(param parameter.Parameter) (Setter, bool) {
+func (this *Pointer[T]) ApplyOptionsRecursively(options ...Option) error {
 
-	var key ComposeKey[*T]
-	var ok bool
-
-	if len(this.ComposeKey.key) > 0 {
-
-		key, ok = this.ComposeKey.ForParameter(param)
-		if !ok {
-			return nil, false
-		}
+	err := this.ApplyOption(options...)
+	if err != nil {
+		return err
 	}
 
-	var binder Setter
-	binder, ok = this.binder.ForParameter(param)
+	return this.item.ApplyOptionsRecursively(options...)
+}
+
+func (this *Pointer[T]) SetConversion(target **T, value container.Getter) (bool, error) {
+
+	result, ok, err := this.conversions.ConvertT(value.Get())
+	if err != nil {
+		return false, err
+	}
 	if !ok {
-		return nil, false
+
+		// fall back to iterator
+		return this.SetElement(target, value)
 	}
 
-	self := *this
-	self.ComposeKey = key
-	self.binder = binder.(BinderT[T])
-	return &self, true
+	err = this.Validate(result)
+	if err != nil {
+		return false, err
+	}
+
+	*target = result
+
+	return true, nil
 }
 
-func (this *PointerImpl[T]) SetValue(target **T, source container.Getter) (ok bool, err error) {
+func (this *Pointer[T]) SetElement(target **T, value container.Getter) (bool, error) {
 
 	data := this.extractNonNil(target)
 
-	ok, err = this.binder.SetT(data, source)
+	ok, err := this.item.SetT(data, value)
 	if !ok || err != nil {
 		return ok, err
 	}
 
 	*target = data
-	return
+	return true, nil
+
 }
 
-func (this *PointerImpl[T]) SetT(target **T, source container.Getter) (ok bool, err error) {
+func (this *Pointer[T]) SetT(target **T, value container.Getter) (bool, error) {
 
-	return this.ComposeKey.SetTo(target, source, this.SetValue)
-}
+	if len(this.conversions) > 0 {
 
-func (this *PointerImpl[T]) SetDefaultT(target **T) (bool, error) {
-
-	if this.defaults != nil && !this.defaults.IsEmpty() {
-
-		*target = this.defaults.TypedGet()
-
-		return true, nil
+		return this.SetConversion(target, value)
 	}
 
-	data := this.extractNonNil(target)
+	return this.SetElement(target, value)
 
-	ok, err := this.binder.SetDefault(data)
-	if !ok || err != nil {
-		return ok, err
-	}
-
-	*target = data
-
-	return false, nil
 }
 
-func (this *PointerImpl[T]) Set(target any, source container.Getter) (ok bool, err error) {
+func (this *Pointer[T]) Set(rv any, value container.Getter) (bool, error) {
 
-	return SetTyped[*T](this, target, source)
-}
-
-func (this *PointerImpl[T]) SetDefault(target any) (bool, error) {
-
-	return SetDefaultTyped[*T](this, target)
+	return this.SetT(rv.(**T), value)
 }

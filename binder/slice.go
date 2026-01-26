@@ -1,61 +1,158 @@
 package binder
 
 import (
-	"github.com/aeralia/conversion/conversion"
 	"github.com/aeralia/errors/errors"
-	"github.com/aeralia/http_binder/parameter"
-	"github.com/aeralia/validator/validator"
+	"github.com/aeralia/reflection/node"
 	"github.com/aeralia/value/container"
 )
 
-type Slice[Field any] struct {
-	ComposeConversion[[]Field]
-	ComposeValidator[[]Field]
-	ComposeDefault[[]Field]
-	ComposeKey[[]Field]
+type Slice[T any] struct {
+	*node.Slice
+	item BindT[T]
 
-	item BinderT[Field]
+	ComposeBaseT[[]T]
+
+	//validator.ValidatorsT[[]T]
+	//conversion.ConversionsT[[]T]
+	ComposeExecution
 }
 
-func NewSlice[Field any](
-	item BinderT[Field],
-	opts ...Option[[]Field],
-) BinderT[[]Field] {
+func NewSlice[T any](n node.Node) (Bind, bool, error) {
 
-	this := &Slice[Field]{
-		item: item,
-	}
-	//result := NewWrapBase[[]Field](this)
-
-	Options[[]Field](opts).Apply(this)
-
-	return this
-
-}
-
-func (this *Slice[Field]) ModifyConvertibleRecursive(modifier func([]conversion.Conversion) []conversion.Conversion) {
-
-	this.ComposeConversion.ModifyConvertibleRecursive(modifier)
-	this.item.ModifyConvertibleRecursive(modifier)
-}
-
-func (this *Slice[Field]) ForParameter(param parameter.Parameter) (Setter, bool) {
-
-	key, ok := this.ComposeKey.ForParameter(param)
+	slice, ok := n.(*node.Slice)
 	if !ok {
-		return nil, false
+		return nil, false, nil
 	}
 
-	self := *this
-	self.ComposeKey = key
-	return &self, true
+	bind, ok1, err := Auto(slice.Element())
+	if !ok1 || err != nil {
+		return nil, ok1, err
+	}
+
+	assert, ok := bind.(BindT[T])
+	if !ok {
+		return nil, false, nil
+	}
+
+	result := &Slice[T]{
+		Slice: slice,
+		item:  assert,
+	}
+
+	return result, true, nil
+
 }
 
-func (this *Slice[Field]) SetConverted(target *[]Field, v container.Getter) (ok bool, err error) {
+func (this *Slice[T]) ApplyOption(options ...Option) error {
 
-	var result []Field
+	return Options(options).Apply(this /*, nil*/)
+}
 
-	result, ok, err = this.conversion.ConvertT(v.Get())
+func (this *Slice[T]) ApplyOptionsRecursively(options ...Option) error {
+
+	err := this.ApplyOption(options...)
+	if err != nil {
+		return err
+	}
+
+	return this.item.ApplyOptionsRecursively(options...)
+}
+
+func (this *Slice[T]) Set(rv any, value container.Getter) (bool, error) {
+
+	return this.SetT(rv.(*[]T), value)
+}
+
+func (this *Slice[T]) SetT(slice *[]T, value container.Getter) (bool, error) {
+
+	if len(this.conversions) > 0 {
+
+		return this.SetConverted(slice, value)
+	}
+
+	return this.SetIterator(slice, value)
+}
+
+func (this *Slice[T]) IsSettable(value any) bool {
+
+	return PointerTo(this.Type(), value)
+}
+
+func (this *Slice[Field]) SetIterator(target *[]Field, source container.Getter) (bool, error) {
+
+	sourceKeyValue, srcOk := source.(container.KeyValueGetter)
+	if !srcOk {
+		return false, errors.NewTypeFromValue(sourceKeyValue, source, nil)
+	}
+
+	closureArg := struct {
+		errs   []error
+		values []Field
+	}{
+		values: *target,
+	}
+
+	currentLength := len(closureArg.values)
+
+	sourceKeyValue.Iterate(func(k any, item container.Getter) bool {
+
+		i, ok := k.(int)
+		if !ok {
+			closureArg.errs = append(closureArg.errs,
+				errors.NewWithKey(k, errors.NewTypeFromValue(i, k, nil)),
+			)
+			return true
+		}
+
+		var val Field
+
+		exists := currentLength > i
+		if exists {
+			val = closureArg.values[i]
+		}
+
+		var err error
+		ok, err = this.item.SetT(&val, item)
+		if err != nil {
+			closureArg.errs = append(closureArg.errs, errors.NewWithKey(i, err))
+			return true
+		}
+		if !ok {
+			return true
+		}
+
+		if exists {
+			closureArg.values[i] = val
+		} else {
+			closureArg.values = append(closureArg.values, val)
+		}
+
+		return true
+	})
+
+	if len(closureArg.errs) > 0 {
+
+		return false, errors.NewErrors(closureArg.errs)
+	}
+
+	err := this.validators.ValidateT(closureArg.values)
+	if err != nil {
+		return false, err
+	}
+
+	if currentLength != len(closureArg.values) {
+		*target = closureArg.values
+		return true, nil
+	}
+
+	return false, nil
+}
+
+func (this *Slice[T]) SetConverted(target *[]T, v container.Getter) (ok bool, err error) {
+
+	var result []T
+
+	result, ok, err = this.conversions.ConvertT(v.Get())
 	if err != nil {
 		return false, err
 	}
@@ -66,14 +163,6 @@ func (this *Slice[Field]) SetConverted(target *[]Field, v container.Getter) (ok 
 		return this.SetIterator(target, v)
 	}
 
-	itemValidator := this.item.GetValidator()
-	if itemValidator != nil {
-		err = validator.NewSliceItem(validator.ValidatorsT[Field](itemValidator)).ValidateT(result)
-		if err != nil {
-			return false, err
-		}
-	}
-
 	err = this.Validate(result)
 	if err != nil {
 		return false, err
@@ -82,170 +171,4 @@ func (this *Slice[Field]) SetConverted(target *[]Field, v container.Getter) (ok 
 	*target = result
 
 	return true, nil
-
-}
-
-func (this *Slice[Field]) SetIterator(target *[]Field, source container.Getter) (isSet bool, err error) {
-
-	values := *target
-	targetLen := len(values)
-
-	var errs []error
-
-	sourceKeyValue, ok := source.(container.KeyValueGetter)
-	if !ok {
-		return false, errors.NewTypeFromValue(sourceKeyValue, source, nil)
-	}
-
-	var val Field
-	var i int
-
-	sourceKeyValue.Iterate(func(k any, item container.Getter) bool {
-
-		i, ok = k.(int)
-		if !ok {
-			errs = append(errs, errors.NewWithKey([]any{k}, errors.NewTypeFromValue(i, k, nil)))
-			return true
-		}
-
-		exists := targetLen > i
-		if exists {
-			val = values[i]
-		}
-
-		ok, err = this.item.Set(&val, item)
-		if err != nil {
-			errs = append(errs, errors.NewWithKey([]any{i}, err))
-			return true
-		}
-		if !ok {
-			return true
-		}
-
-		if exists {
-			values[i] = val
-		} else {
-			values = append(values, val)
-		}
-
-		isSet = true
-		return true
-	})
-
-	if len(errs) > 0 {
-
-		return false, errors.NewErrors(errs)
-	}
-
-	err = this.validator.ValidateT(values)
-	if err != nil {
-		return false, err
-	}
-
-	if isSet {
-		*target = values
-	}
-
-	return isSet, nil
-}
-
-func (this *Slice[Field]) SetIterator2(target *[]Field, v container.Getter) (isSet bool, err error) {
-
-	values := *target
-	targetLen := len(values)
-
-	var errs []error
-	for i := 0; true; i++ {
-
-		var val Field
-		var item container.Getter
-		var ok bool
-
-		keys := []any{i}
-
-		exists := targetLen > i
-		if exists {
-			val = values[i]
-		}
-
-		item, ok, err = container.GetPath(v, keys)
-		if err != nil {
-			errs = append(errs, errors.NewWithKey(keys, err))
-			continue
-		}
-		if !ok {
-			break
-		}
-
-		ok, err = this.item.Set(&val, item)
-		if err != nil {
-			errs = append(errs, errors.NewWithKey(keys, err))
-			continue
-		}
-		if !ok {
-			break
-		}
-
-		if exists {
-
-			values[i] = val
-
-		} else {
-
-			values = append(values, val)
-		}
-
-		isSet = true
-	}
-
-	if len(errs) > 0 {
-		return false, errors.NewErrors(errs)
-	}
-
-	err = this.validator.ValidateT(values)
-	if err != nil {
-		return false, err
-	}
-
-	if isSet {
-		*target = values
-	}
-
-	return isSet, nil
-}
-
-func (this *Slice[Field]) SetValue(target *[]Field, source container.Getter) (ok bool, err error) {
-
-	if len(this.conversion) > 0 {
-
-		return this.SetConverted(target, source)
-	}
-
-	return this.SetIterator(target, source)
-}
-
-func (this *Slice[Field]) SetT(target *[]Field, source container.Getter) (ok bool, err error) {
-
-	return this.ComposeKey.SetTo(target, source, this.SetValue)
-}
-
-func (this *Slice[Field]) SetDefaultT(target *[]Field) (bool, error) {
-
-	if this.defaults != nil && !this.defaults.IsEmpty() {
-
-		*target = this.defaults.TypedGet()
-		return true, nil
-	}
-
-	return false, nil
-}
-
-func (this *Slice[Field]) Set(target any, source container.Getter) (ok bool, err error) {
-
-	return SetTyped[[]Field](this, target, source)
-}
-
-func (this *Slice[Field]) SetDefault(target any) (bool, error) {
-
-	return SetDefaultTyped[[]Field](this, target)
 }

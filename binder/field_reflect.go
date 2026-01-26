@@ -1,0 +1,59 @@
+package binder
+
+import (
+	"reflect"
+
+	"github.com/aeralia/reflection/node"
+	"github.com/aeralia/value/container"
+)
+
+type FieldReflect struct {
+	nodeField
+
+	ComposeBind
+}
+
+func NewFieldReflect(field node.Field) (*FieldReflect, bool, error) {
+
+	bind, ok, err := Auto(field.Element())
+	if !ok || err != nil {
+		return nil, ok, err
+	}
+
+	result := &FieldReflect{
+		nodeField:   field,
+		ComposeBind: bind,
+	}
+
+	return result, true, nil
+}
+
+func (this *FieldReflect) SetReflect(dest reflect.Value, value container.Getter) (ok bool, err error) {
+
+	ptr := this.nodeField.StructField(dest.Elem()).Addr().Interface()
+	return this.ComposeBind.Set(ptr, value)
+}
+
+func (this *FieldReflect) ValidateReflect(dest reflect.Value) (err error) {
+
+	ptr := this.nodeField.StructField(dest.Elem()).Addr().Interface()
+	return this.ComposeBind.Validate(ptr)
+}
+
+func (this *FieldReflect) Set(dest any, value container.Getter) (ok bool, err error) {
+
+	return this.SetReflect(reflect.ValueOf(dest), value)
+
+}
+
+func (this *FieldReflect) PreExecute(dest any) (err error) {
+
+	return this.ComposeBind.PreExecute(reflect.ValueOf(dest))
+
+}
+
+func (this *FieldReflect) PostExecute(dest any) (err error) {
+
+	return this.ComposeBind.PostExecute(reflect.ValueOf(dest))
+
+}

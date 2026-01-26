@@ -1,87 +1,87 @@
 package binder
 
 import (
-	"github.com/aeralia/errors/errors"
-	"github.com/aeralia/http_binder/parameter"
+	"reflect"
+	"slices"
+
+	"github.com/aeralia/conversion/conversion"
+	"github.com/aeralia/reflection/node"
 	"github.com/aeralia/value/container"
 )
 
-type Any[Field any] struct {
-	ComposeConversion[Field]
-	ComposeValidator[Field]
-	ComposeDefault[Field]
-	ComposeKey[Field]
+type Any struct {
+	*node.Any
+
+	ComposeBase
+	ComposeIsSettableType[any]
+	ComposeExecution
 }
 
-func NewAny[Field any](
-	opts ...Option[Field],
-) BinderT[Field] {
+func NewAny(n node.Node) (Bind, bool, error) {
 
-	this := &Any[Field]{}
-
-	Options[Field](opts).Apply(this)
-
-	return this
-
-}
-
-func (this *Any[T]) SetValue(target *T, source container.Getter) (ok bool, err error) {
-
-	var value T
-	raw := source.Get()
-	value, ok, err = this.Convert(raw)
-	if err != nil {
-		return ok, err
-	}
+	asserted, ok := n.(*node.Any)
 	if !ok {
-		var val T
-		return ok, errors.NewTypeFromValue(val, raw, nil)
+		return nil, false, nil
 	}
 
-	err = this.Validate(value)
+	result := &Any{
+		Any: asserted,
+	}
+
+	return result, true, nil
+
+}
+
+func (this *Any) ApplyOptionsRecursively(options ...Option) error {
+
+	return this.ApplyOption(options...)
+
+}
+
+func (this *Any) Validate(target any) error {
+
+	if len(this.validators) == 0 {
+		return nil
+	}
+
+	rv := reflect.ValueOf(target)
+	return this.validators.Validate(rv.Elem().Interface())
+}
+
+func (this *Any) ApplyOption(options ...Option) error {
+
+	return Options(options).Apply(this /*, nil*/)
+}
+
+func (this *Any) AddConversions(conversions []conversion.Conversion) {
+
+	this.conversions.AddConversions(conversions)
+	this.conversions = slices.Clip(conversion.FilterType(this.conversions, this.Any.Create()))
+}
+
+func (this *Any) SetT(rv *any, value container.Getter) (bool, error) {
+
+	result := value.Get()
+
+	converted, ok, err := this.conversions.Convert(result)
+	if err != nil {
+		return false, err
+	}
+	if ok {
+		result = converted
+	}
+
+	err = this.validators.Validate(result)
 	if err != nil {
 		return false, err
 	}
 
-	*target = value
+	*rv = result
 	return true, nil
+
 }
 
-func (this *Any[T]) SetT(target *T, source container.Getter) (ok bool, err error) {
+func (this *Any) Set(rv any, value container.Getter) (bool, error) {
 
-	return this.ComposeKey.SetTo(target, source, this.SetValue)
-}
-
-func (this *Any[T]) ForParameter(param parameter.Parameter) (Setter, bool) {
-
-	key, ok := this.ComposeKey.ForParameter(param)
-	if !ok {
-		return nil, false
-	}
-
-	self := *this
-	self.ComposeKey = key
-	return &self, true
-}
-
-func (this *Any[T]) SetDefaultT(target *T) (bool, error) {
-
-	if this.defaults != nil && !this.defaults.IsEmpty() {
-
-		*target = this.defaults.TypedGet()
-
-		return true, nil
-	}
-
-	return false, nil
-}
-
-func (this *Any[T]) Set(target any, source container.Getter) (ok bool, err error) {
-
-	return SetTyped[T](this, target, source)
-}
-
-func (this *Any[T]) SetDefault(target any) (bool, error) {
-
-	return SetDefaultTyped[T](this, target)
+	return this.SetT(rv.(*any), value)
 }

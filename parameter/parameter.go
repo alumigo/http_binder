@@ -2,6 +2,7 @@ package parameter
 
 type Parameter string
 
+const Env Parameter = "env"
 const Environment Parameter = "environment"
 const Method Parameter = "method"
 const Path Parameter = "path"

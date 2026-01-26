@@ -1,47 +1,130 @@
 package binder
 
 import (
+	"encoding"
+	"encoding/json"
+	"reflect"
 	"testing"
+	"time"
 
+	"github.com/aeralia/conversion/conversion"
+	"github.com/aeralia/function/function"
+	"github.com/aeralia/reflection/node"
 	"github.com/aeralia/value/container"
 	"github.com/stretchr/testify/assert"
 )
 
-func TestSliceSet(t *testing.T) {
+type TestSliceStruct struct {
+	Field []json.Unmarshaler `json:"field"`
+}
+
+type TestSliceStructRegistered struct {
+	Field []encoding.TextUnmarshaler `json:"field"`
+}
+
+func init() {
+
+	RegisterFactory(NewSlice[encoding.TextUnmarshaler])
+}
+
+func TestSlice(t *testing.T) {
+
+	frozenTime := time.Date(2020, time.January, 1, 2, 3, 4, 0, time.UTC)
+
 	t.Parallel()
 
 	testCases := []struct {
-		name   string
-		setter Binder
-		error  error
-		source container.Getter
-		target any
-		isSet  bool
-		expect any
+		name     string
+		error    error
+		bind     Bind
+		instance any
+		expect   any
+		source   container.Getter
+		isSet    bool
 	}{
 		{
-			name:   "basic",
-			isSet:  true,
-			target: &[]string{},
-			setter: NewSlice[string](NewPrimitive[string]()),
-			source: container.NewSlice([]string{"a", "b", "c"}, nil),
-			expect: &[]string{"a", "b", "c"},
+			name:     "reflect",
+			isSet:    true,
+			instance: &TestSliceStruct{},
+			expect: &TestSliceStruct{
+				Field: []json.Unmarshaler{
+					&frozenTime,
+				},
+			},
+			bind: func() Bind {
+				Node, ok := node.NewAuto(reflect.TypeOf(TestSliceStruct{}))
+				assert.Equal(t, ok, true)
+
+				str, ok, err := AutoWithOptionRecursive(Node, OptTagKey([]string{"json"}))
+				assert.NoError(t, err)
+				assert.Equal(t, ok, true)
+
+				_ = str.ApplyOptionsRecursively(func(bind Bind) error {
+					bind.AddConversions(conversion.Json())
+					bind.AddConversions([]conversion.Conversion{
+						conversion.NewPointerDereference[time.Time](conversion.NewJsonUnmarshaler[*time.Time](function.New[time.Time]())),
+						conversion.NewJsonUnmarshaler[*time.Time](function.New[time.Time]()),
+					})
+					return nil
+				})
+				return str
+
+			}(),
+			source: func() container.Getter {
+
+				bytes, err := json.Marshal(map[string]any{
+					"field": []any{
+						frozenTime.Format(time.RFC3339),
+					},
+				})
+				assert.NoError(t, err)
+
+				result, err := container.NewJson(bytes)
+				assert.NoError(t, err)
+				return result
+			}(),
 		},
 		{
-			name:   "pre populated shorter",
-			isSet:  true,
-			target: &[]string{"A", "B"},
-			setter: NewSlice[string](NewPrimitive[string]()),
-			source: container.NewSlice([]string{"a", "b", "c"}, nil),
-			expect: &[]string{"a", "b", "c"},
-		},
-		{
-			name:   "pre populated longer",
-			isSet:  true,
-			target: &[]string{"A", "B", "C", "D"},
-			setter: NewSlice[string](NewPrimitive[string]()),
-			source: container.NewSlice([]string{"a", "b", "c"}, nil),
-			expect: &[]string{"a", "b", "c", "D"},
+			name:     "registered",
+			isSet:    true,
+			instance: &TestSliceStructRegistered{},
+			expect: &TestSliceStructRegistered{
+				Field: []encoding.TextUnmarshaler{
+					&frozenTime,
+				},
+			},
+			bind: func() Bind {
+				Node, ok := node.NewAuto(reflect.TypeOf(TestSliceStructRegistered{}))
+				assert.Equal(t, ok, true)
+
+				str, ok, err := AutoWithOptionRecursive(Node, OptTagKey([]string{"json"}))
+				assert.NoError(t, err)
+				assert.Equal(t, ok, true)
+
+				_ = str.ApplyOptionsRecursively(func(bind Bind) error {
+					bind.AddConversions(conversion.Json())
+					bind.AddConversions([]conversion.Conversion{
+						conversion.NewPointerDereference[time.Time](conversion.NewJsonUnmarshaler[*time.Time](function.New[time.Time]())),
+						conversion.NewJsonUnmarshaler[*time.Time](function.New[time.Time]()),
+					})
+					return nil
+				})
+				return str
+
+			}(),
+			source: func() container.Getter {
+
+				bytes, err := json.Marshal(map[string]any{
+					"field": []any{
+						frozenTime.Format(time.RFC3339),
+					},
+				})
+				assert.NoError(t, err)
+
+				result, err := container.NewJson(bytes)
+				assert.NoError(t, err)
+				return result
+			}(),
 		},
 	}
 
@@ -51,7 +134,9 @@ func TestSliceSet(t *testing.T) {
 
 			t.Parallel()
 
-			ok, err := testCase.setter.Set(testCase.target, testCase.source)
+			target := testCase.instance
+			N := testCase.bind
+			ok, err := N.Set(target, testCase.source)
 
 			if testCase.error != nil {
 
@@ -63,9 +148,72 @@ func TestSliceSet(t *testing.T) {
 				assert.Equal(t, testCase.isSet, ok)
 				assert.NoError(t, err)
 
-				assert.Equal(t, testCase.target, testCase.expect)
+				assert.Equal(t, target, testCase.expect)
 			}
 
 		})
 	}
+
+}
+
+func TestSliceSettable(t *testing.T) {
+
+	t.Parallel()
+
+	testCases := []struct {
+		name     string
+		error    error
+		bind     Bind
+		value    any
+		settable bool
+	}{
+		{
+			name:     "registered",
+			settable: true,
+			value:    func() (result *map[string]encoding.TextUnmarshaler) { return }(),
+			bind: func() Bind {
+
+				Node, ok := node.NewAuto(reflect.TypeOf(map[string]encoding.TextUnmarshaler{}))
+				assert.Equal(t, ok, true)
+
+				str, ok, err := AutoWithOptionRecursive(Node, OptTagKey([]string{"json"}))
+				assert.NoError(t, err)
+				assert.Equal(t, ok, true)
+
+				return str
+
+			}(),
+		},
+		{
+			name:     "unregistered",
+			settable: true,
+			value:    func() (result *map[string]json.Unmarshaler) { return }(),
+			bind: func() Bind {
+
+				Node, ok := node.NewAuto(reflect.TypeOf(map[string]json.Unmarshaler{}))
+				assert.Equal(t, ok, true)
+
+				str, ok, err := AutoWithOptionRecursive(Node, OptTagKey([]string{"json"}))
+				assert.NoError(t, err)
+				assert.Equal(t, ok, true)
+
+				return str
+
+			}(),
+		},
+	}
+
+	for _, testCase := range testCases {
+
+		t.Run(testCase.name, func(t *testing.T) {
+
+			t.Parallel()
+
+			b := testCase.bind
+			ok := b.IsSettable(testCase.value)
+			assert.Equal(t, testCase.settable, ok)
+
+		})
+	}
+
 }
