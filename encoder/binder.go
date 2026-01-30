@@ -33,7 +33,7 @@ func NewEncoder[T any](
 		return nil, err
 	}
 	if !ok {
-		return nil, errors.NewArgument("cannot create binder for type T")
+		return nil, errors.NewArgument("cannot create binder for type T", nil)
 	}
 
 	skips := []reflect.Type{
@@ -47,7 +47,7 @@ func NewEncoder[T any](
 		n = ptr.Element()
 		_, ptrPtrOk := n.(*node.Pointer)
 		if ptrPtrOk {
-			return nil, errors.NewArgument("encoder does not support pointer to pointer")
+			return nil, errors.NewArgument("encoder does not support pointer to pointer", nil)
 		}
 	}
 

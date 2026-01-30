@@ -141,7 +141,7 @@ func (this *StructReflect) AddConversions(conversions []conversion.Conversion) {
 func (this *StructReflect) AddKey(index int, keys []string) {
 
 	if len(this.publicFields) < index || this.publicFields[index] == nil {
-		panic(errors2.NewArgument(fmt.Sprintf("no public field at index %d", index)))
+		panic(errors2.NewArgument(fmt.Sprintf("no public field at index %d", index), nil))
 	}
 
 	//_, ok := this.publicFields[index]
@@ -168,7 +168,7 @@ func (this *StructReflect) SetIterator(target reflect.Value, value container.Get
 	}
 
 	var oks bool
-	var errs []error
+	errs := errors2.Map{}
 
 	for i, keys := range this.keys {
 
@@ -184,7 +184,8 @@ func (this *StructReflect) SetIterator(target reflect.Value, value container.Get
 
 			result, ok, err = sourceKeyValue.GetItem(tag)
 			if err != nil {
-				errs = append(errs, errors2.NewWithKey(tag, err))
+				//errs = append(errs, errors2.NewWithKey(tag, err))
+				errs[tag] = err
 				break
 			}
 			if ok {
@@ -200,7 +201,8 @@ func (this *StructReflect) SetIterator(target reflect.Value, value container.Get
 			if field.ValidatorLength() > 0 {
 				err = field.ValidateReflect(target)
 				if err != nil {
-					errs = append(errs, errors2.NewWithKey(tag, err))
+					//errs = append(errs, errors2.NewWithKey(tag, err))
+					errs[tag] = err
 				}
 			}
 
@@ -209,7 +211,8 @@ func (this *StructReflect) SetIterator(target reflect.Value, value container.Get
 
 		ok, err = field.SetReflect(target, result)
 		if err != nil {
-			errs = append(errs, errors2.NewWithKey(tag, err))
+			//errs = append(errs, errors2.NewWithKey(tag, err))
+			errs[tag] = err
 			continue
 		}
 
@@ -217,7 +220,8 @@ func (this *StructReflect) SetIterator(target reflect.Value, value container.Get
 	}
 
 	if len(errs) > 0 {
-		return false, errors2.NewErrors(errs)
+		return false, errs
+		//return false, errors2.NewErrors(errs)
 	}
 
 	return oks, nil

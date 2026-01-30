@@ -86,9 +86,11 @@ func (this *MapReflect) SetIteratorReflect(dest reflect.Value, source container.
 	}
 
 	closureArg := struct {
-		errs  []error
+		errs  errors.Map
 		isSet bool
-	}{}
+	}{
+		errs: errors.Map{},
+	}
 
 	sourceKeyValue.Iterate(func(k any, value container.Getter) bool {
 
@@ -98,7 +100,8 @@ func (this *MapReflect) SetIteratorReflect(dest reflect.Value, source container.
 		{
 			ok, err = this.key.Set(key.Interface(), container.NewValue(k))
 			if err != nil {
-				closureArg.errs = append(closureArg.errs, errors.NewWithKey(key, err))
+				//closureArg.errs = append(closureArg.errs, errors.NewWithKey(key, err))
+				closureArg.errs[key] = err
 				return true
 			}
 			if !ok {
@@ -115,7 +118,8 @@ func (this *MapReflect) SetIteratorReflect(dest reflect.Value, source container.
 		{
 			ok, err = this.item.Set(ptrValue.Interface(), value)
 			if err != nil {
-				closureArg.errs = append(closureArg.errs, errors.NewWithKey(key, err))
+				//closureArg.errs = append(closureArg.errs, errors.NewWithKey(key, err))
+				closureArg.errs[key] = err
 				return true
 			}
 			if !ok {
@@ -129,7 +133,8 @@ func (this *MapReflect) SetIteratorReflect(dest reflect.Value, source container.
 	})
 
 	if len(closureArg.errs) > 0 {
-		return false, errors.NewErrors(closureArg.errs)
+		//return false, errors.NewErrors(closureArg.errs)
+		return false, closureArg.errs
 	}
 
 	err := this.validators.Validate(values)

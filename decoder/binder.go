@@ -7,6 +7,7 @@ import (
 	"github.com/aeralia/errors/errors"
 	"github.com/aeralia/http_binder/binder"
 	"github.com/aeralia/http_server/decoder"
+	errors2 "github.com/aeralia/http_server/errors"
 	accessor "github.com/aeralia/value/container"
 )
 
@@ -38,7 +39,7 @@ func NewBinder[T any](
 		return nil, err
 	}
 	if !ok {
-		return nil, errors.NewArgument("cannot create binder for type T")
+		return nil, errors.NewArgument("cannot create binder for type T", nil)
 	}
 
 	result := &Binder[T]{
@@ -105,7 +106,7 @@ func (this *Binder[T]) DecodeT(req *http.Request, in T) (out T, err error) {
 
 		_, err = this.binder.Set(&in, value)
 
-		return err
+		return errors2.NewInput(err)
 	})
 
 	return in, err

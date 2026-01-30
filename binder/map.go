@@ -117,9 +117,11 @@ func (this *Map[K, V]) SetIterator(target *map[K]V, source container.Getter) (bo
 	}
 
 	closureArg := struct {
-		errs   []error
+		errs   errors.Map
 		values map[K]V
-	}{}
+	}{
+		errs: errors.Map{},
+	}
 
 	closureArg.values = *target
 
@@ -135,7 +137,8 @@ func (this *Map[K, V]) SetIterator(target *map[K]V, source container.Getter) (bo
 
 		ok, err := this.key.Set(&key, container.NewValue(k))
 		if err != nil {
-			closureArg.errs = append(closureArg.errs, errors.NewWithKey(key, err))
+			//closureArg.errs = append(closureArg.errs, errors.NewWithKey(key, err))
+			closureArg.errs[key] = err
 			return true
 		}
 		if !ok {
@@ -146,7 +149,8 @@ func (this *Map[K, V]) SetIterator(target *map[K]V, source container.Getter) (bo
 
 		ok, err = this.item.Set(&val, value)
 		if err != nil {
-			closureArg.errs = append(closureArg.errs, errors.NewWithKey(key, err))
+			//closureArg.errs = append(closureArg.errs, errors.NewWithKey(key, err))
+			closureArg.errs[key] = err
 			return true
 		}
 		if !ok {
@@ -159,7 +163,8 @@ func (this *Map[K, V]) SetIterator(target *map[K]V, source container.Getter) (bo
 	})
 
 	if len(closureArg.errs) > 0 {
-		return false, errors.NewErrors(closureArg.errs)
+		//return false, errors.NewErrors(closureArg.errs)
+		return false, closureArg.errs
 	}
 
 	err := this.validators.Validate(closureArg.values)

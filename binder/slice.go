@@ -4,6 +4,7 @@ import (
 	"github.com/aeralia/errors/errors"
 	"github.com/aeralia/reflection/node"
 	"github.com/aeralia/value/container"
+	errors2 "github.com/aeralia/value/errors"
 )
 
 type Slice[T any] struct {
@@ -86,9 +87,10 @@ func (this *Slice[Field]) SetIterator(target *[]Field, source container.Getter) 
 	}
 
 	closureArg := struct {
-		errs   []error
+		errs   errors.Map
 		values []Field
 	}{
+		errs:   errors.Map{},
 		values: *target,
 	}
 
@@ -98,9 +100,10 @@ func (this *Slice[Field]) SetIterator(target *[]Field, source container.Getter) 
 
 		i, ok := k.(int)
 		if !ok {
-			closureArg.errs = append(closureArg.errs,
-				errors.NewWithKey(k, errors.NewTypeFromValue(i, k, nil)),
-			)
+			//closureArg.errs = append(closureArg.errs,
+			//	errors.NewWithKey(k, errors.NewTypeFromValue(i, k, nil)),
+			//)
+			closureArg.errs[k] = errors2.NewInvalidKey(errors.NewTypeFromValue(i, k, nil))
 			return true
 		}
 
@@ -114,7 +117,9 @@ func (this *Slice[Field]) SetIterator(target *[]Field, source container.Getter) 
 		var err error
 		ok, err = this.item.SetT(&val, item)
 		if err != nil {
-			closureArg.errs = append(closureArg.errs, errors.NewWithKey(i, err))
+			//closureArg.errs = append(closureArg.errs, errors.NewWithKey(i, err))
+			closureArg.errs[k] = err
+
 			return true
 		}
 		if !ok {
@@ -132,7 +137,8 @@ func (this *Slice[Field]) SetIterator(target *[]Field, source container.Getter) 
 
 	if len(closureArg.errs) > 0 {
 
-		return false, errors.NewErrors(closureArg.errs)
+		//return false, errors.NewErrors(closureArg.errs)
+		return false, closureArg.errs
 	}
 
 	err := this.validators.ValidateT(closureArg.values)

@@ -71,17 +71,20 @@ func (this *SliceReflect) SetIterator(dest reflect.Value, value container.Getter
 	targetLen := destElement.Len()
 
 	closureArg := struct {
-		errs   []error
+		errs   errors.Map
 		isSet  bool
 		values []reflect.Value
-	}{}
+	}{
+		errs: errors.Map{},
+	}
 
 	sourceKeyValue.Iterate(func(k any, item container.Getter) bool {
 
 		//var i int
 		i, ok := k.(int)
 		if !ok {
-			closureArg.errs = append(closureArg.errs, errors.NewWithKey(k, errors.NewTypeFromValue(i, k, nil)))
+			//closureArg.errs = append(closureArg.errs, errors.NewWithKey(k, errors.NewTypeFromValue(i, k, nil)))
+			closureArg.errs[k] = errors.NewTypeFromValue(i, k, nil)
 			return true
 		}
 
@@ -102,7 +105,8 @@ func (this *SliceReflect) SetIterator(dest reflect.Value, value container.Getter
 		}
 
 		if err != nil {
-			closureArg.errs = append(closureArg.errs, errors.NewWithKey(i, err))
+			//closureArg.errs = append(closureArg.errs, errors.NewWithKey(i, err))
+			closureArg.errs[i] = err
 			return true
 		}
 		if !ok {
@@ -115,7 +119,7 @@ func (this *SliceReflect) SetIterator(dest reflect.Value, value container.Getter
 
 	if len(closureArg.errs) > 0 {
 
-		return false, errors.NewErrors(closureArg.errs)
+		return false, closureArg.errs
 	}
 
 	err := this.Validate(dest.Interface())
