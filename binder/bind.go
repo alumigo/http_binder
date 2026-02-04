@@ -59,6 +59,7 @@ type ComposeBind interface {
 
 	PreExecute(any any) error
 	PostExecute(any any) error
+	Schema() schema.Schema
 }
 
 type Option = func(Bind /*, *lo.Entry[int, Field]*/) error

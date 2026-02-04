@@ -5,6 +5,7 @@ import (
 
 	"github.com/aeralia/reflection/node"
 	"github.com/aeralia/value/container"
+	"github.com/aeralia/value/schema"
 )
 
 type FieldReflect struct {
@@ -32,6 +33,11 @@ func (this *FieldReflect) SetReflect(dest reflect.Value, value container.Get) (o
 
 	ptr := this.nodeField.StructField(dest.Elem()).Addr().Interface()
 	return this.ComposeBind.Set(ptr, value)
+}
+
+func (this *FieldReflect) Schema() schema.Schema {
+
+	return this.ComposeBind.Schema()
 }
 
 func (this *FieldReflect) ValidateReflect(dest reflect.Value) (err error) {
