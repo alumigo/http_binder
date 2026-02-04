@@ -14,3 +14,5 @@ type OptionFn[T any] = func(binder.Bind /*, *lo.Entry[int, binder.Field]*/) erro
 type Embedded interface {
 	EmbeddedOption() []Addressable
 }
+
+type Resolver func(any) ([]Addressable, bool)

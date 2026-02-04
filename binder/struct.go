@@ -31,7 +31,7 @@ func NewStruct[T any](
 	return result, true, nil
 }
 
-func (this *Struct[T]) SetT(target *T, value container.Getter) (bool, error) {
+func (this *Struct[T]) SetT(target *T, value container.Get) (bool, error) {
 
 	return this.SetReflect(reflect.ValueOf(target), value)
 

@@ -61,7 +61,7 @@ func (this *InterfaceReflect) AddConversions(conversions []conversion.Conversion
 	}))
 }
 
-func (this *InterfaceReflect) Set(rv any, value container.Getter) (bool, error) {
+func (this *InterfaceReflect) Set(rv any, value container.Get) (bool, error) {
 
 	result, ok, err := this.conversions.Convert(value.Get())
 	if err != nil {

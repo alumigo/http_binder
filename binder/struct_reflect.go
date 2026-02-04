@@ -10,6 +10,7 @@ import (
 	errors2 "github.com/aeralia/errors/errors"
 	"github.com/aeralia/reflection/node"
 	"github.com/aeralia/value/container"
+	"github.com/aeralia/value/schema"
 	"github.com/samber/lo"
 )
 
@@ -160,9 +161,9 @@ func (this *StructReflect) IsSettable(value any) bool {
 
 }
 
-func (this *StructReflect) SetIterator(target reflect.Value, value container.Getter) (bool, error) {
+func (this *StructReflect) SetIterator(target reflect.Value, value container.Get) (bool, error) {
 
-	sourceKeyValue, ok := value.(container.KeyValueGetter)
+	sourceKeyValue, ok := value.(container.MapGet)
 	if !ok {
 		return false, errors2.NewTypeFromValue(sourceKeyValue, value, nil)
 	}
@@ -176,19 +177,24 @@ func (this *StructReflect) SetIterator(target reflect.Value, value container.Get
 			continue
 		}
 
-		var result container.Getter
+		var result container.Get
+
 		var tag string
 		var err error
 
 		for _, tag = range keys {
-
-			result, ok, err = sourceKeyValue.GetItem(tag)
+			var item any
+			item, ok, err = sourceKeyValue.GetItem(tag)
 			if err != nil {
 				//errs = append(errs, errors2.NewWithKey(tag, err))
 				errs[tag] = err
 				break
 			}
 			if ok {
+				result, ok = item.(container.Get)
+				if !ok {
+					return false, errors2.NewTypeFromValue(sourceKeyValue, value, nil)
+				}
 				break
 			}
 		}
@@ -227,7 +233,7 @@ func (this *StructReflect) SetIterator(target reflect.Value, value container.Get
 	return oks, nil
 }
 
-func (this *StructReflect) SetConverted(rv reflect.Value, value container.Getter) (bool, error) {
+func (this *StructReflect) SetConverted(rv reflect.Value, value container.Get) (bool, error) {
 
 	result, ok, err := this.conversions.Convert(value.Get())
 	if err != nil {
@@ -246,13 +252,27 @@ func (this *StructReflect) SetConverted(rv reflect.Value, value container.Getter
 	return true, nil
 }
 
-func (this *StructReflect) Set(target any, value container.Getter) (bool, error) {
+func (this *StructReflect) Set(target any, value container.Get) (bool, error) {
 
 	return this.SetReflect(reflect.ValueOf(target), value)
 
 }
 
-func (this *StructReflect) SetReflect(rv reflect.Value, value container.Getter) (bool, error) {
+func (this *StructReflect) Schema() schema.Schema {
+
+	s := this.StructNode.Schema()
+	s.Fields = make(map[string]schema.Schema, len(this.publicFields))
+
+	for i, keys := range this.keys {
+		for _, key := range keys {
+			s.Fields[key] = this.fields[i].Schema()
+		}
+	}
+
+	return s
+}
+
+func (this *StructReflect) SetReflect(rv reflect.Value, value container.Get) (bool, error) {
 
 	if len(this.conversions) > 0 {
 

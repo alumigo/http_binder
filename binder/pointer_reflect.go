@@ -7,6 +7,7 @@ import (
 	"github.com/aeralia/conversion/conversion"
 	"github.com/aeralia/reflection/node"
 	"github.com/aeralia/value/container"
+	"github.com/aeralia/value/schema"
 )
 
 type PointerReflect struct {
@@ -85,7 +86,7 @@ func (this *PointerReflect) extractNonNil(target reflect.Value) reflect.Value {
 	return data
 }
 
-func (this *PointerReflect) SetConverted(target reflect.Value, value container.Getter) (bool, error) {
+func (this *PointerReflect) SetConverted(target reflect.Value, value container.Get) (bool, error) {
 
 	result, ok, err := this.conversions.Convert(value.Get())
 	if err != nil {
@@ -105,7 +106,7 @@ func (this *PointerReflect) SetConverted(target reflect.Value, value container.G
 	return true, nil
 }
 
-func (this *PointerReflect) SetItem(targetRv reflect.Value, value container.Getter) (bool, error) {
+func (this *PointerReflect) SetItem(targetRv reflect.Value, value container.Get) (bool, error) {
 
 	rv := this.extractNonNil(targetRv)
 
@@ -123,7 +124,7 @@ func (this *PointerReflect) SetItem(targetRv reflect.Value, value container.Gett
 
 }
 
-func (this *PointerReflect) Set(dest any, value container.Getter) (bool, error) {
+func (this *PointerReflect) Set(dest any, value container.Get) (bool, error) {
 
 	rv := reflect.ValueOf(dest)
 	if len(this.conversions) > 0 {
@@ -138,4 +139,11 @@ func (this *PointerReflect) IsSettable(value any) (ok bool) {
 
 	return reflect.TypeOf(value) == reflect.PointerTo(this.Pointer.Type())
 
+}
+
+func (this *PointerReflect) Schema() schema.Schema {
+
+	s := this.item.Schema()
+	s.Pointer = true
+	return s
 }

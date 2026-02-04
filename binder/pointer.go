@@ -69,7 +69,7 @@ func (this *Pointer[T]) ApplyOptionsRecursively(options ...Option) error {
 	return this.item.ApplyOptionsRecursively(options...)
 }
 
-func (this *Pointer[T]) SetConversion(target **T, value container.Getter) (bool, error) {
+func (this *Pointer[T]) SetConversion(target **T, value container.Get) (bool, error) {
 
 	result, ok, err := this.conversions.ConvertT(value.Get())
 	if err != nil {
@@ -91,7 +91,7 @@ func (this *Pointer[T]) SetConversion(target **T, value container.Getter) (bool,
 	return true, nil
 }
 
-func (this *Pointer[T]) SetElement(target **T, value container.Getter) (bool, error) {
+func (this *Pointer[T]) SetElement(target **T, value container.Get) (bool, error) {
 
 	data := this.extractNonNil(target)
 
@@ -105,7 +105,7 @@ func (this *Pointer[T]) SetElement(target **T, value container.Getter) (bool, er
 
 }
 
-func (this *Pointer[T]) SetT(target **T, value container.Getter) (bool, error) {
+func (this *Pointer[T]) SetT(target **T, value container.Get) (bool, error) {
 
 	if len(this.conversions) > 0 {
 
@@ -116,7 +116,7 @@ func (this *Pointer[T]) SetT(target **T, value container.Getter) (bool, error) {
 
 }
 
-func (this *Pointer[T]) Set(rv any, value container.Getter) (bool, error) {
+func (this *Pointer[T]) Set(rv any, value container.Get) (bool, error) {
 
 	return this.SetT(rv.(**T), value)
 }

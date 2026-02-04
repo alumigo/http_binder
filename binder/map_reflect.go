@@ -72,7 +72,7 @@ func (this *MapReflect) ApplyOptionsRecursively(options ...Option) error {
 	return this.key.ApplyOptionsRecursively(options...)
 }
 
-func (this *MapReflect) SetIteratorReflect(dest reflect.Value, source container.Getter) (bool, error) {
+func (this *MapReflect) SetIteratorReflect(dest reflect.Value, source container.Get) (bool, error) {
 
 	values := dest.Elem()
 
@@ -80,7 +80,7 @@ func (this *MapReflect) SetIteratorReflect(dest reflect.Value, source container.
 		values = reflect.MakeMap(this.Map.Type())
 	}
 
-	sourceKeyValue, ok := source.(container.KeyValueGetter)
+	sourceKeyValue, ok := source.(container.MapGet)
 	if !ok {
 		return false, errors.NewTypeFromValue(sourceKeyValue, source, nil)
 	}
@@ -92,7 +92,7 @@ func (this *MapReflect) SetIteratorReflect(dest reflect.Value, source container.
 		errs: errors.Map{},
 	}
 
-	sourceKeyValue.Iterate(func(k any, value container.Getter) bool {
+	sourceKeyValue.Iterate(func(k any, v any) bool {
 
 		var err error
 		key := reflect.New(this.key.Type())
@@ -116,6 +116,13 @@ func (this *MapReflect) SetIteratorReflect(dest reflect.Value, source container.
 		}
 
 		{
+			var value container.Get
+			value, ok = v.(container.Get)
+			if !ok {
+				closureArg.errs[k] = errors.NewTypeFromValue(value, v, nil)
+				return true
+			}
+
 			ok, err = this.item.Set(ptrValue.Interface(), value)
 			if err != nil {
 				//closureArg.errs = append(closureArg.errs, errors.NewWithKey(key, err))
@@ -147,7 +154,7 @@ func (this *MapReflect) SetIteratorReflect(dest reflect.Value, source container.
 	return closureArg.isSet, nil
 }
 
-func (this *MapReflect) SetConvertedReflect(rv reflect.Value, value container.Getter) (bool, error) {
+func (this *MapReflect) SetConvertedReflect(rv reflect.Value, value container.Get) (bool, error) {
 
 	result, ok, err := this.conversions.Convert(value.Get())
 	if err != nil {
@@ -166,7 +173,7 @@ func (this *MapReflect) SetConvertedReflect(rv reflect.Value, value container.Ge
 	return true, nil
 }
 
-func (this *MapReflect) Set(target any, value container.Getter) (bool, error) {
+func (this *MapReflect) Set(target any, value container.Get) (bool, error) {
 
 	rv := reflect.ValueOf(target)
 

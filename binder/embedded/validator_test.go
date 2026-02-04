@@ -64,7 +64,7 @@ func TestValidator(t *testing.T) {
 		})
 		assert.NoError(t, err)
 
-		err = bind.ApplyOption(ToBindOption(Unpack))
+		err = bind.ApplyOption(ToBindOption(ResolverDefault))
 		assert.NoError(t, err)
 	}
 
@@ -94,17 +94,17 @@ func TestValidator(t *testing.T) {
 				"primitive": "abcd",
 				"slice":     []int{1, 2, 3, 4, 5, 6},
 			},
-			error: errors.Errors{
-				errors.NewWithKey("primitive", errors.Errors{
+			error: errors.Map{
+				"primitive": errors.Errors{
 					errors2.NewValidator(validator.NewStringsLength(validator.NewMinimum(5, true)), "abcd", nil,
 						errors2.NewValidator(validator.NewMinimum(5, true), 4, nil, nil),
 					),
-				}),
-				errors.NewWithKey("slice", errors.Errors{
+				},
+				"slice": errors.Errors{
 					errors2.NewValidator(validator.NewSliceLength[int](validator.NewMaximum(5, true)), []int{1, 2, 3, 4, 5, 6}, nil,
 						errors2.NewValidator(validator.NewMaximum(5, true), 6, nil, nil),
 					),
-				}),
+				},
 			},
 		},
 	}

@@ -11,6 +11,7 @@ import (
 	"github.com/aeralia/http_server/encoder"
 	"github.com/aeralia/reflection/node"
 	"github.com/aeralia/reflection/node/helper"
+	"github.com/aeralia/value/schema"
 	"github.com/bytedance/sonic"
 	"github.com/elnormous/contenttype"
 )
@@ -20,10 +21,12 @@ type Binder[T any] struct {
 	node   node.Node
 	isPtr  bool
 	encoder.WrapEncoder[T]
+	encoder encoder.EncoderT[any]
 }
 
 func NewEncoder[T any](
 	tags map[string]string,
+	Encoder encoder.EncoderT[any],
 	options ...binder.Option,
 ) (*Binder[T], error) {
 
@@ -59,15 +62,21 @@ func NewEncoder[T any](
 	//b.WithField()
 
 	result := &Binder[T]{
-		isPtr:  ptrOk,
-		binder: b,
-		node:   n,
+		isPtr:   ptrOk,
+		binder:  b,
+		node:    n,
+		encoder: Encoder,
 		//DecoderT: decoder,
 	}
 	result.WrapEncoder = encoder.WrapEncoder[T]{
 		ComposeEncoderT: result,
 	}
 	return result, err
+}
+
+func (this *Binder[T]) Schema() schema.Schema {
+
+	return this.binder.Schema()
 }
 
 func (this *Binder[T]) ContentTypes() []contenttype.MediaType {
@@ -91,8 +100,13 @@ func (this *Binder[T]) EncodeT(p encoder.Parameter[T]) error {
 
 		converted := reflect.NewAt(this.node.Type(), us).Interface()
 
-		enc := sonic.ConfigDefault.NewEncoder(p.Writer)
-		return enc.Encode(converted)
+		param := encoder.ParameterWithData[T, any](p, converted)
+		err := this.encoder.EncodeT(param)
+		if err != nil {
+			return err
+		}
+		return nil
+
 	} else {
 		// TODO FIX
 		return errors2.New("only pointer types are supported")

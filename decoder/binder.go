@@ -6,31 +6,34 @@ import (
 
 	"github.com/aeralia/errors/errors"
 	"github.com/aeralia/http_binder/binder"
+	"github.com/aeralia/http_binder/binder/embedded"
 	"github.com/aeralia/http_server/decoder"
 	errors2 "github.com/aeralia/http_server/errors"
 	accessor "github.com/aeralia/value/container"
+	"github.com/aeralia/value/schema"
 )
 
 type Binder[T any] struct {
-	decoder.DecoderT[func(accessor.KeyValueGetter) error]
+	decoder.DecoderT[func(accessor.MapGetValue) error]
 	binder binder.Bind
 }
 
-func NewBinderKey[T any](
-	types []string,
-	decoder decoder.DecoderT[func(accessor.KeyValueGetter) error],
+func NewBinderDefault[T any](
+	types string,
+	decoder decoder.DecoderT[func(accessor.MapGetValue) error],
 	options ...binder.Option,
 ) (*Binder[T], error) {
 
-	options = append(options, binder.OptTagKey(types))
+	options = append(options, binder.OptTagKey([]string{types}))
 
-	return NewBinder[T](decoder, options)
+	return NewBinder[T](decoder, options, []embedded.Resolver{embedded.ResolverDefault})
 
 }
 
 func NewBinder[T any](
-	decoder decoder.DecoderT[func(accessor.KeyValueGetter) error],
+	decoder decoder.DecoderT[func(accessor.MapGetValue) error],
 	options []binder.Option,
+	optionResolvers []embedded.Resolver,
 ) (*Binder[T], error) {
 
 	var t T
@@ -40,6 +43,13 @@ func NewBinder[T any](
 	}
 	if !ok {
 		return nil, errors.NewArgument("cannot create binder for type T", nil)
+	}
+
+	for _, optionResolver := range optionResolvers {
+		err = b.ApplyOptionsRecursively(embedded.ToBindOption(optionResolver))
+		if err != nil {
+			return nil, err
+		}
 	}
 
 	result := &Binder[T]{
@@ -60,6 +70,11 @@ func NewBinder[T any](
 
 func (this *Binder[T]) Unwrap() any {
 	return this.DecoderT
+}
+
+func (this *Binder[T]) Schema() schema.Schema {
+
+	return this.binder.Schema()
 }
 
 //func (s *Binder[T]) Initialize(target T) error {
@@ -102,7 +117,7 @@ func (this *Binder[T]) DecodeT(req *http.Request, in T) (out T, err error) {
 		return in, nil
 	}
 
-	_, err = this.DecoderT.DecodeT(req, func(value accessor.KeyValueGetter) error {
+	_, err = this.DecoderT.DecodeT(req, func(value accessor.MapGetValue) error {
 
 		_, err = this.binder.Set(&in, value)
 

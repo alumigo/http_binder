@@ -1,6 +1,6 @@
 package parameter
 
-type Parameter string
+type Parameter = string
 
 const Env Parameter = "env"
 const Environment Parameter = "environment"
@@ -10,7 +10,7 @@ const Header Parameter = "header"
 const Query Parameter = "query"
 const Body Parameter = "body"
 
-func (receiver Parameter) IsReceiving(src Parameter) bool {
-
-	return receiver == src
-}
+//func (receiver Parameter) IsReceiving(src Parameter) bool {
+//
+//	return receiver == src
+//}

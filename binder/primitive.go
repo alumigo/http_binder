@@ -44,7 +44,7 @@ func (this *Primitive[T]) ApplyOptionsRecursively(options ...Option) error {
 	return this.ApplyOption(options...)
 }
 
-func (this *Primitive[T]) SetT(rv *T, value container.Getter) (bool, error) {
+func (this *Primitive[T]) SetT(rv *T, value container.Get) (bool, error) {
 
 	raw := value.Get()
 	result, ok, err := this.conversions.ConvertT(raw)
@@ -67,7 +67,7 @@ func (this *Primitive[T]) SetT(rv *T, value container.Getter) (bool, error) {
 	return true, nil
 }
 
-func (this *Primitive[T]) Set(rv any, value container.Getter) (bool, error) {
+func (this *Primitive[T]) Set(rv any, value container.Get) (bool, error) {
 
 	return this.SetT(rv.(*T), value)
 }

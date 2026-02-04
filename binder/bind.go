@@ -7,6 +7,7 @@ import (
 	"github.com/aeralia/reflection/node"
 	"github.com/aeralia/validator/validator"
 	"github.com/aeralia/value/container"
+	"github.com/aeralia/value/schema"
 )
 
 type nodeField = node.Field
@@ -25,8 +26,9 @@ type StructBind interface {
 
 type BindT[T any] interface {
 	Bind
-	SetT(*T, container.Getter) (bool, error)
+	SetT(*T, container.Get) (bool, error)
 	ValidateT(*T) error
+	Schema() schema.Schema
 }
 
 type Field interface {
@@ -34,7 +36,7 @@ type Field interface {
 	ComposeBind
 
 	ValidateReflect(reflect.Value) error
-	SetReflect(reflect.Value, container.Getter) (bool, error)
+	SetReflect(reflect.Value, container.Get) (bool, error)
 }
 
 type ComposeBind interface {
@@ -46,7 +48,7 @@ type ComposeBind interface {
 	ConversionLength() int
 
 	Validate(any) error
-	Set(any, container.Getter) (bool, error)
+	Set(any, container.Get) (bool, error)
 
 	IsSettable(any) bool
 	ApplyOption(...Option) error

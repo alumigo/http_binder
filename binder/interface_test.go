@@ -41,7 +41,7 @@ func TestInterface(t *testing.T) {
 		bind     Bind
 		instance any
 		expect   any
-		source   container.Getter
+		source   container.Get
 		isSet    bool
 	}{
 		{
@@ -71,7 +71,7 @@ func TestInterface(t *testing.T) {
 				return str
 
 			}(),
-			source: func() container.Getter {
+			source: func() container.Get {
 
 				bytes, err := json.Marshal(map[string]any{
 					"field": frozenTime.Format(time.RFC3339),
@@ -110,7 +110,7 @@ func TestInterface(t *testing.T) {
 				return str
 
 			}(),
-			source: func() container.Getter {
+			source: func() container.Get {
 
 				bytes, err := json.Marshal(map[string]any{
 					"field": frozenTime.Format(time.RFC3339),
@@ -149,7 +149,7 @@ func TestInterface(t *testing.T) {
 				return str
 
 			}(),
-			source: func() container.Getter {
+			source: func() container.Get {
 
 				bytes, err := json.Marshal(map[string]any{
 					"field": frozenTime.Format(time.RFC3339),
@@ -168,13 +168,10 @@ func TestInterface(t *testing.T) {
 			expect: &TestInterfaceStructRegistered{
 				Field: nil,
 			},
-			error: errors.Errors{
-				errors.NewWithKey(
-					"field",
-					errors.Errors{
-						errors2.NewValidator(validator.NewNotNil[time.Time](), func() (t *time.Time) { return }(), nil, nil),
-					},
-				),
+			error: errors.Map{
+				"field": errors.Errors{
+					errors2.NewValidator(validator.NewNotNil[time.Time](), func() (t *time.Time) { return }(), nil, nil),
+				},
 			},
 			bind: func() Bind {
 
@@ -199,7 +196,7 @@ func TestInterface(t *testing.T) {
 				return str
 
 			}(),
-			source: func() container.Getter {
+			source: func() container.Get {
 
 				bytes, err := json.Marshal(map[string]any{})
 				assert.NoError(t, err)
@@ -236,7 +233,7 @@ func TestInterface(t *testing.T) {
 				return str
 
 			}(),
-			source: func() container.Getter {
+			source: func() container.Get {
 
 				bytes, err := json.Marshal(map[string]any{
 					"field": frozenTime.Format(time.RFC3339),
@@ -255,13 +252,10 @@ func TestInterface(t *testing.T) {
 			expect: &TestInterfaceStruct{
 				Field: nil,
 			},
-			error: errors.Errors{
-				errors.NewWithKey(
-					"field",
-					errors.Errors{
-						errors2.NewValidator(validator.NewNotNil[time.Time](), func() (t *time.Time) { return }(), nil, nil),
-					},
-				),
+			error: errors.Map{
+				"field": errors.Errors{
+					errors2.NewValidator(validator.NewNotNil[time.Time](), func() (t *time.Time) { return }(), nil, nil),
+				},
 			},
 			bind: func() Bind {
 
@@ -286,7 +280,7 @@ func TestInterface(t *testing.T) {
 				return str
 
 			}(),
-			source: func() container.Getter {
+			source: func() container.Get {
 
 				bytes, err := json.Marshal(map[string]any{})
 				assert.NoError(t, err)

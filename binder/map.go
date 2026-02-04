@@ -82,7 +82,7 @@ func (this *Map[K, V]) ApplyOptionsRecursively(options ...Option) error {
 	return this.item.ApplyOptionsRecursively(options...)
 }
 
-func (this *Map[K, V]) SetConverted(target *map[K]V, v container.Getter) (ok bool, err error) {
+func (this *Map[K, V]) SetConverted(target *map[K]V, v container.Get) (ok bool, err error) {
 
 	var result map[K]V
 
@@ -109,9 +109,9 @@ func (this *Map[K, V]) SetConverted(target *map[K]V, v container.Getter) (ok boo
 	return this.SetIterator(target, v)
 }
 
-func (this *Map[K, V]) SetIterator(target *map[K]V, source container.Getter) (bool, error) {
+func (this *Map[K, V]) SetIterator(target *map[K]V, source container.Get) (bool, error) {
 
-	sourceKeyValue, ok1 := source.(container.KeyValueGetter)
+	sourceKeyValue, ok1 := source.(container.MapGet)
 	if !ok1 {
 		return false, errors.NewTypeFromValue(sourceKeyValue, source, nil)
 	}
@@ -131,7 +131,7 @@ func (this *Map[K, V]) SetIterator(target *map[K]V, source container.Getter) (bo
 
 	currentLength := len(closureArg.values)
 
-	sourceKeyValue.Iterate(func(k any, value container.Getter) bool {
+	sourceKeyValue.Iterate(func(k any, v any) bool {
 
 		var key K
 
@@ -146,6 +146,13 @@ func (this *Map[K, V]) SetIterator(target *map[K]V, source container.Getter) (bo
 		}
 
 		val, _ := closureArg.values[key]
+
+		var value container.Get
+		value, ok = v.(container.Get)
+		if !ok {
+			closureArg.errs[k] = errors.NewTypeFromValue(value, v, nil)
+			return true
+		}
 
 		ok, err = this.item.Set(&val, value)
 		if err != nil {
@@ -181,12 +188,12 @@ func (this *Map[K, V]) SetIterator(target *map[K]V, source container.Getter) (bo
 	return false, nil
 }
 
-func (this *Map[K, V]) Set(target any, value container.Getter) (bool, error) {
+func (this *Map[K, V]) Set(target any, value container.Get) (bool, error) {
 
 	return this.SetT(target.(*map[K]V), value)
 }
 
-func (this *Map[K, V]) SetT(target *map[K]V, value container.Getter) (bool, error) {
+func (this *Map[K, V]) SetT(target *map[K]V, value container.Get) (bool, error) {
 
 	if len(this.conversions) > 0 {
 

@@ -24,8 +24,12 @@ require (
 	github.com/aeralia/function v1.0.0
 	github.com/aeralia/http_server v1.0.0
 	github.com/aeralia/number v1.0.0
+	github.com/aeralia/reflection v1.0.0
 	github.com/aeralia/validator v1.0.0
 	github.com/aeralia/value v1.0.0
+	github.com/bytedance/sonic v1.14.0
+	github.com/elnormous/contenttype v1.0.4
+	github.com/fatih/structtag v1.2.0
 	github.com/gookit/goutil v0.7.1
 	github.com/samber/lo v1.51.0
 	github.com/stretchr/testify v1.11.1
@@ -34,15 +38,12 @@ require (
 
 require (
 	github.com/aeralia/content_type v1.0.0 // indirect
-	github.com/aeralia/i18n v1.0.0 // indirect
-	github.com/aeralia/reflection v1.0.0 // indirect
+	github.com/aeralia/factory v1.0.0 // indirect
 	github.com/aeralia/wrapper v1.0.0 // indirect
-	github.com/bytedance/sonic v1.14.0 // indirect
 	github.com/bytedance/sonic/loader v0.3.0 // indirect
 	github.com/cloudwego/base64x v0.1.5 // indirect
 	github.com/davecgh/go-spew v1.1.1 // indirect
-	github.com/elnormous/contenttype v1.0.4 // indirect
-	github.com/fatih/structtag v1.2.0 // indirect
+	github.com/goccy/go-json v0.10.5 // indirect
 	github.com/klauspost/cpuid/v2 v2.0.9 // indirect
 	github.com/pmezard/go-difflib v1.0.0 // indirect
 	github.com/tidwall/gjson v1.18.0 // indirect

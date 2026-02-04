@@ -39,7 +39,7 @@ func TestMap(t *testing.T) {
 		bind     Bind
 		instance any
 		expect   any
-		source   container.Getter
+		source   container.Get
 		isSet    bool
 	}{
 		{
@@ -70,7 +70,7 @@ func TestMap(t *testing.T) {
 				return str
 
 			}(),
-			source: func() container.Getter {
+			source: func() container.Get {
 
 				bytes, err := json.Marshal(map[string]any{
 					"field": map[string]any{
@@ -116,7 +116,7 @@ func TestMap(t *testing.T) {
 				return str
 
 			}(),
-			source: func() container.Getter {
+			source: func() container.Get {
 
 				bytes, err := json.Marshal(map[string]any{
 					"field": map[string]any{

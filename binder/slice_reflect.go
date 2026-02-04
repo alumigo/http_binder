@@ -60,9 +60,9 @@ func (this *SliceReflect) ApplyOptionsRecursively(options ...Option) error {
 	return this.item.ApplyOptionsRecursively(options...)
 }
 
-func (this *SliceReflect) SetIterator(dest reflect.Value, value container.Getter) (bool, error) {
+func (this *SliceReflect) SetIterator(dest reflect.Value, value container.Get) (bool, error) {
 
-	sourceKeyValue, srcOk := value.(container.KeyValueGetter)
+	sourceKeyValue, srcOk := value.(container.MapGet)
 	if !srcOk {
 		return false, errors.NewTypeFromValue(sourceKeyValue, value, nil)
 	}
@@ -78,13 +78,20 @@ func (this *SliceReflect) SetIterator(dest reflect.Value, value container.Getter
 		errs: errors.Map{},
 	}
 
-	sourceKeyValue.Iterate(func(k any, item container.Getter) bool {
+	sourceKeyValue.Iterate(func(k any, v any) bool {
 
 		//var i int
 		i, ok := k.(int)
 		if !ok {
 			//closureArg.errs = append(closureArg.errs, errors.NewWithKey(k, errors.NewTypeFromValue(i, k, nil)))
 			closureArg.errs[k] = errors.NewTypeFromValue(i, k, nil)
+			return true
+		}
+
+		var item container.Get
+		item, ok = v.(container.Get)
+		if !ok {
+			closureArg.errs[k] = errors.NewTypeFromValue(item, v, nil)
 			return true
 		}
 
@@ -137,7 +144,7 @@ func (this *SliceReflect) SetIterator(dest reflect.Value, value container.Getter
 	return closureArg.isSet, nil
 }
 
-func (this *SliceReflect) SetConverted(rv reflect.Value, value container.Getter) (bool, error) {
+func (this *SliceReflect) SetConverted(rv reflect.Value, value container.Get) (bool, error) {
 
 	result, ok, err := this.conversions.Convert(value.Get())
 	if err != nil {
@@ -156,7 +163,7 @@ func (this *SliceReflect) SetConverted(rv reflect.Value, value container.Getter)
 	return true, nil
 }
 
-func (this *SliceReflect) Set(target any, value container.Getter) (bool, error) {
+func (this *SliceReflect) Set(target any, value container.Get) (bool, error) {
 
 	rv := reflect.ValueOf(target)
 

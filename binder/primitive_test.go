@@ -142,23 +142,20 @@ func TestPrimitive(t *testing.T) {
 			name:     "validate invalid",
 			isSet:    false,
 			instance: func() any { return &TestPrimitiveStruct{} },
-			error: errors.Errors{
-				errors.NewWithKey(
-					"string",
-					errors.Errors{
+			error: errors.Map{
+				"string": errors.Errors{
+					errors2.NewValidator(
+						validator.NewStringsLength(validator.NewMinimum[int](0, true)),
+						"",
+						nil,
 						errors2.NewValidator(
-							validator.NewStringsLength(validator.NewMinimum[int](0, true)),
-							"",
+							validator.NewMinimum[int](0, true),
+							0,
 							nil,
-							errors2.NewValidator(
-								validator.NewMinimum[int](0, true),
-								0,
-								nil,
-								nil,
-							),
+							nil,
 						),
-					},
-				),
+					),
+				},
 			},
 			bind: func() Bind {
 

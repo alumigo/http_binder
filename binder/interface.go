@@ -64,7 +64,7 @@ func (this *Interface[T]) AddConversions(conversions []conversion.Conversion) {
 //	return this.validators.ValidateT(*target)
 //}
 
-func (this *Interface[T]) SetT(rv *T, value container.Getter) (bool, error) {
+func (this *Interface[T]) SetT(rv *T, value container.Get) (bool, error) {
 
 	result, ok, err := this.conversions.ConvertT(value.Get())
 	if err != nil {
@@ -91,7 +91,7 @@ func (this *Interface[T]) SetT(rv *T, value container.Getter) (bool, error) {
 	return false, nil
 }
 
-func (this *Interface[T]) Set(rv any, value container.Getter) (bool, error) {
+func (this *Interface[T]) Set(rv any, value container.Get) (bool, error) {
 
 	return this.SetT(rv.(*T), value)
 }

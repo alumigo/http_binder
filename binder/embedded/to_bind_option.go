@@ -4,9 +4,9 @@ import (
 	"github.com/aeralia/http_binder/binder"
 )
 
-func ToBindOption(resolver func(value any) ([]Addressable, bool)) binder.Option {
+func ToBindOption(resolver Resolver) binder.Option {
 
-	return func(bind binder.Bind /*, field *lo.Entry[int, binder.Field]*/) error {
+	return func(bind binder.Bind) error {
 
 		rv, address, ok := AddressableResolver(bind, resolver)
 		if !ok || len(address) == 0 {
@@ -30,32 +30,6 @@ func ToBindOption(resolver func(value any) ([]Addressable, bool)) binder.Option 
 					}
 				}
 			}
-
-			//if StructOk {
-			//
-			//	for i := range Str.FieldIndexes() {
-			//
-			//		field, ok := Str.Field(i).Address(reflect.ValueOf(rv))
-			//		if !ok {
-			//			continue
-			//		}
-			//
-			//	}
-			//}
-			//
-			//if field != nil {
-			//	addrBind, ok := field.Value.Address(rv)
-			//	if !ok {
-			//		continue
-			//	}
-			//
-			//	if addr == addrBind.Identifier() {
-			//		err := field.Value.ApplyOption(addressable.Apply)
-			//		if err != nil {
-			//			return err
-			//		}
-			//	}
-			//}
 
 		}
 

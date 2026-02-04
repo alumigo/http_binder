@@ -40,7 +40,7 @@ func TestPointer(t *testing.T) {
 		bind     Bind
 		instance any
 		expect   any
-		source   container.Getter
+		source   container.Get
 		isSet    bool
 	}{
 		{
@@ -69,7 +69,7 @@ func TestPointer(t *testing.T) {
 				return str
 
 			}(),
-			source: func() container.Getter {
+			source: func() container.Get {
 
 				bytes, err := json.Marshal(map[string]any{
 					"field": frozenTime.Format(time.RFC3339),
@@ -110,7 +110,7 @@ func TestPointer(t *testing.T) {
 				return str
 
 			}(),
-			source: func() container.Getter {
+			source: func() container.Get {
 
 				bytes, err := json.Marshal(map[string]any{
 					"field": frozenTime.Format(time.RFC3339),

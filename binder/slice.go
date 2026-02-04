@@ -59,12 +59,12 @@ func (this *Slice[T]) ApplyOptionsRecursively(options ...Option) error {
 	return this.item.ApplyOptionsRecursively(options...)
 }
 
-func (this *Slice[T]) Set(rv any, value container.Getter) (bool, error) {
+func (this *Slice[T]) Set(rv any, value container.Get) (bool, error) {
 
 	return this.SetT(rv.(*[]T), value)
 }
 
-func (this *Slice[T]) SetT(slice *[]T, value container.Getter) (bool, error) {
+func (this *Slice[T]) SetT(slice *[]T, value container.Get) (bool, error) {
 
 	if len(this.conversions) > 0 {
 
@@ -79,9 +79,9 @@ func (this *Slice[T]) IsSettable(value any) bool {
 	return PointerTo(this.Type(), value)
 }
 
-func (this *Slice[Field]) SetIterator(target *[]Field, source container.Getter) (bool, error) {
+func (this *Slice[Field]) SetIterator(target *[]Field, source container.Get) (bool, error) {
 
-	sourceKeyValue, srcOk := source.(container.KeyValueGetter)
+	sourceKeyValue, srcOk := source.(container.MapGet)
 	if !srcOk {
 		return false, errors.NewTypeFromValue(sourceKeyValue, source, nil)
 	}
@@ -96,7 +96,7 @@ func (this *Slice[Field]) SetIterator(target *[]Field, source container.Getter) 
 
 	currentLength := len(closureArg.values)
 
-	sourceKeyValue.Iterate(func(k any, item container.Getter) bool {
+	sourceKeyValue.Iterate(func(k any, v any) bool {
 
 		i, ok := k.(int)
 		if !ok {
@@ -104,6 +104,13 @@ func (this *Slice[Field]) SetIterator(target *[]Field, source container.Getter) 
 			//	errors.NewWithKey(k, errors.NewTypeFromValue(i, k, nil)),
 			//)
 			closureArg.errs[k] = errors2.NewInvalidKey(errors.NewTypeFromValue(i, k, nil))
+			return true
+		}
+
+		var item container.Get
+		item, ok = v.(container.Get)
+		if !ok {
+			closureArg.errs[k] = errors.NewTypeFromValue(item, v, nil)
 			return true
 		}
 
@@ -154,7 +161,7 @@ func (this *Slice[Field]) SetIterator(target *[]Field, source container.Getter) 
 	return false, nil
 }
 
-func (this *Slice[T]) SetConverted(target *[]T, v container.Getter) (ok bool, err error) {
+func (this *Slice[T]) SetConverted(target *[]T, v container.Get) (ok bool, err error) {
 
 	var result []T
 

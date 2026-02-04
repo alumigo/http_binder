@@ -59,7 +59,7 @@ func (this *Any) AddConversions(conversions []conversion.Conversion) {
 	this.conversions = slices.Clip(conversion.FilterType(this.conversions, this.Any.Create()))
 }
 
-func (this *Any) SetT(rv *any, value container.Getter) (bool, error) {
+func (this *Any) SetT(rv *any, value container.Get) (bool, error) {
 
 	result := value.Get()
 
@@ -81,7 +81,7 @@ func (this *Any) SetT(rv *any, value container.Getter) (bool, error) {
 
 }
 
-func (this *Any) Set(rv any, value container.Getter) (bool, error) {
+func (this *Any) Set(rv any, value container.Get) (bool, error) {
 
 	return this.SetT(rv.(*any), value)
 }

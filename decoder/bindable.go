@@ -15,7 +15,7 @@ package decoder
 //
 //func NewBindableX[Target bindable.Bindable[Target]](
 //	types parameter.Parameter,
-//	decoder decoder.DecoderT[func(accessor.KeyValueGetter) error],
+//	decoder decoder.DecoderT[func(accessor.GetKeyValue) error],
 //	convertable []conversion.Conversion,
 //) *Binder[Target] {
 //
@@ -24,7 +24,7 @@ package decoder
 //
 //func NewBindable[Target bindable.Bindable[Target]](
 //	types parameter.Parameter,
-//	decoder decoder.DecoderT[func(accessor.KeyValueGetter) error],
+//	decoder decoder.DecoderT[func(accessor.GetKeyValue) error],
 //	convertable []conversion.Conversion,
 //) (*Binder[Target], error) {
 //

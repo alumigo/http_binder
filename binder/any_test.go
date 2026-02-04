@@ -31,7 +31,7 @@ func TestAny(t *testing.T) {
 		bind     Bind
 		instance any
 		expect   any
-		source   container.Getter
+		source   container.Get
 		isSet    bool
 	}{
 		{
@@ -66,7 +66,7 @@ func TestAny(t *testing.T) {
 				return str
 
 			}(),
-			source: func() container.Getter {
+			source: func() container.Get {
 
 				bytes, err := json.Marshal(map[string]any{
 					"field": map[string]any{
@@ -113,7 +113,7 @@ func TestAny(t *testing.T) {
 				return str
 
 			}(),
-			source: func() container.Getter {
+			source: func() container.Get {
 
 				bytes, err := json.Marshal(map[string]any{
 					"field": map[string]any{
@@ -134,18 +134,17 @@ func TestAny(t *testing.T) {
 			expect: &TestAnyStruct{
 				Field: nil,
 			},
-			error: errors.Errors{
-				errors.NewWithKey(
-					"field",
-					errors.Errors{
-						errors2.NewValidator(
-							validator.NewStringsLength(validator.NewMinimum[int](0, true)),
-							"",
-							nil,
-							errors2.NewValidator(validator.NewMinimum[int](0, true), 0, nil, nil),
-						),
-					},
-				),
+			error: errors.Map{
+				//errors.NewWithKey(
+				"field": errors.Errors{
+					errors2.NewValidator(
+						validator.NewStringsLength(validator.NewMinimum[int](0, true)),
+						"",
+						nil,
+						errors2.NewValidator(validator.NewMinimum[int](0, true), 0, nil, nil),
+					),
+				},
+				//),
 			},
 			bind: func() Bind {
 				Node, ok := node.NewAuto(reflect.TypeOf(TestAnyStruct{}))
@@ -171,7 +170,7 @@ func TestAny(t *testing.T) {
 				return str
 
 			}(),
-			source: func() container.Getter {
+			source: func() container.Get {
 
 				bytes, err := json.Marshal(map[string]any{
 					"field": "",

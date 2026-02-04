@@ -1,6 +1,6 @@
 package embedded
 
-func Unpack(a any) ([]Addressable, bool) {
+func ResolverDefault(a any) ([]Addressable, bool) {
 
 	v, ok := a.(Embedded)
 	if ok {
