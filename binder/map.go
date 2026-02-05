@@ -4,6 +4,7 @@ import (
 	"github.com/aeralia/errors/errors"
 	"github.com/aeralia/reflection/node"
 	"github.com/aeralia/value/container"
+	"github.com/aeralia/value/schema"
 )
 
 type Map[K comparable, V any] struct {
@@ -206,4 +207,18 @@ func (this *Map[K, V]) SetT(target *map[K]V, value container.Get) (bool, error) 
 func (this *Map[K, V]) IsSettable(value any) bool {
 
 	return PointerTo(this.Type(), value)
+}
+
+func (this *Map[K, V]) Schema() schema.Schema {
+
+	s := this.Map.Schema()
+	s.Metadata = append(s.Metadata, this.SchemaMetadata()...)
+
+	element := this.item.Schema()
+	s.Element = &element
+
+	key := this.key.Schema()
+	s.Key = &key
+
+	return s
 }

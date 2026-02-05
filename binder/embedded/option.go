@@ -29,13 +29,7 @@ func (this *Option[T]) Address() string {
 	return this.address
 }
 
-func (this *Option[T]) Apply(bind binder.Bind /*field *lo.Entry[int, binder.Field]*/) error {
-
-	//if field != nil {
-	//
-	//	return field.Value.ApplyOption(this.options...)
-	//
-	//}
+func (this *Option[T]) Apply(bind binder.Bind) error {
 
 	return bind.ApplyOption(this.options...)
 

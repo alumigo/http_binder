@@ -268,6 +268,7 @@ func (this *StructReflect) Schema() schema.Schema {
 			s.Fields[key] = this.fields[i].Schema()
 		}
 	}
+	s.Metadata = append(s.Metadata, this.SchemaMetadata()...)
 
 	return s
 }

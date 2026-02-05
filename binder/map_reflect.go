@@ -8,6 +8,7 @@ import (
 	"github.com/aeralia/errors/errors"
 	"github.com/aeralia/reflection/node"
 	"github.com/aeralia/value/container"
+	"github.com/aeralia/value/schema"
 )
 
 type MapReflect struct {
@@ -199,4 +200,18 @@ func (this *MapReflect) Validate(target any) error {
 func (this *MapReflect) IsSettable(value any) bool {
 
 	return PointerTo(this.Type(), value)
+}
+
+func (this *MapReflect) Schema() schema.Schema {
+
+	s := this.Map.Schema()
+	s.Metadata = append(s.Metadata, this.SchemaMetadata()...)
+
+	element := this.item.Schema()
+	s.Element = &element
+
+	key := this.key.Schema()
+	s.Key = &key
+
+	return s
 }

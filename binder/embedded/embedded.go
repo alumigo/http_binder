@@ -16,3 +16,7 @@ type Embedded interface {
 }
 
 type Resolver func(any) ([]Addressable, bool)
+
+type BinderValidator interface {
+	EmbeddedValidator() []Addressable
+}

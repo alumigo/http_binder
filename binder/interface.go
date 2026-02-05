@@ -6,6 +6,7 @@ import (
 	"github.com/aeralia/conversion/conversion"
 	"github.com/aeralia/reflection/node"
 	"github.com/aeralia/value/container"
+	"github.com/aeralia/value/schema"
 )
 
 type Interface[T any] struct {
@@ -94,4 +95,12 @@ func (this *Interface[T]) SetT(rv *T, value container.Get) (bool, error) {
 func (this *Interface[T]) Set(rv any, value container.Get) (bool, error) {
 
 	return this.SetT(rv.(*T), value)
+}
+
+func (this *Interface[T]) Schema() schema.Schema {
+
+	s := this.Interface.Schema()
+	s.Metadata = append(s.Metadata, this.SchemaMetadata()...)
+
+	return s
 }

@@ -57,6 +57,8 @@ type ComposeBind interface {
 	AddPreExecution(fn ...OptionExecutionEvent)
 	AddPostExecution(fn ...OptionExecutionEvent)
 
+	Metadata() *[]any
+
 	PreExecute(any any) error
 	PostExecute(any any) error
 	Schema() schema.Schema

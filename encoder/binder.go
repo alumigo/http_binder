@@ -8,6 +8,7 @@ import (
 
 	"github.com/aeralia/errors/errors"
 	"github.com/aeralia/http_binder/binder"
+	"github.com/aeralia/http_server/component"
 	"github.com/aeralia/http_server/encoder"
 	"github.com/aeralia/reflection/node"
 	"github.com/aeralia/reflection/node/helper"
@@ -21,10 +22,12 @@ type Binder[T any] struct {
 	node   node.Node
 	isPtr  bool
 	encoder.WrapEncoder[T]
-	encoder encoder.EncoderT[any]
+	encoder   encoder.EncoderT[any]
+	component component.Component
 }
 
 func NewEncoder[T any](
+	component component.Component,
 	tags map[string]string,
 	Encoder encoder.EncoderT[any],
 	options ...binder.Option,
@@ -62,10 +65,11 @@ func NewEncoder[T any](
 	//b.WithField()
 
 	result := &Binder[T]{
-		isPtr:   ptrOk,
-		binder:  b,
-		node:    n,
-		encoder: Encoder,
+		isPtr:     ptrOk,
+		binder:    b,
+		node:      n,
+		encoder:   Encoder,
+		component: component,
 		//DecoderT: decoder,
 	}
 	result.WrapEncoder = encoder.WrapEncoder[T]{
@@ -88,6 +92,12 @@ func (this *Binder[T]) ContentTypes() []contenttype.MediaType {
 			//Parameters: parameter,
 		},
 	}
+}
+
+func (this *Binder[T]) Component() component.Component {
+
+	return this.component
+
 }
 
 func (this *Binder[T]) EncodeT(p encoder.Parameter[T]) error {

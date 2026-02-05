@@ -7,6 +7,7 @@ import (
 	"github.com/aeralia/conversion/conversion"
 	"github.com/aeralia/reflection/node"
 	"github.com/aeralia/value/container"
+	"github.com/aeralia/value/schema"
 )
 
 type Any struct {
@@ -84,4 +85,12 @@ func (this *Any) SetT(rv *any, value container.Get) (bool, error) {
 func (this *Any) Set(rv any, value container.Get) (bool, error) {
 
 	return this.SetT(rv.(*any), value)
+}
+
+func (this *Any) Schema() schema.Schema {
+
+	s := this.Any.Schema()
+	s.Metadata = append(s.Metadata, this.SchemaMetadata()...)
+
+	return s
 }

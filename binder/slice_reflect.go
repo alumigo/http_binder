@@ -8,6 +8,7 @@ import (
 	"github.com/aeralia/errors/errors"
 	"github.com/aeralia/reflection/node"
 	"github.com/aeralia/value/container"
+	"github.com/aeralia/value/schema"
 )
 
 type SliceReflect struct {
@@ -18,7 +19,7 @@ type SliceReflect struct {
 	ComposeExecution
 }
 
-func NewSliceObject(n node.Node) (Bind, bool, error) {
+func NewSliceReflect(n node.Node) (Bind, bool, error) {
 
 	asserted, ok := n.(*node.Slice)
 	if !ok {
@@ -188,4 +189,15 @@ func (this *SliceReflect) Validate(target any) error {
 
 	rv := reflect.ValueOf(target)
 	return this.validators.Validate(rv.Elem().Interface())
+}
+
+func (this *SliceReflect) Schema() schema.Schema {
+
+	s := this.Slice.Schema()
+	s.Metadata = append(s.Metadata, this.SchemaMetadata()...)
+
+	element := this.item.Schema()
+	s.Element = &element
+
+	return s
 }

@@ -8,6 +8,7 @@ import (
 	"github.com/aeralia/errors/errors"
 	"github.com/aeralia/reflection/node"
 	"github.com/aeralia/value/container"
+	"github.com/aeralia/value/schema"
 	"github.com/gookit/goutil/arrutil"
 )
 
@@ -91,4 +92,12 @@ func (this *InterfaceReflect) IsSettable(value any) (ok bool) {
 
 	return reflect.TypeOf(value) == reflect.PointerTo(this.Interface.Type())
 
+}
+
+func (this *InterfaceReflect) Schema() schema.Schema {
+
+	s := this.Interface.Schema()
+	s.Metadata = append(s.Metadata, this.SchemaMetadata()...)
+
+	return s
 }

@@ -145,5 +145,7 @@ func (this *PointerReflect) Schema() schema.Schema {
 
 	s := this.item.Schema()
 	s.Pointer = true
+	s.Metadata = append(s.Metadata, this.SchemaMetadata()...)
+
 	return s
 }

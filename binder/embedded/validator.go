@@ -3,22 +3,22 @@ package embedded
 import (
 	"github.com/aeralia/http_binder/binder"
 	"github.com/aeralia/validator/validator"
+	"github.com/samber/lo"
 )
 
-func Validator[T any](v ...validator.ValidatorT[T]) OptionFn[T] {
+type Validator[T any] struct {
+	Addressable
+}
 
-	return func(bind binder.Bind /*, field *lo.Entry[int, binder.Field]*/) error {
+func NewValidator[T any](field *T, validators ...validator.ValidatorT[T]) *Validator[T] {
 
-		//if field != nil {
-		//
-		//	field.Value.AddValidators(validator.ValidatorsT[T](v).Validators())
-		//
-		//} else {
+	option := lo.Map(validators, func(item validator.ValidatorT[T], index int) validator.Validator {
+		return item
+	})
 
-		bind.AddValidators(validator.ValidatorsT[T](v).Validators())
-		//}
-
-		return nil
+	result := &Validator[T]{
+		Addressable: NewOption(field, binder.OptValidator(option...)),
 	}
 
+	return result
 }

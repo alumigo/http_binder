@@ -5,6 +5,7 @@ import (
 	"github.com/aeralia/reflection/node"
 	"github.com/aeralia/value/container"
 	errors2 "github.com/aeralia/value/errors"
+	"github.com/aeralia/value/schema"
 )
 
 type Slice[T any] struct {
@@ -184,4 +185,15 @@ func (this *Slice[T]) SetConverted(target *[]T, v container.Get) (ok bool, err e
 	*target = result
 
 	return true, nil
+}
+
+func (this *Slice[T]) Schema() schema.Schema {
+
+	s := this.Slice.Schema()
+	s.Metadata = append(s.Metadata, this.SchemaMetadata()...)
+
+	element := this.item.Schema()
+	s.Element = &element
+
+	return s
 }

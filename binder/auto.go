@@ -17,6 +17,7 @@ func init() {
 		NewAny,
 		NewStructReflect,
 		NewInterfaceReflect,
+		NewArrayReflect,
 
 		// primitive
 		NewPrimitive[bool],
@@ -68,7 +69,7 @@ func init() {
 		NewSlice[float64],
 		NewSlice[string],
 
-		NewSliceObject,
+		NewSliceReflect,
 
 		// map[bool]x
 		NewMap[bool, bool],

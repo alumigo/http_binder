@@ -26,7 +26,14 @@ func NewBinderDefault[T any](
 
 	options = append(options, binder.OptTagKey([]string{types}))
 
-	return NewBinder[T](decoder, options, []embedded.Resolver{embedded.ResolverDefault})
+	return NewBinder[T](
+		decoder,
+		options,
+		[]embedded.Resolver{
+			embedded.ResolverDefault,
+			embedded.ResolverValidator,
+		},
+	)
 
 }
 
