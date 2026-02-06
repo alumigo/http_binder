@@ -46,7 +46,7 @@ func NewEncoder[T any](
 		reflect.TypeOf(time.Time{}),
 	}
 
-	n := b.WithField(skips, helper.ReplaceTag(tags))
+	n := b.FieldModify(skips, helper.ReplaceTag(tags))
 	ptr, ptrOk := n.(*node.Pointer)
 	if ptrOk {
 
@@ -62,7 +62,7 @@ func NewEncoder[T any](
 		return nil, err
 	}
 
-	//b.WithField()
+	//b.FieldModify()
 
 	result := &Binder[T]{
 		isPtr:     ptrOk,
