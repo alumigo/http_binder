@@ -12,7 +12,6 @@ import (
 	"github.com/aeralia/http_server/encoder"
 	"github.com/aeralia/reflection/node"
 	"github.com/aeralia/reflection/node/helper"
-	"github.com/bytedance/sonic"
 	"github.com/elnormous/contenttype"
 )
 
@@ -56,10 +55,15 @@ func NewEncoder[T any](
 		}
 	}
 
-	err = sonic.Pretouch(n.Type())
+	err = n.OptionRecursive(options...)
 	if err != nil {
 		return nil, err
 	}
+
+	//err = sonic.Pretouch(n.Type())
+	//if err != nil {
+	//	return nil, err
+	//}
 
 	//b.FieldModify()
 

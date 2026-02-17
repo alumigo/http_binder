@@ -60,6 +60,11 @@ func (this *ArrayReflect) OptionRecursive(options ...node.Option) error {
 	return this.item.OptionRecursive(options...)
 }
 
+func (this *ArrayReflect) Element() node.Node {
+
+	return this.item
+}
+
 func (this *ArrayReflect) ConcreteNode() node.Node {
 
 	return this

@@ -43,6 +43,11 @@ func NewPointerReflect(n node.Node) (Bind, bool, error) {
 
 }
 
+func (this *PointerReflect) Element() node.Node {
+
+	return this.item
+}
+
 func (this *PointerReflect) Validate(target any) error {
 
 	if len(this.validators) > 0 {

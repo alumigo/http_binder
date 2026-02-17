@@ -43,6 +43,11 @@ func (this *FieldReflect) Option(options ...node.Option) error {
 	return this.ComposeBind.Option(options...)
 }
 
+func (this *FieldReflect) Element() node.Node {
+
+	return this.ComposeBind.(node.Node)
+}
+
 func (this *FieldReflect) OptionRecursive(options ...node.Option) error {
 
 	return this.ComposeBind.OptionRecursive(options...)

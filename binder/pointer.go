@@ -122,6 +122,11 @@ func (this *Pointer[T]) ConcreteNode() node.Node {
 	return this.item
 }
 
+func (this *Pointer[T]) Element() node.Node {
+
+	return this.item
+}
+
 func (this *Pointer[T]) Set(rv any, value container.Get) (bool, error) {
 
 	return this.SetT(rv.(**T), value)

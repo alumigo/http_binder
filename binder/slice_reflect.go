@@ -56,6 +56,11 @@ func (this *SliceReflect) ConcreteNode() node.Node {
 	return this
 }
 
+func (this *SliceReflect) Element() node.Node {
+
+	return this.item
+}
+
 func (this *SliceReflect) OptionRecursive(options ...node.Option) error {
 
 	err := this.Option(options...)

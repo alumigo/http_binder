@@ -63,6 +63,16 @@ func NewMap[K comparable, V any](n node.Node /*, options []Option*/) (Bind, bool
 
 }
 
+func (this *Map[K, V]) Element() node.Node {
+
+	return this.item
+}
+
+func (this *Map[K, V]) Key() node.Node {
+
+	return this.key
+}
+
 func (this *Map[K, V]) Option(options ...node.Option) error {
 
 	return node.Observers(options).Observe(this)

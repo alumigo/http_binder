@@ -53,6 +53,16 @@ func (this *MapReflect) AddConversions(conversions []conversion.Conversion) {
 	this.conversions = slices.Clip(conversion.FilterType(this.conversions, this.Element().Create()))
 }
 
+func (this *MapReflect) Element() node.Node {
+
+	return this.item
+}
+
+func (this *MapReflect) Key() node.Node {
+
+	return this.key
+}
+
 func (this *MapReflect) Option(options ...node.Option) error {
 
 	return node.Observers(options).Observe(this)

@@ -44,6 +44,11 @@ func NewSlice[T any](n node.Node) (Bind, bool, error) {
 
 }
 
+func (this *Slice[T]) Element() node.Node {
+
+	return this.item
+}
+
 func (this *Slice[T]) Option(options ...node.Option) error {
 
 	return node.Observers(options).Observe(this)
