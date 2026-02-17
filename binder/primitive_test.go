@@ -58,15 +58,18 @@ func TestPrimitive(t *testing.T) {
 				assert.NoError(t, err)
 				assert.Equal(t, ok, true)
 
-				err = str.ApplyOptionsRecursively(OptTagKey([]string{"json"}))
+				err = str.OptionRecursive(OptTagKey([]string{"json"}))
 				assert.NoError(t, err)
 
-				_ = str.ApplyOptionsRecursively(func(bind Bind) error {
-					bind.AddConversions(conversion.Json())
-					bind.AddConversions([]conversion.Conversion{
-						conversion.NewPointerDereference[time.Time](conversion.NewJsonUnmarshaler[*time.Time](function.New[time.Time]())),
-						conversion.NewJsonUnmarshaler[*time.Time](function.New[time.Time]()),
-					})
+				_ = str.OptionRecursive(func(n node.Node) error {
+					bind, ok := n.(Bind)
+					if ok {
+						bind.AddConversions(conversion.Json())
+						bind.AddConversions([]conversion.Conversion{
+							conversion.NewPointerDereference[time.Time](conversion.NewJsonUnmarshaler[*time.Time](function.New[time.Time]())),
+							conversion.NewJsonUnmarshaler[*time.Time](function.New[time.Time]()),
+						})
+					}
 					return nil
 				})
 				return str
@@ -101,19 +104,22 @@ func TestPrimitive(t *testing.T) {
 				assert.NoError(t, err)
 				assert.Equal(t, ok, true)
 
-				err = str.ApplyOptionsRecursively(OptTagKey([]string{"json"}))
+				err = str.OptionRecursive(OptTagKey([]string{"json"}))
 				assert.NoError(t, err)
 
-				err = str.ApplyOptionsRecursively(func(bind Bind) error {
-					bind.AddConversions(conversion.Json())
-					bind.AddConversions([]conversion.Conversion{
-						conversion.NewPointerDereference[time.Time](conversion.NewJsonUnmarshaler[*time.Time](function.New[time.Time]())),
-						conversion.NewJsonUnmarshaler[*time.Time](function.New[time.Time]()),
-					})
+				err = str.OptionRecursive(func(n node.Node) error {
+					bind, ok := n.(Bind)
+					if ok {
+						bind.AddConversions(conversion.Json())
+						bind.AddConversions([]conversion.Conversion{
+							conversion.NewPointerDereference[time.Time](conversion.NewJsonUnmarshaler[*time.Time](function.New[time.Time]())),
+							conversion.NewJsonUnmarshaler[*time.Time](function.New[time.Time]()),
+						})
+					}
 					return nil
 				})
 
-				str.(StructBind).Field(0).AddValidators([]validator.Validator{
+				str.(StructBind).FieldBinder(0).AddValidators([]validator.Validator{
 					validator.NewStringsLength(validator.NewMinimum[int](0, false)),
 				})
 
@@ -162,19 +168,22 @@ func TestPrimitive(t *testing.T) {
 				str, ok, err := AutoWithOptionRecursiveFromReflection(
 					reflect.TypeOf(TestPrimitiveStruct{}),
 					OptTagKey([]string{"json"}),
-					func(bind Bind) error {
-						bind.AddConversions(conversion.Json())
-						bind.AddConversions([]conversion.Conversion{
-							conversion.NewPointerDereference[time.Time](conversion.NewJsonUnmarshaler[*time.Time](function.New[time.Time]())),
-							conversion.NewJsonUnmarshaler[*time.Time](function.New[time.Time]()),
-						})
+					func(n node.Node) error {
+						bind, ok := n.(Bind)
+						if ok {
+							bind.AddConversions(conversion.Json())
+							bind.AddConversions([]conversion.Conversion{
+								conversion.NewPointerDereference[time.Time](conversion.NewJsonUnmarshaler[*time.Time](function.New[time.Time]())),
+								conversion.NewJsonUnmarshaler[*time.Time](function.New[time.Time]()),
+							})
+						}
 						return nil
 					},
 				)
 				assert.NoError(t, err)
 				assert.Equal(t, ok, true)
 
-				str.(StructBind).Field(0).AddValidators([]validator.Validator{
+				str.(StructBind).FieldBinder(0).AddValidators([]validator.Validator{
 					validator.NewStringsLength(validator.NewMinimum[int](0, true)),
 				})
 
@@ -261,7 +270,7 @@ func TestPrimitiveSettable(t *testing.T) {
 				assert.NoError(t, err)
 				assert.Equal(t, ok, true)
 
-				err = str.ApplyOptionsRecursively(OptTagKey([]string{"json"}))
+				err = str.OptionRecursive(OptTagKey([]string{"json"}))
 				assert.NoError(t, err)
 
 				return str
@@ -281,7 +290,7 @@ func TestPrimitiveSettable(t *testing.T) {
 				assert.NoError(t, err)
 				assert.Equal(t, ok, true)
 
-				err = str.ApplyOptionsRecursively(OptTagKey([]string{"json"}))
+				err = str.OptionRecursive(OptTagKey([]string{"json"}))
 				assert.NoError(t, err)
 
 				return str

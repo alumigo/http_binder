@@ -7,7 +7,6 @@ import (
 	"github.com/aeralia/number/number"
 	"github.com/aeralia/reflection/node"
 	"github.com/aeralia/value/container"
-	"github.com/aeralia/value/schema"
 )
 
 type Primitive[T number.Number | bool | string | rune] struct {
@@ -35,14 +34,14 @@ func NewPrimitive[T number.Number | bool | string | rune](n node.Node /*, option
 
 }
 
-func (this *Primitive[T]) ApplyOption(options ...Option) error {
+func (this *Primitive[T]) Option(options ...node.Option) error {
 
-	return Options(options).Apply(this /*, nil*/)
+	return node.Observers(options).Observe(this)
 }
 
-func (this *Primitive[T]) ApplyOptionsRecursively(options ...Option) error {
+func (this *Primitive[T]) OptionRecursive(options ...node.Option) error {
 
-	return this.ApplyOption(options...)
+	return this.Option(options...)
 }
 
 func (this *Primitive[T]) SetT(rv *T, value container.Get) (bool, error) {
@@ -73,10 +72,17 @@ func (this *Primitive[T]) Set(rv any, value container.Get) (bool, error) {
 	return this.SetT(rv.(*T), value)
 }
 
-func (this *Primitive[T]) Schema() schema.Schema {
+func (this *Primitive[T]) ConcreteNode() node.Node {
 
-	s := this.Primitive.Schema()
-	s.Metadata = append(s.Metadata, this.SchemaMetadata()...)
-
-	return s
+	return this
 }
+
+//func (this *Primitive[T]) Schema() schema.Schema {
+//
+//	//s := this.Primitive.Schema()
+//	//s.Metadata = append(s.Metadata, this.SchemaMetadata()...)
+//	//
+//	//return s
+//
+//	return schema.Schema{}
+//}

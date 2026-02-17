@@ -2,17 +2,18 @@ package embedded
 
 import (
 	"encoding/json"
-	"reflect"
-	"testing"
-
 	"github.com/aeralia/conversion/conversion"
 	"github.com/aeralia/errors/errors"
 	"github.com/aeralia/http_binder/binder"
+	"github.com/aeralia/http_binder/binder/addressable"
+	"github.com/aeralia/http_binder/binder/option"
 	"github.com/aeralia/reflection/node"
 	errors2 "github.com/aeralia/validator/errors"
 	"github.com/aeralia/validator/validator"
 	"github.com/aeralia/value/container"
 	"github.com/stretchr/testify/assert"
+	"reflect"
+	"testing"
 )
 
 type TestValidatorStruct struct {
@@ -21,23 +22,22 @@ type TestValidatorStruct struct {
 	Map       map[int]string `json:"map"`
 }
 
-func (this *TestValidatorStruct) EmbeddedOption() []Addressable {
+func (this *TestValidatorStruct) EmbeddedValidator() []node.AddressableOption {
 
-	return []Addressable{
-
-		NewOption(&this.Primitive, Validator[string](
+	return []node.AddressableOption{
+		addressable.NewValidator(&this.Primitive,
 			validator.NewStringsLength(validator.NewMinimum(5, true)),
-		)),
+		),
 
-		NewOption(&this.Slice, Validator[[]int](
+		addressable.NewValidator(&this.Slice,
 			validator.NewSliceItem[int](validator.NewMinimum(0, true)),
 			validator.NewSliceLength[int](validator.NewMaximum(5, true)),
-		)),
+		),
 
-		NewOption(&this.Map, Validator[[]int](
-			validator.NewSliceItem[int](validator.NewMinimum(0, true)),
-			validator.NewSliceLength[int](validator.NewMaximum(5, true)),
-		)),
+		//NewValidator(&this.Map,
+		//	validator.NewSliceItem[int](validator.NewMinimum(0, true)),
+		//	validator.NewSliceLength[int](validator.NewMaximum(5, true)),
+		//),
 	}
 }
 
@@ -53,18 +53,23 @@ func TestValidator(t *testing.T) {
 		assert.Equal(t, ok, true)
 
 		var err error
-		bind, ok, err = binder.AutoWithOptionRecursive(Node, binder.OptTagKey([]string{"json"}))
+		bind, ok, err = binder.AutoWithOptionRecursive(Node, option.TagKey([]string{"json"}))
 		assert.NoError(t, err)
 		assert.Equal(t, ok, true)
 
-		err = bind.ApplyOptionsRecursively(func(bind binder.Bind) error {
+		err = bind.OptionRecursive(func(bind node.Node) error {
 
-			bind.AddConversions(conversion.Json())
+			b, ok := bind.(binder.Bind)
+			if ok {
+				b.AddConversions(conversion.Json())
+			}
 			return nil
 		})
 		assert.NoError(t, err)
 
-		err = bind.ApplyOption(ToBindOption(ResolverDefault))
+		//observer.AddressableEmbeddedObserveStructField()
+
+		err = bind.Option(ValidatorResolver)
 		assert.NoError(t, err)
 	}
 

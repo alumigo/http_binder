@@ -5,7 +5,6 @@ import (
 
 	"github.com/aeralia/reflection/node"
 	"github.com/aeralia/value/container"
-	"github.com/aeralia/value/schema"
 )
 
 type FieldReflect struct {
@@ -35,11 +34,19 @@ func (this *FieldReflect) SetReflect(dest reflect.Value, value container.Get) (o
 	return this.ComposeBind.Set(ptr, value)
 }
 
-func (this *FieldReflect) Schema() schema.Schema {
+// func (this *FieldReflect) Schema() schema.Schema {
+//
+//		return this.ComposeBind.Schema()
+//	}
+func (this *FieldReflect) Option(options ...node.Option) error {
 
-	return this.ComposeBind.Schema()
+	return this.ComposeBind.Option(options...)
 }
 
+func (this *FieldReflect) OptionRecursive(options ...node.Option) error {
+
+	return this.ComposeBind.OptionRecursive(options...)
+}
 func (this *FieldReflect) ValidateReflect(dest reflect.Value) (err error) {
 
 	ptr := this.nodeField.StructField(dest.Elem()).Addr().Interface()
@@ -50,6 +57,11 @@ func (this *FieldReflect) Set(dest any, value container.Get) (ok bool, err error
 
 	return this.SetReflect(reflect.ValueOf(dest), value)
 
+}
+
+func (this *FieldReflect) ConcreteNode() node.Node {
+
+	return this
 }
 
 func (this *FieldReflect) PreExecute(dest any) (err error) {

@@ -58,12 +58,15 @@ func TestPointer(t *testing.T) {
 				assert.NoError(t, err)
 				assert.Equal(t, ok, true)
 
-				_ = str.ApplyOptionsRecursively(func(bind Bind) error {
-					bind.AddConversions(conversion.Json())
-					bind.AddConversions([]conversion.Conversion{
-						conversion.NewPointerDereference[time.Time](conversion.NewJsonUnmarshaler[*time.Time](function.New[time.Time]())),
-						conversion.NewJsonUnmarshaler[*time.Time](function.New[time.Time]()),
-					})
+				_ = str.OptionRecursive(func(n node.Node) error {
+					bind, ok := n.(Bind)
+					if ok {
+						bind.AddConversions(conversion.Json())
+						bind.AddConversions([]conversion.Conversion{
+							conversion.NewPointerDereference[time.Time](conversion.NewJsonUnmarshaler[*time.Time](function.New[time.Time]())),
+							conversion.NewJsonUnmarshaler[*time.Time](function.New[time.Time]()),
+						})
+					}
 					return nil
 				})
 				return str
@@ -96,15 +99,18 @@ func TestPointer(t *testing.T) {
 				assert.NoError(t, err)
 				assert.Equal(t, ok, true)
 
-				err = str.ApplyOptionsRecursively(OptTagKey([]string{"json"}))
+				err = str.OptionRecursive(OptTagKey([]string{"json"}))
 				assert.NoError(t, err)
 
-				_ = str.ApplyOptionsRecursively(func(bind Bind) error {
-					bind.AddConversions(conversion.Json())
-					bind.AddConversions([]conversion.Conversion{
-						conversion.NewPointerDereference[time.Time](conversion.NewJsonUnmarshaler[*time.Time](function.New[time.Time]())),
-						conversion.NewJsonUnmarshaler[*time.Time](function.New[time.Time]()),
-					})
+				_ = str.OptionRecursive(func(n node.Node) error {
+					bind, ok := n.(Bind)
+					if ok {
+						bind.AddConversions(conversion.Json())
+						bind.AddConversions([]conversion.Conversion{
+							conversion.NewPointerDereference[time.Time](conversion.NewJsonUnmarshaler[*time.Time](function.New[time.Time]())),
+							conversion.NewJsonUnmarshaler[*time.Time](function.New[time.Time]()),
+						})
+					}
 					return nil
 				})
 				return str
@@ -177,7 +183,7 @@ func TestPointerSettable(t *testing.T) {
 				assert.NoError(t, err)
 				assert.Equal(t, ok, true)
 
-				err = str.ApplyOptionsRecursively(OptTagKey([]string{"json"}))
+				err = str.OptionRecursive(OptTagKey([]string{"json"}))
 				assert.NoError(t, err)
 
 				return str
@@ -197,7 +203,7 @@ func TestPointerSettable(t *testing.T) {
 				assert.NoError(t, err)
 				assert.Equal(t, ok, true)
 
-				err = str.ApplyOptionsRecursively(OptTagKey([]string{"json"}))
+				err = str.OptionRecursive(OptTagKey([]string{"json"}))
 				assert.NoError(t, err)
 
 				return str

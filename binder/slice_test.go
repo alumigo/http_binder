@@ -59,12 +59,15 @@ func TestSlice(t *testing.T) {
 				assert.NoError(t, err)
 				assert.Equal(t, ok, true)
 
-				_ = str.ApplyOptionsRecursively(func(bind Bind) error {
-					bind.AddConversions(conversion.Json())
-					bind.AddConversions([]conversion.Conversion{
-						conversion.NewPointerDereference[time.Time](conversion.NewJsonUnmarshaler[*time.Time](function.New[time.Time]())),
-						conversion.NewJsonUnmarshaler[*time.Time](function.New[time.Time]()),
-					})
+				_ = str.OptionRecursive(func(n node.Node) error {
+					bind, ok := n.(Bind)
+					if ok {
+						bind.AddConversions(conversion.Json())
+						bind.AddConversions([]conversion.Conversion{
+							conversion.NewPointerDereference[time.Time](conversion.NewJsonUnmarshaler[*time.Time](function.New[time.Time]())),
+							conversion.NewJsonUnmarshaler[*time.Time](function.New[time.Time]()),
+						})
+					}
 					return nil
 				})
 				return str
@@ -101,12 +104,15 @@ func TestSlice(t *testing.T) {
 				assert.NoError(t, err)
 				assert.Equal(t, ok, true)
 
-				_ = str.ApplyOptionsRecursively(func(bind Bind) error {
-					bind.AddConversions(conversion.Json())
-					bind.AddConversions([]conversion.Conversion{
-						conversion.NewPointerDereference[time.Time](conversion.NewJsonUnmarshaler[*time.Time](function.New[time.Time]())),
-						conversion.NewJsonUnmarshaler[*time.Time](function.New[time.Time]()),
-					})
+				_ = str.OptionRecursive(func(n node.Node) error {
+					bind, ok := n.(Bind)
+					if ok {
+						bind.AddConversions(conversion.Json())
+						bind.AddConversions([]conversion.Conversion{
+							conversion.NewPointerDereference[time.Time](conversion.NewJsonUnmarshaler[*time.Time](function.New[time.Time]())),
+							conversion.NewJsonUnmarshaler[*time.Time](function.New[time.Time]()),
+						})
+					}
 					return nil
 				})
 				return str

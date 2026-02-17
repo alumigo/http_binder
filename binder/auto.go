@@ -338,26 +338,26 @@ func Auto(n node.Node) (result Bind, ok bool, err error) {
 
 }
 
-func AutoWithOption(n node.Node, options ...Option) (result Bind, ok bool, err error) {
+func AutoWithOption(n node.Node, options ...node.Option) (result Bind, ok bool, err error) {
 
 	result, ok, err = Auto(n)
 	if !ok || err != nil {
 		return nil, false, err
 	}
 
-	err = result.ApplyOption(options...)
+	err = result.Option(options...)
 	return nil, err == nil, err
 
 }
 
-func AutoWithOptionRecursive(n node.Node, options ...Option) (result Bind, ok bool, err error) {
+func AutoWithOptionRecursive(n node.Node, options ...node.Option) (result Bind, ok bool, err error) {
 
 	result, ok, err = Auto(n)
 	if !ok || err != nil {
 		return nil, false, err
 	}
 
-	err = result.ApplyOptionsRecursively(options...)
+	err = result.OptionRecursive(options...)
 	if err != nil {
 		return nil, false, err
 	}
@@ -365,7 +365,7 @@ func AutoWithOptionRecursive(n node.Node, options ...Option) (result Bind, ok bo
 	return result, true, nil
 }
 
-func AutoWithOptionFromReflection(rt reflect.Type, options ...Option) (result Bind, ok bool, err error) {
+func AutoWithOptionFromReflection(rt reflect.Type, options ...node.Option) (result Bind, ok bool, err error) {
 
 	var n node.Node
 	n, ok = node.NewAuto(rt)
@@ -378,12 +378,12 @@ func AutoWithOptionFromReflection(rt reflect.Type, options ...Option) (result Bi
 		return nil, false, err
 	}
 
-	err = result.ApplyOption(options...)
+	err = result.Option(options...)
 	return nil, err == nil, err
 
 }
 
-func AutoWithOptionRecursiveFromReflection(rt reflect.Type, options ...Option) (result Bind, ok bool, err error) {
+func AutoWithOptionRecursiveFromReflection(rt reflect.Type, options ...node.Option) (result Bind, ok bool, err error) {
 
 	var n node.Node
 	n, ok = node.NewAuto(rt)
@@ -396,7 +396,7 @@ func AutoWithOptionRecursiveFromReflection(rt reflect.Type, options ...Option) (
 		return nil, false, err
 	}
 
-	err = result.ApplyOptionsRecursively(options...)
+	err = result.OptionRecursive(options...)
 	if err != nil {
 		return nil, false, err
 	}

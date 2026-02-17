@@ -7,7 +7,7 @@ import (
 	"github.com/aeralia/conversion/conversion"
 	"github.com/aeralia/reflection/node"
 	"github.com/aeralia/value/container"
-	"github.com/aeralia/value/schema"
+	//"github.com/aeralia/value/schema"
 )
 
 type Any struct {
@@ -33,9 +33,14 @@ func NewAny(n node.Node) (Bind, bool, error) {
 
 }
 
-func (this *Any) ApplyOptionsRecursively(options ...Option) error {
+func (this *Any) Option(options ...node.Option) error {
 
-	return this.ApplyOption(options...)
+	return node.Observers(options).Observe(this /*, nil*/)
+}
+
+func (this *Any) OptionRecursive(options ...node.Option) error {
+
+	return this.Option(options...)
 
 }
 
@@ -47,11 +52,6 @@ func (this *Any) Validate(target any) error {
 
 	rv := reflect.ValueOf(target)
 	return this.validators.Validate(rv.Elem().Interface())
-}
-
-func (this *Any) ApplyOption(options ...Option) error {
-
-	return Options(options).Apply(this /*, nil*/)
 }
 
 func (this *Any) AddConversions(conversions []conversion.Conversion) {
@@ -87,10 +87,17 @@ func (this *Any) Set(rv any, value container.Get) (bool, error) {
 	return this.SetT(rv.(*any), value)
 }
 
-func (this *Any) Schema() schema.Schema {
+func (this *Any) ConcreteNode() node.Node {
 
-	s := this.Any.Schema()
-	s.Metadata = append(s.Metadata, this.SchemaMetadata()...)
-
-	return s
+	return this
 }
+
+//func (this *Any) Schema() schema.Schema {
+//
+//	//s := this.Any.Schema()
+//	//s.Metadata = append(s.Metadata, this.SchemaMetadata()...)
+//	//
+//	//return s
+//
+//	return schema.Schema{}
+//}

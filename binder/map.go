@@ -4,7 +4,7 @@ import (
 	"github.com/aeralia/errors/errors"
 	"github.com/aeralia/reflection/node"
 	"github.com/aeralia/value/container"
-	"github.com/aeralia/value/schema"
+	//"github.com/aeralia/value/schema"
 )
 
 type Map[K comparable, V any] struct {
@@ -63,24 +63,24 @@ func NewMap[K comparable, V any](n node.Node /*, options []Option*/) (Bind, bool
 
 }
 
-func (this *Map[K, V]) ApplyOption(options ...Option) error {
+func (this *Map[K, V]) Option(options ...node.Option) error {
 
-	return Options(options).Apply(this /*, nil*/)
+	return node.Observers(options).Observe(this)
 }
 
-func (this *Map[K, V]) ApplyOptionsRecursively(options ...Option) error {
+func (this *Map[K, V]) OptionRecursive(options ...node.Option) error {
 
-	err := this.ApplyOption(options...)
+	err := this.Option(options...)
 	if err != nil {
 		return err
 	}
 
-	err = this.key.ApplyOptionsRecursively(options...)
+	err = this.key.OptionRecursive(options...)
 	if err != nil {
 		return err
 	}
 
-	return this.item.ApplyOptionsRecursively(options...)
+	return this.item.OptionRecursive(options...)
 }
 
 func (this *Map[K, V]) SetConverted(target *map[K]V, v container.Get) (ok bool, err error) {
@@ -204,21 +204,28 @@ func (this *Map[K, V]) SetT(target *map[K]V, value container.Get) (bool, error) 
 	return this.SetIterator(target, value)
 }
 
+func (this *Map[K, V]) ConcreteNode() node.Node {
+
+	return this
+}
+
 func (this *Map[K, V]) IsSettable(value any) bool {
 
 	return PointerTo(this.Type(), value)
 }
 
-func (this *Map[K, V]) Schema() schema.Schema {
-
-	s := this.Map.Schema()
-	s.Metadata = append(s.Metadata, this.SchemaMetadata()...)
-
-	element := this.item.Schema()
-	s.Element = &element
-
-	key := this.key.Schema()
-	s.Key = &key
-
-	return s
-}
+//func (this *Map[K, V]) Schema() schema.Schema {
+//	//
+//	//s := this.Map.Schema()
+//	//s.Metadata = append(s.Metadata, this.SchemaMetadata()...)
+//	//
+//	//element := this.item.Schema()
+//	//s.Element = &element
+//	//
+//	//key := this.key.Schema()
+//	//s.Key = &key
+//	//
+//	//return s
+//
+//	return schema.Schema{}
+//}

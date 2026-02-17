@@ -7,6 +7,7 @@ import (
 	"time"
 
 	"github.com/aeralia/conversion/conversion"
+	"github.com/aeralia/http_binder/binder/observer"
 	"github.com/aeralia/reflection/node"
 	"github.com/aeralia/value/container"
 	"github.com/stretchr/testify/assert"
@@ -225,12 +226,15 @@ func TestStructVsNativeJson(t *testing.T) {
 				Node, ok := node.NewStruct(reflect.TypeOf(StructRegisteredTest{}))
 				assert.Equal(t, ok, true)
 
-				str, ok, err := AutoWithOptionRecursive(Node, OptTagKey([]string{"json"}))
+				str, ok, err := AutoWithOptionRecursive(Node, option.TagKey([]string{"json"}))
 				assert.NoError(t, err)
 				assert.Equal(t, ok, true)
 
-				err = str.ApplyOptionsRecursively(func(bind Bind) error {
-					bind.AddConversions(conversion.Json())
+				err = str.OptionRecursive(func(node node.Node) error {
+					bind, ok := node.(Bind)
+					if ok {
+						bind.AddConversions(conversion.Json())
+					}
 					return nil
 				})
 				assert.NoError(t, err)
@@ -254,12 +258,15 @@ func TestStructVsNativeJson(t *testing.T) {
 				Node, ok := node.NewStruct(reflect.TypeOf(StructTest{}))
 				assert.Equal(t, ok, true)
 
-				str, ok, err := AutoWithOptionRecursive(Node, OptTagKey([]string{"json"}))
+				str, ok, err := AutoWithOptionRecursive(Node, option.TagKey([]string{"json"}))
 				assert.NoError(t, err)
 				assert.Equal(t, ok, true)
 
-				err = str.ApplyOptionsRecursively(func(bind Bind) error {
-					bind.AddConversions(conversion.Json())
+				err = str.OptionRecursive(func(n node.Node) error {
+					bind, ok := n.(Bind)
+					if ok {
+						bind.AddConversions(conversion.Json())
+					}
 					return nil
 				})
 				assert.NoError(t, err)

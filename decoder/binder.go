@@ -7,10 +7,11 @@ import (
 	"github.com/aeralia/errors/errors"
 	"github.com/aeralia/http_binder/binder"
 	"github.com/aeralia/http_binder/binder/embedded"
+	"github.com/aeralia/http_binder/binder/option"
 	"github.com/aeralia/http_server/decoder"
 	errors2 "github.com/aeralia/http_server/errors"
+	"github.com/aeralia/reflection/node"
 	accessor "github.com/aeralia/value/container"
-	"github.com/aeralia/value/schema"
 )
 
 type Binder[T any] struct {
@@ -21,26 +22,27 @@ type Binder[T any] struct {
 func NewBinderDefault[T any](
 	types string,
 	decoder decoder.DecoderT[func(accessor.MapGetValue) error],
-	options ...binder.Option,
+	options ...node.Option,
 ) (*Binder[T], error) {
 
-	options = append(options, binder.OptTagKey([]string{types}))
+	options = append(options, option.TagKey([]string{types}))
 
 	return NewBinder[T](
 		decoder,
-		options,
-		[]embedded.Resolver{
-			embedded.ResolverDefault,
-			embedded.ResolverValidator,
-		},
+		append(options,
+			//[]embedded.Resolver{
+			embedded.ConversionResolver,
+			embedded.ValidatorResolver,
+			//},
+		),
 	)
 
 }
 
 func NewBinder[T any](
 	decoder decoder.DecoderT[func(accessor.MapGetValue) error],
-	options []binder.Option,
-	optionResolvers []embedded.Resolver,
+	options []node.Option,
+	// optionResolvers []embedded.Resolver,
 ) (*Binder[T], error) {
 
 	var t T
@@ -52,12 +54,13 @@ func NewBinder[T any](
 		return nil, errors.NewArgument("cannot create binder for type T", nil)
 	}
 
-	for _, optionResolver := range optionResolvers {
-		err = b.ApplyOptionsRecursively(embedded.ToBindOption(optionResolver))
-		if err != nil {
-			return nil, err
-		}
-	}
+	//for _, optionResolver := range optionResolvers {
+	//	//err = b.OptionRecursive(embedded.ToBindOption(optionResolver))
+	//	//if err != nil {
+	//	//	return nil, err
+	//	//}
+	//	_ = optionResolver
+	//}
 
 	result := &Binder[T]{
 		binder:   b,
@@ -79,9 +82,9 @@ func (this *Binder[T]) Unwrap() any {
 	return this.DecoderT
 }
 
-func (this *Binder[T]) Schema() schema.Schema {
+func (this *Binder[T]) Schema() node.Node {
 
-	return this.binder.Schema()
+	return this.binder
 }
 
 //func (s *Binder[T]) Initialize(target T) error {

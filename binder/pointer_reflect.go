@@ -7,7 +7,6 @@ import (
 	"github.com/aeralia/conversion/conversion"
 	"github.com/aeralia/reflection/node"
 	"github.com/aeralia/value/container"
-	"github.com/aeralia/value/schema"
 )
 
 type PointerReflect struct {
@@ -44,11 +43,6 @@ func NewPointerReflect(n node.Node) (Bind, bool, error) {
 
 }
 
-func (this *PointerReflect) ApplyOption(options ...Option) error {
-
-	return Options(options).Apply(this /*, nil*/)
-}
-
 func (this *PointerReflect) Validate(target any) error {
 
 	if len(this.validators) > 0 {
@@ -59,14 +53,19 @@ func (this *PointerReflect) Validate(target any) error {
 	return this.validators.Validate(rv.Elem().Interface())
 }
 
-func (this *PointerReflect) ApplyOptionsRecursively(options ...Option) error {
+func (this *PointerReflect) Option(options ...node.Option) error {
 
-	err := this.ApplyOption(options...)
+	return node.Observers(options).Observe(this)
+}
+
+func (this *PointerReflect) OptionRecursive(options ...node.Option) error {
+
+	err := this.Option(options...)
 	if err != nil {
 		return err
 	}
 
-	return this.item.ApplyOptionsRecursively(options...)
+	return this.item.OptionRecursive(options...)
 }
 
 func (this *PointerReflect) AddConversions(conversions []conversion.Conversion) {
@@ -106,6 +105,11 @@ func (this *PointerReflect) SetConverted(target reflect.Value, value container.G
 	return true, nil
 }
 
+func (this *PointerReflect) ConcreteNode() node.Node {
+
+	return this.item
+}
+
 func (this *PointerReflect) SetItem(targetRv reflect.Value, value container.Get) (bool, error) {
 
 	rv := this.extractNonNil(targetRv)
@@ -141,11 +145,13 @@ func (this *PointerReflect) IsSettable(value any) (ok bool) {
 
 }
 
-func (this *PointerReflect) Schema() schema.Schema {
-
-	s := this.item.Schema()
-	s.Pointer = true
-	s.Metadata = append(s.Metadata, this.SchemaMetadata()...)
-
-	return s
-}
+//func (this *PointerReflect) Schema() schema.Schema {
+//
+//	return schema.Schema{}
+//
+//	//s := this.item.Schema()
+//	//s.Pointer = true
+//	//s.Metadata = append(s.Metadata, this.SchemaMetadata()...)
+//	//
+//	//return s
+//}

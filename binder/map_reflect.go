@@ -8,7 +8,7 @@ import (
 	"github.com/aeralia/errors/errors"
 	"github.com/aeralia/reflection/node"
 	"github.com/aeralia/value/container"
-	"github.com/aeralia/value/schema"
+	//"github.com/aeralia/value/schema"
 )
 
 type MapReflect struct {
@@ -47,30 +47,29 @@ func NewMapReflect(n node.Node) (Bind, bool, error) {
 
 }
 
-func (this *MapReflect) ApplyOption(options ...Option) error {
-
-	return Options(options).Apply(this /*, nil*/)
-}
-
 func (this *MapReflect) AddConversions(conversions []conversion.Conversion) {
 
 	this.conversions.AddConversions(conversions)
 	this.conversions = slices.Clip(conversion.FilterType(this.conversions, this.Element().Create()))
 }
 
-func (this *MapReflect) ApplyOptionsRecursively(options ...Option) error {
+func (this *MapReflect) Option(options ...node.Option) error {
 
-	err := this.ApplyOption(options...)
+	return node.Observers(options).Observe(this)
+}
+func (this *MapReflect) OptionRecursive(options ...node.Option) error {
+
+	err := this.Option(options...)
 	if err != nil {
 		return err
 	}
 
-	err = this.item.ApplyOptionsRecursively(options...)
+	err = this.item.OptionRecursive(options...)
 	if err != nil {
 		return err
 	}
 
-	return this.key.ApplyOptionsRecursively(options...)
+	return this.key.OptionRecursive(options...)
 }
 
 func (this *MapReflect) SetIteratorReflect(dest reflect.Value, source container.Get) (bool, error) {
@@ -155,6 +154,11 @@ func (this *MapReflect) SetIteratorReflect(dest reflect.Value, source container.
 	return closureArg.isSet, nil
 }
 
+func (this *MapReflect) ConcreteNode() node.Node {
+
+	return this
+}
+
 func (this *MapReflect) SetConvertedReflect(rv reflect.Value, value container.Get) (bool, error) {
 
 	result, ok, err := this.conversions.Convert(value.Get())
@@ -202,16 +206,18 @@ func (this *MapReflect) IsSettable(value any) bool {
 	return PointerTo(this.Type(), value)
 }
 
-func (this *MapReflect) Schema() schema.Schema {
-
-	s := this.Map.Schema()
-	s.Metadata = append(s.Metadata, this.SchemaMetadata()...)
-
-	element := this.item.Schema()
-	s.Element = &element
-
-	key := this.key.Schema()
-	s.Key = &key
-
-	return s
-}
+//func (this *MapReflect) Schema() schema.Schema {
+//
+//	//s := this.Map.Schema()
+//	//s.Metadata = append(s.Metadata, this.SchemaMetadata()...)
+//	//
+//	//element := this.item.Schema()
+//	//s.Element = &element
+//	//
+//	//key := this.key.Schema()
+//	//s.Key = &key
+//	//
+//	//return s
+//
+//	return schema.Schema{}
+//}

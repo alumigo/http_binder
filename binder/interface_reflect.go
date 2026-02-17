@@ -8,7 +8,6 @@ import (
 	"github.com/aeralia/errors/errors"
 	"github.com/aeralia/reflection/node"
 	"github.com/aeralia/value/container"
-	"github.com/aeralia/value/schema"
 	"github.com/gookit/goutil/arrutil"
 )
 
@@ -33,14 +32,14 @@ func NewInterfaceReflect(n node.Node) (Bind, bool, error) {
 	return result, true, nil
 }
 
-func (this *InterfaceReflect) ApplyOption(options ...Option) error {
+func (this *InterfaceReflect) Option(options ...node.Option) error {
 
-	return Options(options).Apply(this /*, nil*/)
+	return node.Observers(options).Observe(this)
 }
 
-func (this *InterfaceReflect) ApplyOptionsRecursively(options ...Option) error {
+func (this *InterfaceReflect) OptionRecursive(options ...node.Option) error {
 
-	return this.ApplyOption(options...)
+	return this.Option(options...)
 
 }
 
@@ -94,10 +93,17 @@ func (this *InterfaceReflect) IsSettable(value any) (ok bool) {
 
 }
 
-func (this *InterfaceReflect) Schema() schema.Schema {
+func (this *InterfaceReflect) ConcreteNode() node.Node {
 
-	s := this.Interface.Schema()
-	s.Metadata = append(s.Metadata, this.SchemaMetadata()...)
-
-	return s
+	return this
 }
+
+//func (this *InterfaceReflect) Schema() schema.Schema {
+//
+//	//s := this.Interface.Schema()
+//	//s.Metadata = append(s.Metadata, this.SchemaMetadata()...)
+//	//
+//	//return s
+//
+//	return schema.Schema{}
+//}

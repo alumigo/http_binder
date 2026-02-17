@@ -51,15 +51,18 @@ func TestAny(t *testing.T) {
 				assert.NoError(t, err)
 				assert.Equal(t, ok, true)
 
-				err = str.ApplyOptionsRecursively(OptTagKey([]string{"json"}))
+				err = str.OptionRecursive(OptTagKey([]string{"json"}))
 				assert.NoError(t, err)
 
-				err = str.ApplyOptionsRecursively(func(bind Bind) error {
-					bind.AddConversions(conversion.Json())
-					bind.AddConversions([]conversion.Conversion{
-						conversion.NewPointerDereference[time.Time](conversion.NewJsonUnmarshaler[*time.Time](function.New[time.Time]())),
-						conversion.NewJsonUnmarshaler[*time.Time](function.New[time.Time]()),
-					})
+				err = str.OptionRecursive(func(n node.Node) error {
+					bind, ok := n.(Bind)
+					if ok {
+						bind.AddConversions(conversion.Json())
+						bind.AddConversions([]conversion.Conversion{
+							conversion.NewPointerDereference[time.Time](conversion.NewJsonUnmarshaler[*time.Time](function.New[time.Time]())),
+							conversion.NewJsonUnmarshaler[*time.Time](function.New[time.Time]()),
+						})
+					}
 					return nil
 				})
 				assert.NoError(t, err)
@@ -97,16 +100,19 @@ func TestAny(t *testing.T) {
 				assert.NoError(t, err)
 				assert.Equal(t, ok, true)
 
-				err = str.ApplyOptionsRecursively(OptTagKey([]string{"json"}))
+				err = str.OptionRecursive(OptTagKey([]string{"json"}))
 				assert.NoError(t, err)
 
 				str.AddValidators([]validator.Validator{validator.NewStringsLength(validator.NewMinimum[int](0, true))})
-				err = str.ApplyOptionsRecursively(func(bind Bind) error {
-					bind.AddConversions(conversion.Json())
-					bind.AddConversions([]conversion.Conversion{
-						conversion.NewPointerDereference[time.Time](conversion.NewJsonUnmarshaler[*time.Time](function.New[time.Time]())),
-						conversion.NewJsonUnmarshaler[*time.Time](function.New[time.Time]()),
-					})
+				err = str.OptionRecursive(func(n node.Node) error {
+					bind, ok := n.(Bind)
+					if ok {
+						bind.AddConversions(conversion.Json())
+						bind.AddConversions([]conversion.Conversion{
+							conversion.NewPointerDereference[time.Time](conversion.NewJsonUnmarshaler[*time.Time](function.New[time.Time]())),
+							conversion.NewJsonUnmarshaler[*time.Time](function.New[time.Time]()),
+						})
+					}
 					return nil
 				})
 				assert.NoError(t, err)
@@ -154,16 +160,19 @@ func TestAny(t *testing.T) {
 				assert.NoError(t, err)
 				assert.Equal(t, ok, true)
 
-				err = str.ApplyOptionsRecursively(OptTagKey([]string{"json"}))
+				err = str.OptionRecursive(OptTagKey([]string{"json"}))
 				assert.NoError(t, err)
 
-				err = str.ApplyOptionsRecursively(func(bind Bind) error {
-					bind.AddValidators([]validator.Validator{validator.NewStringsLength(validator.NewMinimum[int](0, true))})
-					bind.AddConversions(conversion.Json())
-					bind.AddConversions([]conversion.Conversion{
-						conversion.NewPointerDereference[time.Time](conversion.NewJsonUnmarshaler[*time.Time](function.New[time.Time]())),
-						conversion.NewJsonUnmarshaler[*time.Time](function.New[time.Time]()),
-					})
+				err = str.OptionRecursive(func(n node.Node) error {
+					bind, ok := n.(Bind)
+					if ok {
+						bind.AddValidators([]validator.Validator{validator.NewStringsLength(validator.NewMinimum[int](0, true))})
+						bind.AddConversions(conversion.Json())
+						bind.AddConversions([]conversion.Conversion{
+							conversion.NewPointerDereference[time.Time](conversion.NewJsonUnmarshaler[*time.Time](function.New[time.Time]())),
+							conversion.NewJsonUnmarshaler[*time.Time](function.New[time.Time]()),
+						})
+					}
 					return nil
 				})
 				assert.NoError(t, err)
@@ -240,7 +249,7 @@ func TestAnySettable(t *testing.T) {
 				assert.NoError(t, err)
 				assert.Equal(t, ok, true)
 
-				err = str.ApplyOptionsRecursively(OptTagKey([]string{"json"}))
+				err = str.OptionRecursive(OptTagKey([]string{"json"}))
 				assert.NoError(t, err)
 
 				return str

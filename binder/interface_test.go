@@ -10,6 +10,7 @@ import (
 	"github.com/aeralia/conversion/conversion"
 	"github.com/aeralia/errors/errors"
 	"github.com/aeralia/function/function"
+	"github.com/aeralia/reflection/node"
 	errors2 "github.com/aeralia/validator/errors"
 	"github.com/aeralia/validator/validator"
 	"github.com/aeralia/value/container"
@@ -56,12 +57,15 @@ func TestInterface(t *testing.T) {
 				str, ok, err := AutoWithOptionRecursiveFromReflection(
 					reflect.TypeOf(TestInterfaceStruct{}),
 					OptTagKey([]string{"json"}),
-					func(bind Bind) error {
-						bind.AddConversions(conversion.Json())
-						bind.AddConversions([]conversion.Conversion{
-							conversion.NewPointerDereference[time.Time](conversion.NewJsonUnmarshaler[*time.Time](function.New[time.Time]())),
-							conversion.NewJsonUnmarshaler[*time.Time](function.New[time.Time]()),
-						})
+					func(n node.Node) error {
+						bind, ok := n.(Bind)
+						if ok {
+							bind.AddConversions(conversion.Json())
+							bind.AddConversions([]conversion.Conversion{
+								conversion.NewPointerDereference[time.Time](conversion.NewJsonUnmarshaler[*time.Time](function.New[time.Time]())),
+								conversion.NewJsonUnmarshaler[*time.Time](function.New[time.Time]()),
+							})
+						}
 						return nil
 					},
 				)
@@ -95,12 +99,15 @@ func TestInterface(t *testing.T) {
 				str, ok, err := AutoWithOptionRecursiveFromReflection(
 					reflect.TypeOf(TestInterfaceStructRegistered{}),
 					OptTagKey([]string{"json"}),
-					func(bind Bind) error {
-						bind.AddConversions(conversion.Json())
-						bind.AddConversions([]conversion.Conversion{
-							conversion.NewPointerDereference[time.Time](conversion.NewJsonUnmarshaler[*time.Time](function.New[time.Time]())),
-							conversion.NewJsonUnmarshaler[*time.Time](function.New[time.Time]()),
-						})
+					func(n node.Node) error {
+						bind, ok := n.(Bind)
+						if ok {
+							bind.AddConversions(conversion.Json())
+							bind.AddConversions([]conversion.Conversion{
+								conversion.NewPointerDereference[time.Time](conversion.NewJsonUnmarshaler[*time.Time](function.New[time.Time]())),
+								conversion.NewJsonUnmarshaler[*time.Time](function.New[time.Time]()),
+							})
+						}
 						return nil
 					},
 				)
@@ -134,12 +141,15 @@ func TestInterface(t *testing.T) {
 				str, ok, err := AutoWithOptionRecursiveFromReflection(
 					reflect.TypeOf(TestInterfaceStructRegistered{}),
 					OptTagKey([]string{"json"}),
-					func(bind Bind) error {
-						bind.AddConversions(conversion.Json())
-						bind.AddConversions([]conversion.Conversion{
-							conversion.NewPointerDereference[time.Time](conversion.NewJsonUnmarshaler[*time.Time](function.New[time.Time]())),
-							conversion.NewJsonUnmarshaler[*time.Time](function.New[time.Time]()),
-						})
+					func(n node.Node) error {
+						bind, ok := n.(Bind)
+						if ok {
+							bind.AddConversions(conversion.Json())
+							bind.AddConversions([]conversion.Conversion{
+								conversion.NewPointerDereference[time.Time](conversion.NewJsonUnmarshaler[*time.Time](function.New[time.Time]())),
+								conversion.NewJsonUnmarshaler[*time.Time](function.New[time.Time]()),
+							})
+						}
 						return nil
 					},
 				)
@@ -178,15 +188,18 @@ func TestInterface(t *testing.T) {
 				str, ok, err := AutoWithOptionRecursiveFromReflection(
 					reflect.TypeOf(TestInterfaceStructRegistered{}),
 					OptTagKey([]string{"json"}),
-					func(bind Bind) error {
-						bind.AddConversions(conversion.Json())
-						bind.AddConversions([]conversion.Conversion{
-							conversion.NewPointerDereference[time.Time](conversion.NewJsonUnmarshaler[*time.Time](function.New[time.Time]())),
-							conversion.NewJsonUnmarshaler[*time.Time](function.New[time.Time]()),
-						})
-						bind.AddValidators([]validator.Validator{
-							validator.NewNotNil[time.Time](),
-						})
+					func(n node.Node) error {
+						bind, ok := n.(Bind)
+						if ok {
+							bind.AddConversions(conversion.Json())
+							bind.AddConversions([]conversion.Conversion{
+								conversion.NewPointerDereference[time.Time](conversion.NewJsonUnmarshaler[*time.Time](function.New[time.Time]())),
+								conversion.NewJsonUnmarshaler[*time.Time](function.New[time.Time]()),
+							})
+							bind.AddValidators([]validator.Validator{
+								validator.NewNotNil[time.Time](),
+							})
+						}
 						return nil
 					},
 				)
@@ -218,12 +231,15 @@ func TestInterface(t *testing.T) {
 				str, ok, err := AutoWithOptionRecursiveFromReflection(
 					reflect.TypeOf(TestInterfaceStruct{}),
 					OptTagKey([]string{"json"}),
-					func(bind Bind) error {
-						bind.AddConversions(conversion.Json())
-						bind.AddConversions([]conversion.Conversion{
-							conversion.NewPointerDereference[time.Time](conversion.NewJsonUnmarshaler[*time.Time](function.New[time.Time]())),
-							conversion.NewJsonUnmarshaler[*time.Time](function.New[time.Time]()),
-						})
+					func(n node.Node) error {
+						bind, ok := n.(Bind)
+						if ok {
+							bind.AddConversions(conversion.Json())
+							bind.AddConversions([]conversion.Conversion{
+								conversion.NewPointerDereference[time.Time](conversion.NewJsonUnmarshaler[*time.Time](function.New[time.Time]())),
+								conversion.NewJsonUnmarshaler[*time.Time](function.New[time.Time]()),
+							})
+						}
 						return nil
 					},
 				)
@@ -262,15 +278,18 @@ func TestInterface(t *testing.T) {
 				str, ok, err := AutoWithOptionRecursiveFromReflection(
 					reflect.TypeOf(TestInterfaceStruct{}),
 					OptTagKey([]string{"json"}),
-					func(bind Bind) error {
-						bind.AddConversions(conversion.Json())
-						bind.AddConversions([]conversion.Conversion{
-							conversion.NewPointerDereference[time.Time](conversion.NewJsonUnmarshaler[*time.Time](function.New[time.Time]())),
-							conversion.NewJsonUnmarshaler[*time.Time](function.New[time.Time]()),
-						})
-						bind.AddValidators([]validator.Validator{
-							validator.NewNotNil[time.Time](),
-						})
+					func(n node.Node) error {
+						bind, ok := n.(Bind)
+						if ok {
+							bind.AddConversions(conversion.Json())
+							bind.AddConversions([]conversion.Conversion{
+								conversion.NewPointerDereference[time.Time](conversion.NewJsonUnmarshaler[*time.Time](function.New[time.Time]())),
+								conversion.NewJsonUnmarshaler[*time.Time](function.New[time.Time]()),
+							})
+							bind.AddValidators([]validator.Validator{
+								validator.NewNotNil[time.Time](),
+							})
+						}
 						return nil
 					},
 				)

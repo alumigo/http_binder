@@ -5,7 +5,6 @@ import (
 	"github.com/aeralia/reflection/node"
 	"github.com/aeralia/value/container"
 	errors2 "github.com/aeralia/value/errors"
-	"github.com/aeralia/value/schema"
 )
 
 type Slice[T any] struct {
@@ -45,19 +44,24 @@ func NewSlice[T any](n node.Node) (Bind, bool, error) {
 
 }
 
-func (this *Slice[T]) ApplyOption(options ...Option) error {
+func (this *Slice[T]) Option(options ...node.Option) error {
 
-	return Options(options).Apply(this /*, nil*/)
+	return node.Observers(options).Observe(this)
 }
 
-func (this *Slice[T]) ApplyOptionsRecursively(options ...Option) error {
+func (this *Slice[T]) OptionRecursive(options ...node.Option) error {
 
-	err := this.ApplyOption(options...)
+	err := this.Option(options...)
 	if err != nil {
 		return err
 	}
 
-	return this.item.ApplyOptionsRecursively(options...)
+	return this.item.OptionRecursive(options...)
+}
+
+func (this *Slice[T]) ConcreteNode() node.Node {
+
+	return this
 }
 
 func (this *Slice[T]) Set(rv any, value container.Get) (bool, error) {
@@ -187,13 +191,15 @@ func (this *Slice[T]) SetConverted(target *[]T, v container.Get) (ok bool, err e
 	return true, nil
 }
 
-func (this *Slice[T]) Schema() schema.Schema {
-
-	s := this.Slice.Schema()
-	s.Metadata = append(s.Metadata, this.SchemaMetadata()...)
-
-	element := this.item.Schema()
-	s.Element = &element
-
-	return s
-}
+//func (this *Slice[T]) Schema() schema.Schema {
+//
+//	//s := this.Slice.Schema()
+//	//s.Metadata = append(s.Metadata, this.SchemaMetadata()...)
+//	//
+//	//element := this.item.Schema()
+//	//s.Element = &element
+//	//
+//	//return s
+//
+//	return schema.Schema{}
+//}

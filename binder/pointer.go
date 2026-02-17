@@ -3,7 +3,7 @@ package binder
 import (
 	"github.com/aeralia/reflection/node"
 	"github.com/aeralia/value/container"
-	"github.com/aeralia/value/schema"
+	//"github.com/aeralia/value/schema"
 )
 
 type Pointer[T any] struct {
@@ -44,11 +44,6 @@ func NewPointer[T any](n node.Node) (Bind, bool, error) {
 
 }
 
-func (this *Pointer[T]) ApplyOption(options ...Option) error {
-
-	return Options(options).Apply(this /*, nil*/)
-}
-
 func (this *Pointer[T]) extractNonNil(target **T) *T {
 
 	data := *target
@@ -60,14 +55,19 @@ func (this *Pointer[T]) extractNonNil(target **T) *T {
 	return data
 }
 
-func (this *Pointer[T]) ApplyOptionsRecursively(options ...Option) error {
+func (this *Pointer[T]) Option(options ...node.Option) error {
 
-	err := this.ApplyOption(options...)
+	return node.Observers(options).Observe(this)
+}
+
+func (this *Pointer[T]) OptionRecursive(options ...node.Option) error {
+
+	err := this.Option(options...)
 	if err != nil {
 		return err
 	}
 
-	return this.item.ApplyOptionsRecursively(options...)
+	return this.item.OptionRecursive(options...)
 }
 
 func (this *Pointer[T]) SetConversion(target **T, value container.Get) (bool, error) {
@@ -117,16 +117,23 @@ func (this *Pointer[T]) SetT(target **T, value container.Get) (bool, error) {
 
 }
 
+func (this *Pointer[T]) ConcreteNode() node.Node {
+
+	return this.item
+}
+
 func (this *Pointer[T]) Set(rv any, value container.Get) (bool, error) {
 
 	return this.SetT(rv.(**T), value)
 }
 
-func (this *Pointer[T]) Schema() schema.Schema {
-
-	s := this.item.Schema()
-	s.Pointer = true
-	s.Metadata = append(s.Metadata, this.SchemaMetadata()...)
-
-	return s
-}
+//func (this *Pointer[T]) Schema() schema.Schema {
+//
+//	return schema.Schema{}
+//
+//	//s := this.item.Schema()
+//	//s.Pointer = true
+//	//s.Metadata = append(s.Metadata, this.SchemaMetadata()...)
+//	//
+//	//return s
+//}

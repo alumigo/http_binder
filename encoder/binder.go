@@ -12,7 +12,6 @@ import (
 	"github.com/aeralia/http_server/encoder"
 	"github.com/aeralia/reflection/node"
 	"github.com/aeralia/reflection/node/helper"
-	"github.com/aeralia/value/schema"
 	"github.com/bytedance/sonic"
 	"github.com/elnormous/contenttype"
 )
@@ -30,7 +29,7 @@ func NewEncoder[T any](
 	component component.Component,
 	tags map[string]string,
 	Encoder encoder.EncoderT[any],
-	options ...binder.Option,
+	options ...node.Option,
 ) (*Binder[T], error) {
 
 	var t T
@@ -78,9 +77,9 @@ func NewEncoder[T any](
 	return result, err
 }
 
-func (this *Binder[T]) Schema() schema.Schema {
+func (this *Binder[T]) Schema() node.Node {
 
-	return this.binder.Schema()
+	return this.binder
 }
 
 func (this *Binder[T]) ContentTypes() []contenttype.MediaType {

@@ -8,7 +8,7 @@ import (
 	"github.com/aeralia/errors/errors"
 	"github.com/aeralia/reflection/node"
 	"github.com/aeralia/value/container"
-	"github.com/aeralia/value/schema"
+	//"github.com/aeralia/value/schema"
 )
 
 type SliceReflect struct {
@@ -40,25 +40,30 @@ func NewSliceReflect(n node.Node) (Bind, bool, error) {
 
 }
 
-func (this *SliceReflect) ApplyOption(options ...Option) error {
-
-	return Options(options).Apply(this /*, nil*/)
-}
-
 func (this *SliceReflect) AddConversions(conversions []conversion.Conversion) {
 
 	this.conversions.AddConversions(conversions)
 	this.conversions = slices.Clip(conversion.FilterType(this.conversions, this.Element().Create()))
 }
 
-func (this *SliceReflect) ApplyOptionsRecursively(options ...Option) error {
+func (this *SliceReflect) Option(options ...node.Option) error {
 
-	err := this.ApplyOption(options...)
+	return node.Observers(options).Observe(this)
+}
+
+func (this *SliceReflect) ConcreteNode() node.Node {
+
+	return this
+}
+
+func (this *SliceReflect) OptionRecursive(options ...node.Option) error {
+
+	err := this.Option(options...)
 	if err != nil {
 		return err
 	}
 
-	return this.item.ApplyOptionsRecursively(options...)
+	return this.item.OptionRecursive(options...)
 }
 
 func (this *SliceReflect) SetIterator(dest reflect.Value, value container.Get) (bool, error) {
@@ -191,13 +196,15 @@ func (this *SliceReflect) Validate(target any) error {
 	return this.validators.Validate(rv.Elem().Interface())
 }
 
-func (this *SliceReflect) Schema() schema.Schema {
-
-	s := this.Slice.Schema()
-	s.Metadata = append(s.Metadata, this.SchemaMetadata()...)
-
-	element := this.item.Schema()
-	s.Element = &element
-
-	return s
-}
+//func (this *SliceReflect) Schema() schema.Schema {
+//
+//	//s := this.Slice.Schema()
+//	//s.Metadata = append(s.Metadata, this.SchemaMetadata()...)
+//	//
+//	//element := this.item.Schema()
+//	//s.Element = &element
+//	//
+//	//return s
+//
+//	return schema.Schema{}
+//}
