@@ -2,38 +2,23 @@ package addressable
 
 import (
 	"github.com/aeralia/conversion/conversion"
-	"github.com/aeralia/http_binder/binder"
-	"github.com/aeralia/reflection/node"
 	"github.com/aeralia/reflection/node/addressable"
 )
 
-//type EmbeddedConversion interface {
-//	EmbeddedConversion() []node.AddressableOption
-//}
-//
-//func ConversionFactory(a any) ([]node.AddressableOption, bool) {
-//
-//	v, ok := a.(EmbeddedConversion)
-//	if ok {
-//		return v.EmbeddedConversion(), true
-//	}
-//
-//	return nil, false
-//}
-//
-//func ConversionResolver(node node.Node) error {
-//
-//	return embedded.OptionStructField(ConversionFactory)(node)
-//}
+type Conversion interface {
+	addressable.Addressable
+	Conversions() []conversion.Conversion
+	//Apply(bind node.Node) error
+}
 
-type Conversion[T any] struct {
+type ConversionStd[T any] struct {
 	addressable.Addressable
 	conversion.ConversionsT[T]
 }
 
-func NewConversion[T any](field *T, conversions ...conversion.ConversionT[T]) *Conversion[T] {
+func NewConversion[T any](field *T, conversions ...conversion.ConversionT[T]) *ConversionStd[T] {
 
-	result := &Conversion[T]{
+	result := &ConversionStd[T]{
 		Addressable:  addressable.NewPointer(field),
 		ConversionsT: conversions,
 	}
@@ -41,12 +26,13 @@ func NewConversion[T any](field *T, conversions ...conversion.ConversionT[T]) *C
 	return result
 }
 
-func (this *Conversion[T]) Apply(n node.Node) error {
-
-	bind, ok := n.(binder.Bind)
-	if ok {
-		bind.AddConversions(this.Conversions())
-	}
-
-	return nil
-}
+//func (this *ConversionStd[T]) Apply(n node.Node) error {
+//
+//	bind, ok := n.(binder.Bind)
+//	if ok {
+//
+//		return bind.Option(option.Conversion(this.Conversions()...))
+//	}
+//
+//	return nil
+//}

@@ -1,32 +1,17 @@
 package addressable
 
 import (
-	"github.com/aeralia/http_binder/binder"
-	"github.com/aeralia/reflection/node"
 	"github.com/aeralia/reflection/node/addressable"
 	"github.com/aeralia/validator/validator"
 )
 
-//type EmbeddedValidator interface {
-//	EmbeddedValidator() []node.AddressableOption
-//}
-//
-//func ValidatorFactory(a any) ([]node.AddressableOption, bool) {
-//
-//	v, ok := a.(EmbeddedValidator)
-//	if ok {
-//		return v.EmbeddedValidator(), true
-//	}
-//
-//	return nil, false
-//}
-//
-//func ValidatorResolver(node node.Node) error {
-//
-//	return embedded.OptionStructField(ValidatorFactory)(node)
-//}
+type Validator interface {
+	addressable.Addressable
+	Validators() []validator.Validator
+	//Apply(bind node.Node) error
+}
 
-type Validator[T any] struct {
+type ValidatorStd[T any] struct {
 	addressable.Addressable
 	validator.ValidatorsT[T]
 }
@@ -34,9 +19,9 @@ type Validator[T any] struct {
 func NewValidator[T any](
 	field *T,
 	validators ...validator.ValidatorT[T],
-) *Validator[T] {
+) *ValidatorStd[T] {
 
-	result := &Validator[T]{
+	result := &ValidatorStd[T]{
 		Addressable: addressable.NewPointer(field),
 		ValidatorsT: validators,
 	}
@@ -44,12 +29,12 @@ func NewValidator[T any](
 	return result
 }
 
-func (this *Validator[T]) Apply(n node.Node) error {
-
-	bind, ok := n.(binder.Bind)
-	if ok {
-		bind.AddValidators(this.Validators())
-	}
-
-	return nil
-}
+//func (this *ValidatorStd[T]) Apply(n node.Node) error {
+//
+//	bind, ok := n.(binder.Bind)
+//	if ok {
+//		return bind.Option(option.Validator(this.Validators()...))
+//	}
+//
+//	return nil
+//}

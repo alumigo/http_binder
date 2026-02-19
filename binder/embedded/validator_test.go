@@ -2,6 +2,9 @@ package embedded
 
 import (
 	"encoding/json"
+	"reflect"
+	"testing"
+
 	"github.com/aeralia/conversion/conversion"
 	"github.com/aeralia/errors/errors"
 	"github.com/aeralia/http_binder/binder"
@@ -12,8 +15,6 @@ import (
 	"github.com/aeralia/validator/validator"
 	"github.com/aeralia/value/container"
 	"github.com/stretchr/testify/assert"
-	"reflect"
-	"testing"
 )
 
 type TestValidatorStruct struct {
@@ -22,9 +23,9 @@ type TestValidatorStruct struct {
 	Map       map[int]string `json:"map"`
 }
 
-func (this *TestValidatorStruct) EmbeddedValidator() []node.AddressableOption {
+func (this *TestValidatorStruct) EmbeddedValidator() []addressable.Validator {
 
-	return []node.AddressableOption{
+	return []addressable.Validator{
 		addressable.NewValidator(&this.Primitive,
 			validator.NewStringsLength(validator.NewMinimum(5, true)),
 		),
