@@ -7,7 +7,7 @@ import (
 	"time"
 
 	"github.com/aeralia/conversion/conversion"
-	"github.com/aeralia/http_binder/binder/observer"
+	"github.com/aeralia/http_binder/binder/option"
 	"github.com/aeralia/reflection/node"
 	"github.com/aeralia/value/container"
 	"github.com/stretchr/testify/assert"

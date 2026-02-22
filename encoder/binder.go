@@ -24,7 +24,7 @@ type Binder[T any] struct {
 	component component.Component
 }
 
-func NewEncoder[T any](
+func NewBinder[T any](
 	component component.Component,
 	tags map[string]string,
 	Encoder encoder.EncoderT[any],
@@ -60,13 +60,6 @@ func NewEncoder[T any](
 		return nil, err
 	}
 
-	//err = sonic.Pretouch(n.Type())
-	//if err != nil {
-	//	return nil, err
-	//}
-
-	//b.FieldModify()
-
 	result := &Binder[T]{
 		isPtr:     ptrOk,
 		binder:    b,
@@ -88,13 +81,8 @@ func (this *Binder[T]) Schema() node.Node {
 
 func (this *Binder[T]) ContentTypes() []contenttype.MediaType {
 
-	return []contenttype.MediaType{
-		{
-			Type:    "application",
-			Subtype: "json",
-			//Parameters: parameter,
-		},
-	}
+	return this.encoder.ContentTypes()
+
 }
 
 func (this *Binder[T]) Component() component.Component {
@@ -125,59 +113,4 @@ func (this *Binder[T]) EncodeT(p encoder.Parameter[T]) error {
 		return errors2.New("only pointer types are supported")
 	}
 
-	//return nil
-
-	//enc := sonic.ConfigDefault.NewEncoder(p.Writer)
-	//return enc.Encode(data)
-
-	//a := struct {
-	//	Locale      string    "json:\"locale\" query:\"locale\""
-	//	RequestDate time.Time "header:\"request-date\" json:\"request-date\""
-	//	Name        string    "json:\"name\""
-	//	Level       int       "json:\"level\""
-	//	BirthDate   time.Time "json:\"birthDate\" default:\"2024-07-11T07:18:13+07:00\""
-	//	Bio         struct {
-	//		Name string "minLength:\"1\" json:\"name\" form:\"name\""
-	//		Age  uint32 "json:\"age\" form:\"age\" minimum:\"17\" maximum:\"99\""
-	//	} "json:\"bio\" description:\"bio\""
-	//	Address []struct {
-	//		Address string "required:\"true\" json:\"address\" form:\"address\""
-	//		Number  string "required:\"true\" json:\"number\" form:\"number\""
-	//	} "json:\"address\" minItems:\"1\" maxItems:\"2\" description:\"address\""
-	//	Document *struct {
-	//		Type       string    "json:\"type\" form:\"type\" constant:\"PASSPORT VISA CITIZENSHIP\" required:\"true\""
-	//		Number     string    "minLength:\"5\" json:\"number\" form:\"number\" pattern:\"^[a-zA-Z0-9]+$\" maxLength:\"5\""
-	//		DateIssued time.Time "json:\"x-now\" form:\"x-now\""
-	//	} "description:\"document\" json:\"document\""
-	//	FileHeader *struct {
-	//		Filename  string
-	//		Header    map[string][]string
-	//		Size      int64
-	//		content   []uint8
-	//		tmpfile   string
-	//		tmpoff    int64
-	//		tmpshared bool
-	//	} "json:\"fileHeader\" description:\"fileHeader\""
-	//	File   multipart.File "json:\"file\" description:\"file\""
-	//	Office []string       "json:\"office\""
-	//}{Locale: "", RequestDate: time.Date(1, time.January, 1, 0, 0, 0, 0, time.UTC), Name: "", Level: 0, BirthDate: time.Date(1, time.January, 1, 0, 0, 0, 0, time.UTC), Bio: struct {
-	//	Name string "minLength:\"1\" json:\"name\" form:\"name\""
-	//	Age  uint32 "json:\"age\" form:\"age\" minimum:\"17\" maximum:\"99\""
-	//}{Name: "", Age: 0x0}, Address: []struct {
-	//	Address string "required:\"true\" json:\"address\" form:\"address\""
-	//	Number  string "required:\"true\" json:\"number\" form:\"number\""
-	//}(nil), Document: (*struct {
-	//	Type       string    "json:\"type\" form:\"type\" constant:\"PASSPORT VISA CITIZENSHIP\" required:\"true\""
-	//	Number     string    "minLength:\"5\" json:\"number\" form:\"number\" pattern:\"^[a-zA-Z0-9]+$\" maxLength:\"5\""
-	//	DateIssued time.Time "json:\"x-now\" form:\"x-now\""
-	//})(nil), FileHeader: (*struct {
-	//	Filename  string
-	//	Header    map[string][]string
-	//	Size      int64
-	//	content   []uint8
-	//	tmpfile   string
-	//	tmpoff    int64
-	//	tmpshared bool
-	//})(nil), File: multipart.File(nil), Office: []string(nil)}
-	//_ = a
 }
