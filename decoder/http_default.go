@@ -11,7 +11,7 @@ package decoder
 //func HttpDefault[T any]() []decoder.DecoderT[T] {
 //
 //	return []decoder.DecoderT[T]{
-//		function.OrPanic(NewBinderDefault[T](parameter.Path, decoder.NewPath(), option.Conversion(conversion_type.Http()...))),
+//		function.OrPanic(NewBinderDefault[T](parameter.PathBinder, decoder.NewPath(), option.Conversion(conversion_type.Http()...))),
 //		function.OrPanic(NewBinderDefault[T](parameter.Query, decoder.NewQueryDefault(), option.Conversion(conversion_type.Http()...))),
 //		function.OrPanic(NewBinderDefault[T](parameter.Body, decoder.NewUrlEncodedDefault(), option.Conversion(conversion_type.Http()...))),
 //		function.OrPanic(NewBinderDefault[T](parameter.Body, decoder.NewJson(), option.Conversion(conversion_type.Json()...))),
