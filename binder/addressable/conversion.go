@@ -8,7 +8,6 @@ import (
 type Conversion interface {
 	addressable.Addressable
 	Conversions() []conversion.Conversion
-	//Apply(bind node.Node) error
 }
 
 type ConversionStd[T any] struct {
