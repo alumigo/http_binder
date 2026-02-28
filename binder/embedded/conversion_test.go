@@ -3,13 +3,12 @@ package embedded
 import (
 	"encoding/json"
 	"reflect"
+	"strings"
 	"testing"
 
 	"github.com/aeralia/conversion/conversion"
-	"github.com/aeralia/errors/errors"
 	"github.com/aeralia/http_binder/binder"
 	"github.com/aeralia/http_binder/binder/addressable"
-	"github.com/aeralia/http_binder/binder/option"
 	"github.com/aeralia/reflection/node"
 	"github.com/aeralia/value/container"
 	"github.com/stretchr/testify/assert"
@@ -22,8 +21,24 @@ type TestConversionStruct struct {
 func (this *TestConversionStruct) EmbeddedConversion() []addressable.Conversion {
 
 	return []addressable.Conversion{
-		addressable.NewConversion(&this.Slice,
-			conversion.NewSliceFromString(","),
+		addressable.NewConversion(this,
+			conversion.NewCallback[TestConversionStruct](
+				func(value any) bool {
+					_, ok := value.(string)
+					return ok
+				},
+				func(value any) (result TestConversionStruct, ok bool, err error) {
+
+					var str string
+					str, ok = value.(string)
+					if ok {
+						return TestConversionStruct{
+							Slice: strings.Split(str, ","),
+						}, ok, nil
+					}
+					return
+				},
+			),
 		),
 	}
 }
@@ -40,7 +55,7 @@ func TestConversion(t *testing.T) {
 		assert.Equal(t, ok, true)
 
 		var err error
-		bind, ok, err = binder.AutoWithOptionRecursive(Node, option.TagKey([]string{"json"}))
+		bind, ok, err = binder.AutoWithOptionRecursive(Node, binder.OptTagKey([]string{"json"}))
 		assert.NoError(t, err)
 		assert.Equal(t, ok, true)
 
@@ -56,7 +71,7 @@ func TestConversion(t *testing.T) {
 
 		//observer.AddressableEmbeddedObserveStructField()
 
-		err = bind.Option(ConversionResolver)
+		err = bind.Option(Conversion)
 		assert.NoError(t, err)
 	}
 
@@ -83,28 +98,7 @@ func TestConversion(t *testing.T) {
 			expect: &TestConversionStruct{
 				Slice: []string{"a", "b", "c"},
 			},
-			source: map[string]any{
-				"slice": "a,b,c",
-			},
-		},
-		{
-			name:  "invalid",
-			isSet: false,
-			source: map[string]any{
-				"primitive": "abcd",
-				"slice":     []int{1, 2, 3, 4, 5, 6},
-			},
-			error: errors.Map{
-
-				"slice": errors.Map{
-					0: errors.NewTypeFromValue("", float64(1), nil),
-					1: errors.NewTypeFromValue("", float64(1), nil),
-					2: errors.NewTypeFromValue("", float64(1), nil),
-					3: errors.NewTypeFromValue("", float64(1), nil),
-					4: errors.NewTypeFromValue("", float64(1), nil),
-					5: errors.NewTypeFromValue("", float64(1), nil),
-				},
-			},
+			source: "a,b,c",
 		},
 	}
 

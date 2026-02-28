@@ -58,16 +58,15 @@ func TestSlice(t *testing.T) {
 				str, ok, err := AutoWithOptionRecursive(Node, OptTagKey([]string{"json"}))
 				assert.NoError(t, err)
 				assert.Equal(t, ok, true)
+				assert.IsType(t, &SliceReflect{}, str.(*StructReflect).Field(0).Element())
 
 				_ = str.OptionRecursive(func(n node.Node) error {
-					bind, ok := n.(Bind)
-					if ok {
-						bind.AddConversions(conversion.Json())
-						bind.AddConversions([]conversion.Conversion{
-							conversion.NewPointerDereference[time.Time](conversion.NewJsonUnmarshaler[*time.Time](function.New[time.Time]())),
-							conversion.NewJsonUnmarshaler[*time.Time](function.New[time.Time]()),
-						})
-					}
+					bind := n.(Bind)
+					bind.AddConversions(conversion.Json())
+					bind.AddConversions([]conversion.Conversion{
+						conversion.NewPointerDereference[time.Time](conversion.NewJsonUnmarshaler[*time.Time](function.New[time.Time]())),
+						conversion.NewJsonUnmarshaler[*time.Time](function.New[time.Time]()),
+					})
 					return nil
 				})
 				return str
@@ -103,16 +102,15 @@ func TestSlice(t *testing.T) {
 				str, ok, err := AutoWithOptionRecursive(Node, OptTagKey([]string{"json"}))
 				assert.NoError(t, err)
 				assert.Equal(t, ok, true)
+				assert.IsType(t, &Slice[encoding.TextUnmarshaler]{}, str.(*StructReflect).Field(0).Element())
 
 				_ = str.OptionRecursive(func(n node.Node) error {
-					bind, ok := n.(Bind)
-					if ok {
-						bind.AddConversions(conversion.Json())
-						bind.AddConversions([]conversion.Conversion{
-							conversion.NewPointerDereference[time.Time](conversion.NewJsonUnmarshaler[*time.Time](function.New[time.Time]())),
-							conversion.NewJsonUnmarshaler[*time.Time](function.New[time.Time]()),
-						})
-					}
+					bind := n.(Bind)
+					bind.AddConversions(conversion.Json())
+					bind.AddConversions([]conversion.Conversion{
+						conversion.NewPointerDereference[time.Time](conversion.NewJsonUnmarshaler[*time.Time](function.New[time.Time]())),
+						conversion.NewJsonUnmarshaler[*time.Time](function.New[time.Time]()),
+					})
 					return nil
 				})
 				return str
@@ -176,13 +174,15 @@ func TestSliceSettable(t *testing.T) {
 		{
 			name:     "registered",
 			settable: true,
-			value:    func() (result *map[string]encoding.TextUnmarshaler) { return }(),
+			value:    func() (result *[]encoding.TextUnmarshaler) { return }(),
 			bind: func() Bind {
 
-				Node, ok := node.NewAuto(reflect.TypeOf(map[string]encoding.TextUnmarshaler{}))
+				Node, ok := node.NewAuto(reflect.TypeOf([]encoding.TextUnmarshaler{}))
 				assert.Equal(t, ok, true)
 
 				str, ok, err := AutoWithOptionRecursive(Node, OptTagKey([]string{"json"}))
+				assert.IsType(t, &Slice[encoding.TextUnmarshaler]{}, str)
+
 				assert.NoError(t, err)
 				assert.Equal(t, ok, true)
 
@@ -193,13 +193,53 @@ func TestSliceSettable(t *testing.T) {
 		{
 			name:     "unregistered",
 			settable: true,
-			value:    func() (result *map[string]json.Unmarshaler) { return }(),
+			value:    func() (result *[]json.Unmarshaler) { return }(),
 			bind: func() Bind {
 
-				Node, ok := node.NewAuto(reflect.TypeOf(map[string]json.Unmarshaler{}))
+				Node, ok := node.NewAuto(reflect.TypeOf([]json.Unmarshaler{}))
 				assert.Equal(t, ok, true)
 
 				str, ok, err := AutoWithOptionRecursive(Node, OptTagKey([]string{"json"}))
+				assert.IsType(t, &SliceReflect{}, str)
+
+				assert.NoError(t, err)
+				assert.Equal(t, ok, true)
+
+				return str
+
+			}(),
+		},
+		{
+			name:     "registered fail",
+			settable: false,
+			value:    func() (result []encoding.TextUnmarshaler) { return }(),
+			bind: func() Bind {
+
+				Node, ok := node.NewAuto(reflect.TypeOf([]encoding.TextUnmarshaler{}))
+				assert.Equal(t, ok, true)
+
+				str, ok, err := AutoWithOptionRecursive(Node, OptTagKey([]string{"json"}))
+				assert.IsType(t, &Slice[encoding.TextUnmarshaler]{}, str)
+
+				assert.NoError(t, err)
+				assert.Equal(t, ok, true)
+
+				return str
+
+			}(),
+		},
+		{
+			name:     "unregistered fail",
+			settable: false,
+			value:    func() (result []json.Unmarshaler) { return }(),
+			bind: func() Bind {
+
+				Node, ok := node.NewAuto(reflect.TypeOf([]json.Unmarshaler{}))
+				assert.Equal(t, ok, true)
+
+				str, ok, err := AutoWithOptionRecursive(Node, OptTagKey([]string{"json"}))
+				assert.IsType(t, &SliceReflect{}, str)
+
 				assert.NoError(t, err)
 				assert.Equal(t, ok, true)
 

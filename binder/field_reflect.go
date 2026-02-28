@@ -52,10 +52,16 @@ func (this *FieldReflect) OptionRecursive(options ...node.Option) error {
 
 	return this.ComposeBind.OptionRecursive(options...)
 }
+
 func (this *FieldReflect) ValidateReflect(dest reflect.Value) (err error) {
 
 	ptr := this.nodeField.StructField(dest.Elem()).Addr().Interface()
-	return this.ComposeBind.Validate(ptr)
+	_ = ptr
+	val := this.nodeField.StructField(dest.Elem()).Interface()
+	return this.ComposeBind.Validate(val)
+
+	//ptr := this.nodeField.StructField(dest.Elem()).Addr().Interface()
+	//return this.ComposeBind.Validate(ptr)
 }
 
 func (this *FieldReflect) Set(dest any, value container.Get) (ok bool, err error) {

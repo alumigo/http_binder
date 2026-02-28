@@ -10,6 +10,6 @@ import (
 
 func Header[T any]() decoder.DecoderT[T] {
 
-	return function.OrPanic(NewBinderDefault[T](parameter.Header, decoder.NewHeader(), option.Conversion(conversion.Http()...)))
+	return function.OrPanic(NewBinderDefault[T](parameter.Header, decoder.NewHeader(), option.OptConversion(conversion.Http()...)))
 
 }

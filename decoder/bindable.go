@@ -32,7 +32,7 @@ package decoder
 //	var rVal reflect.Value
 //
 //	Type := reflect.TypeOf(val)
-//	if Type.Kind() == reflect.Pointer {
+//	if Type.ComposeTypeKind() == reflect.Pointer {
 //		rVal = reflect.New(Type.Elem())
 //
 //	} else {

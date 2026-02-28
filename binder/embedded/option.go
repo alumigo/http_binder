@@ -1,26 +1,11 @@
 package embedded
 
 import (
-	"github.com/aeralia/http_binder/binder/addressable"
 	"github.com/aeralia/reflection/node"
 	"github.com/aeralia/reflection/node/embedded"
 )
 
-type EmbeddedOption interface {
-	EmbeddedOption() []addressable.Option
-}
+func Option(node node.Node) error {
 
-func OptionFactory(a any) ([]addressable.Option, bool) {
-
-	v, ok := a.(EmbeddedOption)
-	if ok {
-		return v.EmbeddedOption(), true
-	}
-
-	return nil, false
-}
-
-func OptionResolver(node node.Node) error {
-
-	return embedded.OptionStructField(OptionFactory)(node)
+	return embedded.OptionType(OptionFactory)(node)
 }

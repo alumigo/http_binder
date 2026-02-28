@@ -49,8 +49,8 @@ func (this *InterfaceReflect) Validate(target any) error {
 		return nil
 	}
 
-	rv := reflect.ValueOf(target)
-	return this.validators.Validate(rv.Elem().Interface())
+	//rv := reflect.ValueOf(target)
+	return this.validators.Validate(target)
 }
 
 func (this *InterfaceReflect) AddConversions(conversions []conversion.Conversion) {

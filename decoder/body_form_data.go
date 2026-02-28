@@ -10,6 +10,6 @@ import (
 
 func BodyFormData[T any]() decoder.DecoderT[T] {
 
-	return function.OrPanic(NewBinderDefault[T](parameter.Body, decoder.NewUrlEncodedDefault(), option.Conversion(conversion.Http()...)))
+	return function.OrPanic(NewBinderDefault[T](parameter.Body, decoder.NewUrlEncodedDefault(), option.OptConversion(conversion.Http()...)))
 
 }

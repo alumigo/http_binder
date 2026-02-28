@@ -22,7 +22,7 @@ func ValidatorFactory(a any) ([]addressable.Validator, bool) {
 	return nil, false
 }
 
-func ValidatorResolver(n node.Node) error {
+func ValidatorStructFieldResolver(n node.Node) error {
 
 	return embedded.ResolverStructField(ValidatorFactory, func(field node.Node, t addressable.Validator) error {
 

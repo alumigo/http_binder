@@ -10,6 +10,6 @@ import (
 
 func Query[T any]() decoder.DecoderT[T] {
 
-	return function.OrPanic(NewBinderDefault[T](parameter.Query, decoder.NewQueryDefault(), option.Conversion(conversion.Http()...)))
+	return function.OrPanic(NewBinderDefault[T](parameter.Query, decoder.NewQueryDefault(), option.OptConversion(conversion.Http()...)))
 
 }

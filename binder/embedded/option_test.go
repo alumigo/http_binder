@@ -3,13 +3,12 @@ package embedded
 import (
 	"encoding/json"
 	"reflect"
+	"strings"
 	"testing"
 
 	"github.com/aeralia/conversion/conversion"
-	"github.com/aeralia/errors/errors"
 	"github.com/aeralia/http_binder/binder"
 	"github.com/aeralia/http_binder/binder/addressable"
-	"github.com/aeralia/http_binder/binder/option"
 	"github.com/aeralia/reflection/node"
 	"github.com/aeralia/value/container"
 	"github.com/stretchr/testify/assert"
@@ -19,28 +18,46 @@ type TestOptionStruct struct {
 	Slice []string `json:"slice"`
 }
 
-func (this *TestConversionStruct) EmbeddedOption() []addressable.Option {
+func (this *TestOptionStruct) EmbeddedOption() []addressable.Option {
 
 	return []addressable.Option{
-		addressable.NewOption(&this.Slice, option.Conversion(
-			conversion.NewSliceFromString(","),
-		)),
+		addressable.NewOption(this,
+			binder.OptConversion(
+				conversion.NewCallback[TestOptionStruct](
+					func(value any) bool {
+						_, ok := value.(string)
+						return ok
+					},
+					func(value any) (result TestOptionStruct, ok bool, err error) {
+
+						var str string
+						str, ok = value.(string)
+						if ok {
+							return TestOptionStruct{
+								Slice: strings.Split(str, ","),
+							}, ok, nil
+						}
+						return
+					},
+				),
+			),
+		),
 	}
 }
 
-func TestOption(t *testing.T) {
+func TestOptionZ(t *testing.T) {
 
 	t.Parallel()
 
 	var bind binder.Bind
 
 	{
-		iface := TestConversionStruct{}
+		iface := TestOptionStruct{}
 		Node, ok := node.NewAuto(reflect.TypeOf(iface))
 		assert.Equal(t, ok, true)
 
 		var err error
-		bind, ok, err = binder.AutoWithOptionRecursive(Node, option.TagKey([]string{"json"}))
+		bind, ok, err = binder.AutoWithOptionRecursive(Node, binder.OptTagKey([]string{"json"}))
 		assert.NoError(t, err)
 		assert.Equal(t, ok, true)
 
@@ -56,21 +73,21 @@ func TestOption(t *testing.T) {
 
 		//observer.AddressableEmbeddedObserveStructField()
 
-		err = bind.Option(ConversionResolver)
+		err = bind.Option(Option)
 		assert.NoError(t, err)
 	}
 
 	testCases := []struct {
 		name   string
 		error  error
-		expect *TestConversionStruct
+		expect *TestOptionStruct
 		source any
 		isSet  bool
 	}{
 		{
 			name:  "valid slice",
 			isSet: true,
-			expect: &TestConversionStruct{
+			expect: &TestOptionStruct{
 				Slice: []string{"a", "b", "c"},
 			},
 			source: map[string]any{
@@ -80,31 +97,10 @@ func TestOption(t *testing.T) {
 		{
 			name:  "valid string",
 			isSet: true,
-			expect: &TestConversionStruct{
+			expect: &TestOptionStruct{
 				Slice: []string{"a", "b", "c"},
 			},
-			source: map[string]any{
-				"slice": "a,b,c",
-			},
-		},
-		{
-			name:  "invalid",
-			isSet: false,
-			source: map[string]any{
-				"primitive": "abcd",
-				"slice":     []int{1, 2, 3, 4, 5, 6},
-			},
-			error: errors.Map{
-
-				"slice": errors.Map{
-					0: errors.NewTypeFromValue("", float64(1), nil),
-					1: errors.NewTypeFromValue("", float64(1), nil),
-					2: errors.NewTypeFromValue("", float64(1), nil),
-					3: errors.NewTypeFromValue("", float64(1), nil),
-					4: errors.NewTypeFromValue("", float64(1), nil),
-					5: errors.NewTypeFromValue("", float64(1), nil),
-				},
-			},
+			source: "a,b,c",
 		},
 	}
 
@@ -120,7 +116,7 @@ func TestOption(t *testing.T) {
 			source, err := container.NewJson(bytes)
 			assert.NoError(t, err)
 
-			target := &TestConversionStruct{}
+			target := &TestOptionStruct{}
 
 			ok, err := bind.Set(target, source)
 

@@ -30,9 +30,9 @@ func NewBinderDefault[T any](
 	return NewBinder[T](
 		decoder,
 		append(options,
-			//[]embedded.Resolver{
-			embedded.ConversionResolver,
-			embedded.ValidatorResolver,
+			//[]embedded.Schema{
+			embedded.ConversionStructField,
+			embedded.ValidatorStructFieldResolver,
 			//},
 		),
 	)
@@ -42,7 +42,7 @@ func NewBinderDefault[T any](
 func NewBinder[T any](
 	decoder decoder.DecoderT[func(accessor.MapGetValue) error],
 	options []node.Option,
-	// optionResolvers []embedded.Resolver,
+	// optionResolvers []embedded.Schema,
 ) (*Binder[T], error) {
 
 	var t T

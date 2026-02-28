@@ -7,7 +7,6 @@ import (
 	"time"
 
 	"github.com/aeralia/conversion/conversion"
-	"github.com/aeralia/http_binder/binder/option"
 	"github.com/aeralia/reflection/node"
 	"github.com/aeralia/value/container"
 	"github.com/stretchr/testify/assert"
@@ -203,7 +202,7 @@ func init() {
 	RegisterFactory(NewSlice[StructSubRegisteredTest])
 }
 
-func TestStructVsNativeJson(t *testing.T) {
+func TestAllVsNativeJson(t *testing.T) {
 
 	t.Parallel()
 
@@ -226,7 +225,7 @@ func TestStructVsNativeJson(t *testing.T) {
 				Node, ok := node.NewStruct(reflect.TypeOf(StructRegisteredTest{}))
 				assert.Equal(t, ok, true)
 
-				str, ok, err := AutoWithOptionRecursive(Node, option.TagKey([]string{"json"}))
+				str, ok, err := AutoWithOptionRecursive(Node, OptTagKey([]string{"json"}))
 				assert.NoError(t, err)
 				assert.Equal(t, ok, true)
 
@@ -258,7 +257,7 @@ func TestStructVsNativeJson(t *testing.T) {
 				Node, ok := node.NewStruct(reflect.TypeOf(StructTest{}))
 				assert.Equal(t, ok, true)
 
-				str, ok, err := AutoWithOptionRecursive(Node, option.TagKey([]string{"json"}))
+				str, ok, err := AutoWithOptionRecursive(Node, OptTagKey([]string{"json"}))
 				assert.NoError(t, err)
 				assert.Equal(t, ok, true)
 

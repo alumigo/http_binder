@@ -276,14 +276,20 @@ func (this *StructReflect) SetIterator(target reflect.Value, value container.Get
 
 		if !ok {
 
-			// validate zero value if no value is provided
-			if field.ValidatorLength() > 0 {
-				err = field.ValidateReflect(target)
-				if err != nil {
-					//errs = append(errs, errors2.NewWithKey(tag, err))
-					errs[tag] = err
-				}
+			err = field.ValidateReflect(target)
+			if err != nil {
+				//errs = append(errs, errors2.NewWithKey(tag, err))
+				errs[tag] = err
 			}
+
+			//// validate zero value if no value is provided
+			//if field.ValidatorLength() > 0 {
+			//	err = field.ValidateReflect(target)
+			//	if err != nil {
+			//		//errs = append(errs, errors2.NewWithKey(tag, err))
+			//		errs[tag] = err
+			//	}
+			//}
 
 			continue
 		}
@@ -303,7 +309,9 @@ func (this *StructReflect) SetIterator(target reflect.Value, value container.Get
 		//return false, errors2.NewErrors(errs)
 	}
 
-	return oks, nil
+	err := this.ValidateReflectValue(target.Elem())
+
+	return oks && err == nil, err
 }
 
 func (this *StructReflect) SetConverted(rv reflect.Value, value container.Get) (bool, error) {
@@ -361,10 +369,14 @@ func (this *StructReflect) SetReflect(rv reflect.Value, value container.Get) (bo
 
 func (this *StructReflect) Validate(target any) error {
 
+	return this.validators.Validate(target)
+}
+
+func (this *StructReflect) ValidateReflectValue(rv reflect.Value) error {
+
 	if len(this.validators) == 0 {
 		return nil
 	}
 
-	rv := reflect.ValueOf(target)
-	return this.validators.Validate(rv.Elem().Interface())
+	return this.validators.Validate(rv.Interface())
 }

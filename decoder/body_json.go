@@ -10,6 +10,6 @@ import (
 
 func BodyJson[T any]() decoder.DecoderT[T] {
 
-	return function.OrPanic(NewBinderDefault[T](parameter.Body, decoder.NewJson(), option.Conversion(conversion_type.Json()...)))
+	return function.OrPanic(NewBinderDefault[T](parameter.Body, decoder.NewJson(), option.OptConversion(conversion_type.Json()...)))
 
 }
