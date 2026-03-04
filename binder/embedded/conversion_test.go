@@ -70,8 +70,6 @@ func TestConversion(t *testing.T) {
 		})
 		assert.NoError(t, err)
 
-		//observer.AddressableEmbeddedObserveStructField()
-
 		err = bind.Option(Conversion)
 		assert.NoError(t, err)
 	}

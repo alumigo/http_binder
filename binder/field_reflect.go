@@ -34,10 +34,6 @@ func (this *FieldReflect) SetReflect(dest reflect.Value, value container.Get) (o
 	return this.ComposeBind.Set(ptr, value)
 }
 
-// func (this *FieldReflect) Schema() schema.Schema {
-//
-//		return this.ComposeBind.Schema()
-//	}
 func (this *FieldReflect) Option(options ...node.Option) error {
 
 	return this.ComposeBind.Option(options...)
@@ -60,8 +56,6 @@ func (this *FieldReflect) ValidateReflect(dest reflect.Value) (err error) {
 	val := this.nodeField.StructField(dest.Elem()).Interface()
 	return this.ComposeBind.Validate(val)
 
-	//ptr := this.nodeField.StructField(dest.Elem()).Addr().Interface()
-	//return this.ComposeBind.Validate(ptr)
 }
 
 func (this *FieldReflect) Set(dest any, value container.Get) (ok bool, err error) {

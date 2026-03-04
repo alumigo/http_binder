@@ -33,11 +33,6 @@ func (this *TestValidatorStructFieldStruct) EmbeddedValidator() []addressable.Va
 			validator.NewSliceItem[[]int](validator.NewMinimum(0, true)),
 			validator.NewSliceLength[[]int](validator.NewMaximum(5, true)),
 		),
-
-		//NewValidator(&this.Map,
-		//	validator.NewSliceItem[int](validator.NewMinimum(0, true)),
-		//	validator.NewSliceLength[int](validator.NewMaximum(5, true)),
-		//),
 	}
 }
 
@@ -66,8 +61,6 @@ func TestValidatorStructField(t *testing.T) {
 			return nil
 		})
 		assert.NoError(t, err)
-
-		//observer.AddressableEmbeddedObserveStructField()
 
 		err = bind.Option(ValidatorStructFieldResolver)
 		assert.NoError(t, err)

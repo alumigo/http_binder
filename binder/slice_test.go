@@ -76,9 +76,7 @@ func TestSlice(t *testing.T) {
 			name:     "invalid json",
 			isSet:    false,
 			instance: &TestSliceType{},
-			expect:   &TestSliceType{
-				//&frozenTime,
-			},
+			expect:   &TestSliceType{},
 			settable: true,
 			bindFn: func(binder *Slice[TestSliceType, encoding.TextUnmarshaler]) {
 
@@ -101,33 +99,7 @@ func TestSlice(t *testing.T) {
 				return result
 			}(),
 		},
-		//{
-		//	name:     "empty",
-		//	isSet:    false,
-		//	instance: &TestSliceType{},
-		//	expect:   &TestSliceType{},
-		//	settable: true,
-		//	bindFn: func(binder *Slice[TestSliceType, encoding.TextUnmarshaler]) {
-		//
-		//		_ = binder.OptionRecursive(func(node node.Node) error {
-		//			b := node.(Bind)
-		//			b.AddConversions([]conversion.Conversion{
-		//				conversion.NewPointerDereference[time.Time](conversion.NewJsonUnmarshaler[*time.Time](function.New[time.Time]())),
-		//				conversion.NewJsonUnmarshaler[*time.Time](function.New[time.Time]()),
-		//			})
-		//			return nil
-		//		})
-		//	},
-		//	source: func() container.Get {
-		//
-		//		bytes, err := json.Marshal([]any{})
-		//		assert.NoError(t, err)
-		//
-		//		result, err := container.NewJson(bytes)
-		//		assert.NoError(t, err)
-		//		return result
-		//	}(),
-		//},
+
 		{
 			name:     "not settable",
 			isSet:    true,

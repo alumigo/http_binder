@@ -189,25 +189,10 @@ func TestArrayReflect(t *testing.T) {
 						return errors.New("intentional error")
 
 					}),
-					//validator.NewSliceLength[TestArrayReflectStruct](validator.NewMinimum[int](2, false)),
 				})
 			},
 			error: errors2.Errors{
 				errors.New("intentional error"),
-
-				//errors.NewValidator(
-				//	validator.NewSliceLength[TestArrayReflectStruct](validator.NewMinimum[int](2, false)),
-				//	TestArrayReflectStruct{
-				//		&frozenTime,
-				//	},
-				//	nil,
-				//	errors.NewValidator(
-				//		validator.NewMinimum[int](2, false),
-				//		1,
-				//		nil,
-				//		nil,
-				//	),
-				//),
 			},
 			source: func() container.Get {
 

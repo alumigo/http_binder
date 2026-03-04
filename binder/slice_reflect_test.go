@@ -21,18 +21,6 @@ type TestSliceReflectStruct []json.Unmarshaler
 
 func TestSliceReflect(t *testing.T) {
 
-	//var T TestSliceReflectStruct
-	//var S []json.Unmarshaler
-
-	// ToS
-	//func(TestSliceReflectStruct) {}(S)
-	//func([]json.Unmarshaler) {}(T)
-	//_, ToS := T.([]json.Unmarshaler)
-	//_, SoT := S.(TestSliceReflectStruct)
-	//
-	//_ = ToS
-	//_ = SoT
-
 	frozenTime := time.Date(2020, time.January, 1, 2, 3, 4, 0, time.UTC)
 
 	t.Parallel()
@@ -82,9 +70,7 @@ func TestSliceReflect(t *testing.T) {
 			name:     "invalid json",
 			isSet:    false,
 			instance: &TestSliceReflectStruct{},
-			expect:   &TestSliceReflectStruct{
-				//&frozenTime,
-			},
+			expect:   &TestSliceReflectStruct{},
 			settable: true,
 			bindFn: func(binder *SliceReflect) {
 

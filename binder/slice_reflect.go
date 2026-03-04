@@ -8,7 +8,6 @@ import (
 	"github.com/aeralia/errors/errors"
 	"github.com/aeralia/reflection/node"
 	"github.com/aeralia/value/container"
-	//"github.com/aeralia/value/schema"
 )
 
 type SliceReflect struct {
@@ -93,10 +92,9 @@ func (this *SliceReflect) SetIterator(dest reflect.Value, value container.Get) (
 
 	sourceKeyValue.Iterate(func(k any, v any) bool {
 
-		//var i int
 		i, ok := k.(int)
 		if !ok {
-			//closureArg.errs = append(closureArg.errs, errors.NewWithKey(k, errors.NewTypeFromValue(i, k, nil)))
+
 			closureArg.errs[k] = errors.NewTypeFromValue(i, k, nil)
 			return true
 		}
@@ -108,7 +106,6 @@ func (this *SliceReflect) SetIterator(dest reflect.Value, value container.Get) (
 			return true
 		}
 
-		//var val any
 		var err error
 		exists := targetLen > i
 		if exists {

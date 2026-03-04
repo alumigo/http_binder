@@ -70,9 +70,7 @@ func TestMapReflect(t *testing.T) {
 			name:     "invalid json",
 			isSet:    false,
 			instance: &TestMapReflectType{},
-			expect:   &TestMapReflectType{
-				//&frozenTime,
-			},
+			expect:   &TestMapReflectType{},
 			settable: true,
 			bindFn: func(binder *MapReflect) {
 

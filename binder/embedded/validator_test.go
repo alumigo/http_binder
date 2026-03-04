@@ -69,8 +69,6 @@ func TestValidator(t *testing.T) {
 		})
 		assert.NoError(t, err)
 
-		//observer.AddressableEmbeddedObserveStructField()
-
 		err = bind.Option(ValidatorResolver)
 		assert.NoError(t, err)
 	}

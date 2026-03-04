@@ -72,8 +72,6 @@ func TestOptionZ(t *testing.T) {
 		})
 		assert.NoError(t, err)
 
-		//observer.AddressableEmbeddedObserveStructField()
-
 		err = bind.Option(Option)
 		assert.NoError(t, err)
 	}

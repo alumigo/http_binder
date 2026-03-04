@@ -15,7 +15,6 @@ type PointerReflect struct {
 
 	validators
 	conversions
-	//ComposeBase
 	ComposeExecution
 }
 
@@ -151,14 +150,3 @@ func (this *PointerReflect) IsSettable(value any) (ok bool) {
 	return reflect.TypeOf(value) == reflect.PointerTo(this.Pointer.Type())
 
 }
-
-//func (this *PointerReflect) Schema() schema.Schema {
-//
-//	return schema.Schema{}
-//
-//	//s := this.item.Schema()
-//	//s.Pointer = true
-//	//s.Metadata = append(s.Metadata, this.SchemaMetadata()...)
-//	//
-//	//return s
-//}

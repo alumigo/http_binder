@@ -109,11 +109,6 @@ var testBasic = func() []byte {
 	return result
 }()
 
-//type PairTest struct {
-//	Expect string
-//	Actual string
-//}
-
 type StructRegisteredTest struct {
 	String string `json:"string"`
 	StructAnonymouseRegisteredTest

@@ -3,7 +3,6 @@ package binder
 import (
 	"github.com/aeralia/reflection/node"
 	"github.com/aeralia/value/container"
-	//"github.com/aeralia/value/schema"
 )
 
 type Pointer[T any] struct {
@@ -12,10 +11,7 @@ type Pointer[T any] struct {
 
 	validatorsT[*T]
 	conversionsT[*T]
-	//ComposeBaseT[*T]
 
-	//validator.ValidatorsT[*T]
-	//conversion.ConversionsT[*T]
 	ComposeIsSettableType[*T]
 	ComposeExecution
 }
@@ -133,14 +129,3 @@ func (this *Pointer[T]) Set(rv any, value container.Get) (bool, error) {
 
 	return this.SetT(rv.(**T), value)
 }
-
-//func (this *Pointer[T]) Schema() schema.Schema {
-//
-//	return schema.Schema{}
-//
-//	//s := this.item.Schema()
-//	//s.Pointer = true
-//	//s.Metadata = append(s.Metadata, this.SchemaMetadata()...)
-//	//
-//	//return s
-//}

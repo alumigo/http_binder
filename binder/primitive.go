@@ -11,12 +11,9 @@ import (
 type Primitive[T number.Number | bool | string | rune] struct {
 	*node.Primitive[T]
 
-	//ComposeBaseT[T]
 	validatorsT[T]
 	conversionsT[T]
 
-	//validator.ValidatorsT[T]
-	//conversion.ConversionsT[T]
 	ComposeIsSettableType[T]
 	ComposeExecution
 }

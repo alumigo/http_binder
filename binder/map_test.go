@@ -22,22 +22,6 @@ type TestMapType map[string]encoding.TextUnmarshaler
 
 func init() {
 
-	//var T TestMapType
-	//var T2 map[string]encoding.TextUnmarshaler
-	//_, ok := any(T).(map[string]encoding.TextUnmarshaler)
-	//_, ok1 := any(T2).(TestMapType)
-	//_ = ok
-	//_ = ok1
-	//_ = T
-	//_ = T2
-	//
-	//func(TestMapType) {
-	//
-	//}(T2)
-	//func(map[string]encoding.TextUnmarshaler) {
-	//
-	//}(T)
-
 	RegisterFactory(NewMap[TestMapType, string, encoding.TextUnmarshaler])
 }
 
@@ -92,9 +76,7 @@ func TestMap(t *testing.T) {
 			name:     "invalid json",
 			isSet:    false,
 			instance: &TestMapType{},
-			expect:   &TestMapType{
-				//&frozenTime,
-			},
+			expect:   &TestMapType{},
 			settable: true,
 			bindFn: func(binder *Map[TestMapType, string, encoding.TextUnmarshaler]) {
 

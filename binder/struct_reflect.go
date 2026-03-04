@@ -15,15 +15,11 @@ import (
 type StructReflect struct {
 	node.StructNode
 
-	//validators  validator.Validators
-	//conversions conversion.Conversions
-	//ComposeBase
 	validators
 	conversions
 
 	fields       []Field
 	publicFields []Field
-	//keys         [][]string
 
 	ComposeExecution
 }
@@ -63,55 +59,13 @@ func NewStructReflect(n node.Node) (Bind, bool, error) {
 		return nil
 	})
 
-	//result.keys = make([][]string, len(result.fields))
-
 	return result, true, nil
 }
-
-//func (this *StructReflect) OptionRecursive(visitor node.Option) (err error) {
-//
-//	err = visitor(this)
-//	if err != nil {
-//		return err
-//	}
-//
-//	for _, field := range this.fields {
-//		err = visitor(field)
-//		if err != nil {
-//			return err
-//		}
-//	}
-//
-//	return nil
-//
-//}
 
 func (this *StructReflect) Option(visitors ...node.Option) error {
 
 	return node.Observers(visitors).Observe(this)
 
-	//err := node.Observers(options).Option(this)
-	//if err != nil {
-	//	return err
-	//}
-
-	//for i, field := range this.publicFields {
-	//
-	//	if field == nil {
-	//		continue
-	//	}
-	//
-	//	err = Options(options).Apply(this, &lo.Entry[int, Field]{
-	//		Key:   i,
-	//		Value: field,
-	//	})
-	//
-	//	if err != nil {
-	//		return err
-	//	}
-	//}
-
-	//return nil
 }
 
 func (this *StructReflect) OptionRecursive(options ...node.Option) error {
@@ -189,45 +143,6 @@ func (this *StructReflect) AddConversions(conversions []conversion.Conversion) {
 	this.conversions = slices.Clip(conversion.FilterType(this.conversions, this.Create()))
 }
 
-//func (this *StructReflect) SetFieldKey(key string, fieldIndex int) {
-//
-//	this.keys[key] = fieldIndex
-//
-//}
-//
-//func (this *StructReflect) GetFieldByKey(key string) (Field, bool) {
-//
-//	index, ok := this.keys[key]
-//	if !ok {
-//		return nil, false
-//	}
-//
-//	return this.fields[index], true
-//
-//}
-
-//func (this *StructReflect) SetFieldKey(index int, keys []string) {
-//
-//	if len(this.publicFields) < index || this.publicFields[index] == nil {
-//		panic(errors2.NewArgument(fmt.Sprintf("no public field at index %d", index), nil))
-//	}
-//
-//	//_, ok := this.publicFields[index]
-//	//if !ok {
-//	//	// TODO FIX PANIC
-//	//	panic(errors2.NewArgument(fmt.Sprintf("no public field at index %d", index)))
-//	//}
-//
-//	this.keys[index] = slices.Clip(append(this.keys[index], keys...))
-//
-//}
-
-//func (this *StructReflect) GetFieldKey() [][]string {
-//
-//	return this.keys
-//
-//}
-
 func (this *StructReflect) IsSettable(value any) bool {
 
 	return PointerTo(this.Type(), value)
@@ -261,7 +176,7 @@ func (this *StructReflect) SetIterator(target reflect.Value, value container.Get
 			var item any
 			item, ok, err = sourceKeyValue.GetItem(tag)
 			if err != nil {
-				//errs = append(errs, errors2.NewWithKey(tag, err))
+
 				errs[tag] = err
 				break
 			}
@@ -280,25 +195,16 @@ func (this *StructReflect) SetIterator(target reflect.Value, value container.Get
 
 			err = field.ValidateReflect(target)
 			if err != nil {
-				//errs = append(errs, errors2.NewWithKey(tag, err))
+
 				errs[tag] = err
 			}
-
-			//// validate zero value if no value is provided
-			//if field.ValidatorLength() > 0 {
-			//	err = field.ValidateReflect(target)
-			//	if err != nil {
-			//		//errs = append(errs, errors2.NewWithKey(tag, err))
-			//		errs[tag] = err
-			//	}
-			//}
 
 			continue
 		}
 
 		ok, err = field.SetReflect(target, result)
 		if err != nil {
-			//errs = append(errs, errors2.NewWithKey(tag, err))
+
 			errs[tag] = err
 			continue
 		}
@@ -308,7 +214,6 @@ func (this *StructReflect) SetIterator(target reflect.Value, value container.Get
 
 	if len(errs) > 0 {
 		return false, errs
-		//return false, errors2.NewErrors(errs)
 	}
 
 	err := this.ValidateReflectValue(target.Elem())
@@ -340,23 +245,6 @@ func (this *StructReflect) Set(target any, value container.Get) (bool, error) {
 	return this.SetReflect(reflect.ValueOf(target), value)
 
 }
-
-//func (this *StructReflect) Schema() schema.Schema {
-//
-//	//s := this.StructNode.Schema()
-//	//s.Fields = make(map[string]schema.Schema, len(this.publicFields))
-//	//
-//	//for i, keys := range this.keys {
-//	//	for _, key := range keys {
-//	//		s.Fields[key] = this.fields[i].Schema()
-//	//	}
-//	//}
-//	//s.Metadata = append(s.Metadata, this.SchemaMetadata()...)
-//	//
-//	//return s
-//
-//	return schema.Schema{}
-//}
 
 func (this *StructReflect) SetReflect(rv reflect.Value, value container.Get) (bool, error) {
 

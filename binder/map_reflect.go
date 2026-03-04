@@ -112,7 +112,6 @@ func (this *MapReflect) SetIteratorReflect(dest reflect.Value, source container.
 		{
 			ok, err = this.key.Set(key.Interface(), container.NewValue(k))
 			if err != nil {
-				//closureArg.errs = append(closureArg.errs, errors.NewWithKey(key, err))
 				closureArg.errs[key] = err
 				return true
 			}
@@ -137,7 +136,7 @@ func (this *MapReflect) SetIteratorReflect(dest reflect.Value, source container.
 
 			ok, err = this.item.Set(ptrValue.Interface(), value)
 			if err != nil {
-				//closureArg.errs = append(closureArg.errs, errors.NewWithKey(key, err))
+
 				closureArg.errs[key] = err
 				return true
 			}
@@ -152,7 +151,6 @@ func (this *MapReflect) SetIteratorReflect(dest reflect.Value, source container.
 	})
 
 	if len(closureArg.errs) > 0 {
-		//return false, errors.NewErrors(closureArg.errs)
 		return false, closureArg.errs
 	}
 
@@ -209,7 +207,6 @@ func (this *MapReflect) Validate(target any) error {
 		return nil
 	}
 
-	//rv := reflect.ValueOf(target)
 	return this.validators.Validate(target)
 }
 
@@ -217,19 +214,3 @@ func (this *MapReflect) IsSettable(value any) bool {
 
 	return PointerTo(this.Type(), value)
 }
-
-//func (this *MapReflect) Schema() schema.Schema {
-//
-//	//s := this.Map.Schema()
-//	//s.Metadata = append(s.Metadata, this.SchemaMetadata()...)
-//	//
-//	//element := this.item.Schema()
-//	//s.Element = &element
-//	//
-//	//key := this.key.Schema()
-//	//s.Key = &key
-//	//
-//	//return s
-//
-//	return schema.Schema{}
-//}

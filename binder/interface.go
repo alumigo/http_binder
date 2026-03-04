@@ -9,12 +9,9 @@ import (
 type Interface[T any] struct {
 	*node.Interface
 
-	//ComposeBaseT[T]
 	validatorsT[T]
 	conversionsT[T]
 
-	//validator.ValidatorsT[T]
-	//conversion.ConversionsT[T]
 	ComposeIsSettableType[T]
 	ComposeExecution
 }
@@ -48,23 +45,6 @@ func (this *Interface[T]) OptionRecursive(options ...node.Option) error {
 
 }
 
-//func (this *Interface[T]) AddConversions(conversions []conversion.Conversion) {
-//
-//	this.conversions.AddConversions(conversions)
-//
-//	return
-//}
-
-//func (this *Interface[T]) Validate(target any) error {
-//
-//	return this.ValidateT(target.(*T))
-//}
-//
-//func (this *Interface[T]) ValidateT(target *T) error {
-//
-//	return this.validators.ValidateT(*target)
-//}
-
 func (this *Interface[T]) ConcreteNode() node.Node {
 
 	return this
@@ -89,11 +69,6 @@ func (this *Interface[T]) SetT(rv *T, value container.Get) (bool, error) {
 
 	}
 
-	//err = this.validators.Validate(result)
-	//if err != nil {
-	//	return false, err
-	//}
-
 	return false, nil
 }
 
@@ -101,13 +76,3 @@ func (this *Interface[T]) Set(rv any, value container.Get) (bool, error) {
 
 	return this.SetT(rv.(*T), value)
 }
-
-//func (this *Interface[T]) Schema() schema.Schema {
-//
-//	//s := this.Interface.Schema()
-//	//s.Metadata = append(s.Metadata, this.SchemaMetadata()...)
-//	//
-//	//return s
-//
-//	return schema.Schema{}
-//}

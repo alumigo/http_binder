@@ -8,14 +8,12 @@ import (
 	"github.com/aeralia/errors/errors"
 	"github.com/aeralia/reflection/node"
 	"github.com/aeralia/value/container"
-	//"github.com/aeralia/value/schema"
 )
 
 type ArrayReflect struct {
 	*node.Array
 	item Bind
 
-	//ComposeBase
 	validators
 	conversions
 
@@ -93,10 +91,8 @@ func (this *ArrayReflect) SetIterator(dest reflect.Value, value container.Get) (
 
 	sourceKeyValue.Iterate(func(k any, v any) bool {
 
-		//var i int
 		i, ok := k.(int)
 		if !ok {
-			//closureArg.errs = append(closureArg.errs, errors.NewWithKey(k, errors.NewTypeFromValue(i, k, nil)))
 			closureArg.errs[k] = errors.NewTypeFromValue(i, k, nil)
 			return true
 		}
@@ -194,16 +190,3 @@ func (this *ArrayReflect) Validate(target any) error {
 	rv := reflect.ValueOf(target)
 	return this.validators.Validate(rv.Elem().Interface())
 }
-
-//func (this *ArrayReflect) Schema() schema.Schema {
-//
-//	//s := this.Array.Schema()
-//	//s.Metadata = append(s.Metadata, this.SchemaMetadata()...)
-//	//
-//	//element := this.item.Schema()
-//	//s.Element = &element
-//	//
-//	//return s
-//
-//	return schema.Schema{}
-//}

@@ -24,14 +24,3 @@ func NewConversion[T any](field *T, conversions ...conversion.ConversionT[T]) *C
 
 	return result
 }
-
-//func (this *ConversionStd[T]) Apply(n node.Node) error {
-//
-//	bind, ok := n.(binder.Bind)
-//	if ok {
-//
-//		return bind.Option(option.Conversion(this.Conversions()...))
-//	}
-//
-//	return nil
-//}

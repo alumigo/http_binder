@@ -14,7 +14,6 @@ import (
 type InterfaceReflect struct {
 	*node.Interface
 
-	//ComposeBase
 	validators
 	conversions
 
@@ -52,7 +51,6 @@ func (this *InterfaceReflect) Validate(target any) error {
 		return nil
 	}
 
-	//rv := reflect.ValueOf(target)
 	return this.validators.Validate(target)
 }
 
@@ -61,13 +59,6 @@ func (this *InterfaceReflect) AddConversions(conversions []conversion.Conversion
 	this.conversions.AddConversions(conversions)
 	this.conversions = slices.Clip(arrutil.Filter(this.conversions, func(v conversion.Conversion) bool {
 
-		//target := v.Target()
-		//tt := v.TargetType()
-		//_ = tt
-		//_ = target
-		//abc := reflect.New(tt)
-		//_ = abc
-		//return this.Interface.Implement(reflect.TypeOf(target))
 		return this.Interface.Implement(v.TargetType())
 	}))
 }
@@ -108,13 +99,3 @@ func (this *InterfaceReflect) ConcreteNode() node.Node {
 
 	return this
 }
-
-//func (this *InterfaceReflect) Schema() schema.Schema {
-//
-//	//s := this.Interface.Schema()
-//	//s.Metadata = append(s.Metadata, this.SchemaMetadata()...)
-//	//
-//	//return s
-//
-//	return schema.Schema{}
-//}

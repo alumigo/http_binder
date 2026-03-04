@@ -34,10 +34,7 @@ func OptTagKey(tags []string) node.Option {
 				return input.Name, true
 			})
 
-			//bind.(StructBind).SetFieldKey(i, result)
-			//for _, v := range result {
 			field.SetNames(result)
-			//}
 		}
 
 		return nil

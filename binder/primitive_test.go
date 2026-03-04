@@ -338,61 +338,6 @@ func TestPrimitive(t *testing.T) {
 				return result
 			}(),
 		},
-		//{
-		//	name:     "converted",
-		//	isSet:    true,
-		//	instance: &TestSliceType{},
-		//	expect: &TestSliceType{
-		//		&frozenTime,
-		//	},
-		//	settable: true,
-		//	bindFn: func(binder *Primitive[T]) {
-		//
-		//		_ = binder.OptionRecursive(func(node node.Node) error {
-		//			b := node.(Bind)
-		//			b.AddConversions([]conversion.Conversion{
-		//				conversion.NewPointerDereference[time.Time](conversion.NewJsonUnmarshaler[*time.Time](function.New[time.Time]())),
-		//				conversion.NewJsonUnmarshaler[*time.Time](function.New[time.Time]()),
-		//			})
-		//			b.AddConversions([]conversion.Conversion{
-		//				conversion.NewCallback[TestSliceType](
-		//					func(value any) bool {
-		//
-		//						_, ok := value.(string)
-		//						return ok
-		//					},
-		//					func(value any) (TestSliceType, bool, error) {
-		//						_, ok := value.(string)
-		//						if !ok {
-		//							return TestSliceType{}, false, nil
-		//						}
-		//
-		//						times := TestSliceType{}
-		//						for _, part := range strings.Split(value.(string), ",") {
-		//							result, err := time.Parse(time.RFC3339, part)
-		//							if err != nil {
-		//								return nil, false, err
-		//							}
-		//							times = append(times, &result)
-		//						}
-		//
-		//						return times, true, nil
-		//					},
-		//				),
-		//			})
-		//			return nil
-		//		})
-		//	},
-		//	source: func() container.Get {
-		//
-		//		bytes, err := json.Marshal(frozenTime.Format(time.RFC3339))
-		//		assert.NoError(t, err)
-		//
-		//		result, err := container.NewJson(bytes)
-		//		assert.NoError(t, err)
-		//		return result
-		//	}(),
-		//},
 	}
 
 	for _, testCase := range testCases {

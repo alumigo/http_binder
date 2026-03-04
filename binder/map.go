@@ -4,15 +4,12 @@ import (
 	"github.com/aeralia/errors/errors"
 	"github.com/aeralia/reflection/node"
 	"github.com/aeralia/value/container"
-	//"github.com/aeralia/value/schema"
 )
 
 type Map[M ~map[K]V, K comparable, V any] struct {
 	*node.Map
 	key  BindT[K]
 	item BindT[V]
-
-	//ComposeBaseT[map[K]V]
 
 	validatorsT[map[K]V]
 	conversionsT[map[K]V]
@@ -105,14 +102,6 @@ func (this *Map[M, K, V]) SetConverted(target *M, v container.Get) (ok bool, err
 	}
 	if ok {
 
-		//if this.convertedValidator != nil {
-		//
-		//	err = this.convertedValidator.ValidateT(result)
-		//	if err != nil {
-		//		return false, err
-		//	}
-		//}
-
 		*target = result
 
 		return true, nil
@@ -150,7 +139,6 @@ func (this *Map[M, K, V]) SetIterator(target *M, source container.Get) (bool, er
 
 		ok, err := this.key.Set(&key, container.NewValue(k))
 		if err != nil {
-			//closureArg.errs = append(closureArg.errs, errors.NewWithKey(key, err))
 			closureArg.errs[key] = err
 			return true
 		}
@@ -169,7 +157,6 @@ func (this *Map[M, K, V]) SetIterator(target *M, source container.Get) (bool, er
 
 		ok, err = this.item.Set(&val, value)
 		if err != nil {
-			//closureArg.errs = append(closureArg.errs, errors.NewWithKey(key, err))
 			closureArg.errs[key] = err
 			return true
 		}
@@ -177,13 +164,12 @@ func (this *Map[M, K, V]) SetIterator(target *M, source container.Get) (bool, er
 			return true
 		}
 
-		//closureArg.settable = true
 		closureArg.values[key] = val
 		return true
 	})
 
 	if len(closureArg.errs) > 0 {
-		//return false, errors.NewErrors(closureArg.errs)
+
 		return false, closureArg.errs
 	}
 
@@ -225,19 +211,3 @@ func (this *Map[M, K, V]) IsSettable(value any) bool {
 
 	return PointerTo(this.Type(), value)
 }
-
-//func (this *Map[K, V]) Schema() schema.Schema {
-//	//
-//	//s := this.Map.Schema()
-//	//s.Metadata = append(s.Metadata, this.SchemaMetadata()...)
-//	//
-//	//element := this.item.Schema()
-//	//s.Element = &element
-//	//
-//	//key := this.key.Schema()
-//	//s.Key = &key
-//	//
-//	//return s
-//
-//	return schema.Schema{}
-//}

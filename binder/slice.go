@@ -13,7 +13,6 @@ type Slice[S ~[]E, E any] struct {
 	*node.Slice
 	item BindT[E]
 
-	//ComposeBaseT[[]E]
 	validatorsT[[]E]
 	conversionsT[[]E]
 
@@ -31,9 +30,6 @@ func NewSlice[S ~[]E, E any](n node.Node) (Bind, bool, error) {
 	if !ok1 || err != nil {
 		return nil, ok1, err
 	}
-
-	//var A E
-	//_ = A
 
 	assert, ok := element.(BindT[E])
 	if !ok {
@@ -124,9 +120,7 @@ func (this *Slice[S, E]) SetIterator(target *[]E, source container.Get) (bool, e
 
 		i, ok := k.(int)
 		if !ok {
-			//closureArg.errs = append(closureArg.errs,
-			//	errors.NewWithKey(k, errors.NewTypeFromValue(i, k, nil)),
-			//)
+
 			closureArg.errs[k] = errors2.NewInvalidKey(errors.NewTypeFromValue(i, k, nil))
 			return true
 		}
@@ -148,7 +142,7 @@ func (this *Slice[S, E]) SetIterator(target *[]E, source container.Get) (bool, e
 		var err error
 		ok, err = this.item.SetT(&val, item)
 		if err != nil {
-			//closureArg.errs = append(closureArg.errs, errors.NewWithKey(i, err))
+
 			closureArg.errs[k] = err
 
 			return true
@@ -170,7 +164,6 @@ func (this *Slice[S, E]) SetIterator(target *[]E, source container.Get) (bool, e
 
 	if len(closureArg.errs) > 0 {
 
-		//return false, errors.NewErrors(closureArg.errs)
 		return false, closureArg.errs
 	}
 
@@ -179,14 +172,11 @@ func (this *Slice[S, E]) SetIterator(target *[]E, source container.Get) (bool, e
 		return false, err
 	}
 
-	//if currentLength != len(closureArg.values) {
 	if closureArg.isSet {
 		*target = closureArg.values
 	}
 	return closureArg.isSet, nil
-	//}
 
-	//return false, nil
 }
 
 func (this *Slice[S, E]) SetConverted(target *[]E, v container.Get) (ok bool, err error) {
@@ -213,16 +203,3 @@ func (this *Slice[S, E]) SetConverted(target *[]E, v container.Get) (ok bool, er
 
 	return true, nil
 }
-
-//func (this *Slice[T]) Schema() schema.Schema {
-//
-//	//s := this.Slice.Schema()
-//	//s.Metadata = append(s.Metadata, this.SchemaMetadata()...)
-//	//
-//	//element := this.item.Schema()
-//	//s.Element = &element
-//	//
-//	//return s
-//
-//	return schema.Schema{}
-//}

@@ -8,7 +8,6 @@ import (
 type Validator interface {
 	addressable.Addressable
 	Validators() []validator.Validator
-	//Apply(bind node.Node) error
 }
 
 type ValidatorStd[T any] struct {
@@ -28,13 +27,3 @@ func NewValidator[T any](
 
 	return result
 }
-
-//func (this *ValidatorStd[T]) Apply(n node.Node) error {
-//
-//	bind, ok := n.(binder.Bind)
-//	if ok {
-//		return bind.Option(option.Validator(this.Validators()...))
-//	}
-//
-//	return nil
-//}

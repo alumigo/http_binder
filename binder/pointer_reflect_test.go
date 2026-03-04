@@ -59,33 +59,6 @@ func TestPointerReflect(t *testing.T) {
 				return result
 			}(),
 		},
-		//{
-		//	name:     "invalid json",
-		//	isSet:    false,
-		//	instance: lo.ToPtr(new(json.Unmarshaler)),
-		//	expect:   &frozenTime,
-		//	settable: true,
-		//	bindFn: func(binder *Pointer[json.Unmarshaler]) {
-		//
-		//		_ = binder.OptionRecursive(func(node node.Node) error {
-		//			b := node.(Bind)
-		//			b.AddConversions([]conversion.Conversion{
-		//				conversion.NewPointerDereference[time.Time](conversion.NewJsonUnmarshaler[*time.Time](function.New[time.Time]())),
-		//				conversion.NewJsonUnmarshaler[*time.Time](function.New[time.Time]()),
-		//			})
-		//			return nil
-		//		})
-		//	},
-		//	source: func() container.Get {
-		//
-		//		bytes, err := json.Marshal(map[string]any{})
-		//		assert.NoError(t, err)
-		//
-		//		result, err := container.NewJson(bytes)
-		//		assert.NoError(t, err)
-		//		return result
-		//	}(),
-		//},
 		{
 			name:     "empty",
 			isSet:    false,
@@ -103,15 +76,6 @@ func TestPointerReflect(t *testing.T) {
 					return nil
 				})
 			},
-			//source: func() container.Get {
-			//
-			//	bytes, err := json.Marshal([]any{})
-			//	assert.NoError(t, err)
-			//
-			//	result, err := container.NewJson(bytes)
-			//	assert.NoError(t, err)
-			//	return result
-			//}(),
 		},
 		{
 			name:     "not settable",
