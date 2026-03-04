@@ -1,7 +1,6 @@
 package binder
 
 import (
-	"reflect"
 	"slices"
 
 	"github.com/aeralia/conversion/conversion"
@@ -52,8 +51,7 @@ func (this *Any) Validate(target any) error {
 		return nil
 	}
 
-	rv := reflect.ValueOf(target)
-	return this.validators.Validate(rv.Elem().Interface())
+	return this.validators.Validate(target)
 }
 
 func (this *Any) AddConversions(conversions []conversion.Conversion) {
@@ -74,7 +72,7 @@ func (this *Any) SetT(rv *any, value container.Get) (bool, error) {
 		result = converted
 	}
 
-	err = this.validators.Validate(result)
+	err = this.Validate(result)
 	if err != nil {
 		return false, err
 	}
