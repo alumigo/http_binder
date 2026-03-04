@@ -13,7 +13,9 @@ type PointerReflect struct {
 	*node.Pointer
 	item Bind
 
-	ComposeBase
+	validators
+	conversions
+	//ComposeBase
 	ComposeExecution
 }
 

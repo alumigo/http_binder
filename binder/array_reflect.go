@@ -15,7 +15,10 @@ type ArrayReflect struct {
 	*node.Array
 	item Bind
 
-	ComposeBase
+	//ComposeBase
+	validators
+	conversions
+
 	ComposeExecution
 }
 
@@ -43,7 +46,7 @@ func NewArrayReflect(n node.Node) (Bind, bool, error) {
 func (this *ArrayReflect) AddConversions(conversions []conversion.Conversion) {
 
 	this.conversions.AddConversions(conversions)
-	this.conversions = slices.Clip(conversion.FilterType(this.conversions, this.Element().Create()))
+	this.conversions = slices.Clip(conversion.FilterType(this.conversions, this.Create()))
 }
 
 func (this *ArrayReflect) Option(options ...node.Option) error {
@@ -161,7 +164,7 @@ func (this *ArrayReflect) SetConverted(rv reflect.Value, value container.Get) (b
 		return false, err
 	}
 
-	rv.Set(reflect.ValueOf(result))
+	rv.Elem().Set(reflect.ValueOf(result))
 	return true, nil
 }
 

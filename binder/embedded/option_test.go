@@ -28,6 +28,7 @@ func (this *TestOptionStruct) EmbeddedOption() []addressable.Option {
 						_, ok := value.(string)
 						return ok
 					},
+					nil,
 					func(value any) (result TestOptionStruct, ok bool, err error) {
 
 						var str string

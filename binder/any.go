@@ -13,7 +13,9 @@ import (
 type Any struct {
 	*node.Any
 
-	ComposeBase
+	validators
+	conversions
+
 	ComposeIsSettableType[any]
 	ComposeExecution
 }
@@ -91,13 +93,3 @@ func (this *Any) ConcreteNode() node.Node {
 
 	return this
 }
-
-//func (this *Any) Schema() schema.Schema {
-//
-//	//s := this.Any.Schema()
-//	//s.Metadata = append(s.Metadata, this.SchemaMetadata()...)
-//	//
-//	//return s
-//
-//	return schema.Schema{}
-//}

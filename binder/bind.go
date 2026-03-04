@@ -11,6 +11,11 @@ import (
 
 type nodeField = node.Field
 
+type validators = validator.Validators
+type conversions = conversion.Conversions
+type validatorsT[T any] = validator.ValidatorsT[T]
+type conversionsT[T any] = conversion.ConversionsT[T]
+
 type Bind interface {
 	node.Node
 	ComposeBind
@@ -32,7 +37,7 @@ type StructBind interface {
 type BindT[T any] interface {
 	Bind
 	SetT(*T, container.Get) (bool, error)
-	ValidateT(*T) error
+	ValidateT(T) error
 	//Schema() schema.Schema
 }
 
@@ -51,8 +56,8 @@ type ComposeBind interface {
 	AddValidators([]validator.Validator)
 	AddConversions([]conversion.Conversion)
 
-	ValidatorLength() int
-	ConversionLength() int
+	//ValidatorLength() int
+	//ConversionLength() int
 
 	Validate(any) error
 	Set(any, container.Get) (bool, error)

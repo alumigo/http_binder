@@ -8,7 +8,6 @@ import (
 	"github.com/aeralia/errors/errors"
 	"github.com/aeralia/reflection/node"
 	"github.com/aeralia/value/container"
-	//"github.com/aeralia/value/schema"
 )
 
 type MapReflect struct {
@@ -16,7 +15,9 @@ type MapReflect struct {
 	key  Bind
 	item Bind
 
-	ComposeBase
+	validators
+	conversions
+
 	ComposeExecution
 }
 
@@ -50,7 +51,8 @@ func NewMapReflect(n node.Node) (Bind, bool, error) {
 func (this *MapReflect) AddConversions(conversions []conversion.Conversion) {
 
 	this.conversions.AddConversions(conversions)
-	this.conversions = slices.Clip(conversion.FilterType(this.conversions, this.Element().Create()))
+	value := this.Create()
+	this.conversions = slices.Clip(conversion.FilterType(this.conversions, value))
 }
 
 func (this *MapReflect) Element() node.Node {
@@ -154,7 +156,7 @@ func (this *MapReflect) SetIteratorReflect(dest reflect.Value, source container.
 		return false, closureArg.errs
 	}
 
-	err := this.validators.Validate(values)
+	err := this.validators.Validate(values.Interface())
 	if err != nil {
 		return false, err
 	}
@@ -184,7 +186,7 @@ func (this *MapReflect) SetConvertedReflect(rv reflect.Value, value container.Ge
 		return false, err
 	}
 
-	rv.Set(reflect.ValueOf(result))
+	rv.Elem().Set(reflect.ValueOf(result))
 	return true, nil
 }
 
@@ -207,8 +209,8 @@ func (this *MapReflect) Validate(target any) error {
 		return nil
 	}
 
-	rv := reflect.ValueOf(target)
-	return this.validators.Validate(rv.Elem().Interface())
+	//rv := reflect.ValueOf(target)
+	return this.validators.Validate(target)
 }
 
 func (this *MapReflect) IsSettable(value any) bool {

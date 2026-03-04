@@ -1,18 +1,19 @@
 package binder
 
 import (
-	"reflect"
-
 	"github.com/aeralia/errors/errors"
 	"github.com/aeralia/number/number"
 	"github.com/aeralia/reflection/node"
 	"github.com/aeralia/value/container"
+	"reflect"
 )
 
 type Primitive[T number.Number | bool | string | rune] struct {
 	*node.Primitive[T]
 
-	ComposeBaseT[T]
+	//ComposeBaseT[T]
+	validatorsT[T]
+	conversionsT[T]
 
 	//validator.ValidatorsT[T]
 	//conversion.ConversionsT[T]
@@ -47,7 +48,7 @@ func (this *Primitive[T]) OptionRecursive(options ...node.Option) error {
 func (this *Primitive[T]) SetT(rv *T, value container.Get) (bool, error) {
 
 	raw := value.Get()
-	result, ok, err := this.conversions.ConvertT(raw)
+	result, ok, err := this.ConvertT(raw)
 	if err != nil {
 		return false, err
 	}
@@ -59,7 +60,7 @@ func (this *Primitive[T]) SetT(rv *T, value container.Get) (bool, error) {
 
 	*rv = result
 
-	err = this.validators.ValidateT(result)
+	err = this.ValidateT(result)
 	if err != nil {
 		return false, err
 	}
@@ -76,13 +77,3 @@ func (this *Primitive[T]) ConcreteNode() node.Node {
 
 	return this
 }
-
-//func (this *Primitive[T]) Schema() schema.Schema {
-//
-//	//s := this.Primitive.Schema()
-//	//s.Metadata = append(s.Metadata, this.SchemaMetadata()...)
-//	//
-//	//return s
-//
-//	return schema.Schema{}
-//}

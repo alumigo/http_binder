@@ -3,6 +3,7 @@ package binder
 import (
 	"encoding"
 	"encoding/json"
+	"errors"
 	"reflect"
 	"testing"
 	"time"
@@ -10,18 +11,11 @@ import (
 	"github.com/aeralia/conversion/conversion"
 	"github.com/aeralia/function/function"
 	"github.com/aeralia/reflection/node"
+	"github.com/aeralia/validator/validator"
 	"github.com/aeralia/value/container"
 	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 )
-
-type TestPointerStruct struct {
-	Field *json.Unmarshaler `json:"field"`
-}
-
-type TestPointerStructRegistered struct {
-	Field *encoding.TextUnmarshaler `json:"field"`
-}
 
 func init() {
 
@@ -37,45 +31,157 @@ func TestPointer(t *testing.T) {
 	testCases := []struct {
 		name     string
 		error    error
-		bind     Bind
+		bindFn   func(*Pointer[encoding.TextUnmarshaler])
 		instance any
 		expect   any
 		source   container.Get
 		isSet    bool
+		settable bool
 	}{
 		{
-			name:     "reflect",
+			name:     "success",
 			isSet:    true,
-			instance: &TestPointerStruct{},
-			expect: &TestPointerStruct{
-				Field: lo.ToPtr[json.Unmarshaler](json.Unmarshaler(&frozenTime)),
-			},
-			bind: func() Bind {
-				Node, ok := node.NewAuto(reflect.TypeOf(TestPointerStruct{}))
-				assert.Equal(t, ok, true)
+			instance: lo.ToPtr(new(encoding.TextUnmarshaler)),
+			expect:   &frozenTime,
+			settable: true,
+			bindFn: func(binder *Pointer[encoding.TextUnmarshaler]) {
 
-				str, ok, err := AutoWithOptionRecursive(Node, OptTagKey([]string{"json"}))
-				assert.NoError(t, err)
-				assert.Equal(t, ok, true)
-
-				_ = str.OptionRecursive(func(n node.Node) error {
-					bind, ok := n.(Bind)
-					if ok {
-						bind.AddConversions(conversion.Json())
-						bind.AddConversions([]conversion.Conversion{
-							conversion.NewPointerDereference[time.Time](conversion.NewJsonUnmarshaler[*time.Time](function.New[time.Time]())),
-							conversion.NewJsonUnmarshaler[*time.Time](function.New[time.Time]()),
-						})
-					}
+				_ = binder.OptionRecursive(func(node node.Node) error {
+					b := node.(Bind)
+					b.AddConversions([]conversion.Conversion{
+						conversion.NewPointerDereference[time.Time](conversion.NewJsonUnmarshaler[*time.Time](function.New[time.Time]())),
+						conversion.NewJsonUnmarshaler[*time.Time](function.New[time.Time]()),
+					})
 					return nil
 				})
-				return str
-
-			}(),
+			},
 			source: func() container.Get {
 
-				bytes, err := json.Marshal(map[string]any{
-					"field": frozenTime.Format(time.RFC3339),
+				bytes, err := json.Marshal(frozenTime.Format(time.RFC3339))
+				assert.NoError(t, err)
+
+				result, err := container.NewJson(bytes)
+				assert.NoError(t, err)
+				return result
+			}(),
+		},
+		//{
+		//	name:     "invalid json",
+		//	isSet:    false,
+		//	instance: lo.ToPtr(new(encoding.TextUnmarshaler)),
+		//	expect:   &frozenTime,
+		//	settable: true,
+		//	bindFn: func(binder *Pointer[encoding.TextUnmarshaler]) {
+		//
+		//		_ = binder.OptionRecursive(func(node node.Node) error {
+		//			b := node.(Bind)
+		//			b.AddConversions([]conversion.Conversion{
+		//				conversion.NewPointerDereference[time.Time](conversion.NewJsonUnmarshaler[*time.Time](function.New[time.Time]())),
+		//				conversion.NewJsonUnmarshaler[*time.Time](function.New[time.Time]()),
+		//			})
+		//			return nil
+		//		})
+		//	},
+		//	source: func() container.Get {
+		//
+		//		bytes, err := json.Marshal(map[string]any{})
+		//		assert.NoError(t, err)
+		//
+		//		result, err := container.NewJson(bytes)
+		//		assert.NoError(t, err)
+		//		return result
+		//	}(),
+		//},
+		{
+			name:     "empty",
+			isSet:    false,
+			instance: lo.ToPtr(new(encoding.TextUnmarshaler)),
+			expect:   nil,
+			settable: true,
+			bindFn: func(binder *Pointer[encoding.TextUnmarshaler]) {
+
+				_ = binder.OptionRecursive(func(node node.Node) error {
+					b := node.(Bind)
+					b.AddConversions([]conversion.Conversion{
+						conversion.NewPointerDereference[time.Time](conversion.NewJsonUnmarshaler[*time.Time](function.New[time.Time]())),
+						conversion.NewJsonUnmarshaler[*time.Time](function.New[time.Time]()),
+					})
+					return nil
+				})
+			},
+			//source: func() container.Get {
+			//
+			//	bytes, err := json.Marshal([]any{})
+			//	assert.NoError(t, err)
+			//
+			//	result, err := container.NewJson(bytes)
+			//	assert.NoError(t, err)
+			//	return result
+			//}(),
+		},
+		{
+			name:     "not settable",
+			isSet:    true,
+			instance: new(encoding.TextUnmarshaler),
+			settable: false,
+		},
+		{
+			name:     "validator valid",
+			isSet:    true,
+			instance: lo.ToPtr(new(encoding.TextUnmarshaler)),
+			expect:   &frozenTime,
+			settable: true,
+			bindFn: func(binder *Pointer[encoding.TextUnmarshaler]) {
+
+				_ = binder.OptionRecursive(func(node node.Node) error {
+					b := node.(Bind)
+					b.AddConversions([]conversion.Conversion{
+						conversion.NewPointerDereference[time.Time](conversion.NewJsonUnmarshaler[*time.Time](function.New[time.Time]())),
+						conversion.NewJsonUnmarshaler[*time.Time](function.New[time.Time]()),
+					})
+					return nil
+				})
+
+				binder.AddValidators([]validator.Validator{
+					validator.NewNotNil[time.Time](),
+				})
+			},
+			source: func() container.Get {
+
+				bytes, err := json.Marshal(frozenTime.Format(time.RFC3339))
+				assert.NoError(t, err)
+
+				result, err := container.NewJson(bytes)
+				assert.NoError(t, err)
+				return result
+			}(),
+		},
+		{
+			name:     "validator invalid",
+			isSet:    false,
+			instance: lo.ToPtr(new(encoding.TextUnmarshaler)),
+			expect:   &frozenTime,
+			settable: true,
+			bindFn: func(binder *Pointer[encoding.TextUnmarshaler]) {
+
+				_ = binder.OptionRecursive(func(node node.Node) error {
+					b := node.(Bind)
+					b.AddConversions([]conversion.Conversion{
+						conversion.NewPointerDereference[time.Time](conversion.NewJsonUnmarshaler[*time.Time](function.New[time.Time]())),
+						conversion.NewJsonUnmarshaler[*time.Time](function.New[time.Time]()),
+					})
+					return nil
+				})
+
+				binder.AddValidators([]validator.Validator{
+					validator.NewNotNil[time.Time](),
+				})
+			},
+			error: errors.New("Time.UnmarshalJSON: input is not a JSON string"),
+			source: func() container.Get {
+
+				bytes, err := json.Marshal([]any{
+					frozenTime.Format(time.RFC3339),
 				})
 				assert.NoError(t, err)
 
@@ -85,42 +191,51 @@ func TestPointer(t *testing.T) {
 			}(),
 		},
 		{
-			name:     "registered",
+			name:     "converted",
 			isSet:    true,
-			instance: &TestPointerStructRegistered{},
-			expect: &TestPointerStructRegistered{
-				Field: lo.ToPtr[encoding.TextUnmarshaler](encoding.TextUnmarshaler(&frozenTime)),
-			},
-			bind: func() Bind {
-				Node, ok := node.NewAuto(reflect.TypeOf(TestPointerStructRegistered{}))
-				assert.Equal(t, ok, true)
+			instance: lo.ToPtr(new(encoding.TextUnmarshaler)),
+			expect:   &frozenTime,
+			settable: true,
+			bindFn: func(binder *Pointer[encoding.TextUnmarshaler]) {
 
-				str, ok, err := Auto(Node)
-				assert.NoError(t, err)
-				assert.Equal(t, ok, true)
+				_ = binder.OptionRecursive(func(node node.Node) error {
+					b := node.(Bind)
+					b.AddConversions([]conversion.Conversion{
+						conversion.NewPointerDereference[time.Time](conversion.NewJsonUnmarshaler[*time.Time](function.New[time.Time]())),
+						conversion.NewJsonUnmarshaler[*time.Time](function.New[time.Time]()),
+					})
+					b.AddConversions([]conversion.Conversion{
+						conversion.NewCallback[*encoding.TextUnmarshaler](
+							func(value any) bool {
 
-				err = str.OptionRecursive(OptTagKey([]string{"json"}))
-				assert.NoError(t, err)
+								_, ok := value.(string)
+								return ok
+							},
+							nil,
+							func(value any) (*encoding.TextUnmarshaler, bool, error) {
+								data, ok := value.(string)
+								if !ok {
+									return nil, false, nil
+								}
 
-				_ = str.OptionRecursive(func(n node.Node) error {
-					bind, ok := n.(Bind)
-					if ok {
-						bind.AddConversions(conversion.Json())
-						bind.AddConversions([]conversion.Conversion{
-							conversion.NewPointerDereference[time.Time](conversion.NewJsonUnmarshaler[*time.Time](function.New[time.Time]())),
-							conversion.NewJsonUnmarshaler[*time.Time](function.New[time.Time]()),
-						})
-					}
+								result, err := time.Parse(time.RFC3339, data)
+								if err != nil {
+									return nil, false, err
+								}
+
+								var iface encoding.TextUnmarshaler
+								iface = &result
+
+								return &iface, true, nil
+							},
+						),
+					})
 					return nil
 				})
-				return str
-
-			}(),
+			},
 			source: func() container.Get {
 
-				bytes, err := json.Marshal(map[string]any{
-					"field": frozenTime.Format(time.RFC3339),
-				})
+				bytes, err := json.Marshal(frozenTime.Format(time.RFC3339))
 				assert.NoError(t, err)
 
 				result, err := container.NewJson(bytes)
@@ -136,9 +251,32 @@ func TestPointer(t *testing.T) {
 
 			t.Parallel()
 
-			target := testCase.instance
-			N := testCase.bind
-			ok, err := N.Set(target, testCase.source)
+			binder, ok, err := AutoFromReflectType(reflect.TypeOf(new(encoding.TextUnmarshaler)))
+			assert.NoError(t, err)
+			assert.Equal(t, ok, true)
+
+			err = binder.OptionRecursive(
+				OptTagKey([]string{"json"}),
+				OptConversion(conversion.Json()...),
+			)
+			assert.NoError(t, err)
+
+			if testCase.bindFn != nil {
+				testCase.bindFn(binder.(*Pointer[encoding.TextUnmarshaler]))
+			}
+
+			settable := binder.IsSettable(testCase.instance)
+			assert.Equal(t, testCase.settable, settable)
+			if !settable {
+				return
+			}
+
+			ok = false
+			if testCase.source != nil {
+				ok, err = binder.Set(testCase.instance, testCase.source)
+			} else {
+				err = binder.Validate(testCase.instance)
+			}
 
 			if testCase.error != nil {
 
@@ -150,77 +288,10 @@ func TestPointer(t *testing.T) {
 				assert.Equal(t, testCase.isSet, ok)
 				assert.NoError(t, err)
 
-				assert.Equal(t, target, testCase.expect)
+				instance := reflect.ValueOf(testCase.instance).Elem().Elem().Interface()
+
+				assert.Equal(t, testCase.expect, instance)
 			}
-
-		})
-	}
-
-}
-
-func TestPointerSettable(t *testing.T) {
-
-	t.Parallel()
-	frozenTime := time.Date(2020, time.January, 1, 2, 3, 4, 0, time.UTC)
-
-	testCases := []struct {
-		name     string
-		error    error
-		bind     Bind
-		value    any
-		settable bool
-	}{
-		{
-			name:     "registered",
-			settable: true,
-			value:    func() (result **encoding.TextUnmarshaler) { return }(),
-			bind: func() Bind {
-
-				Node, ok := node.NewAuto(reflect.TypeOf(lo.ToPtr(encoding.TextUnmarshaler(&frozenTime))))
-				assert.Equal(t, ok, true)
-
-				str, ok, err := Auto(Node)
-				assert.NoError(t, err)
-				assert.Equal(t, ok, true)
-
-				err = str.OptionRecursive(OptTagKey([]string{"json"}))
-				assert.NoError(t, err)
-
-				return str
-
-			}(),
-		},
-		{
-			name:     "unregistered",
-			settable: true,
-			value:    func() (result **json.Unmarshaler) { return }(),
-			bind: func() Bind {
-
-				Node, ok := node.NewAuto(reflect.TypeOf(lo.ToPtr(json.Unmarshaler(&frozenTime))))
-				assert.Equal(t, ok, true)
-
-				str, ok, err := Auto(Node)
-				assert.NoError(t, err)
-				assert.Equal(t, ok, true)
-
-				err = str.OptionRecursive(OptTagKey([]string{"json"}))
-				assert.NoError(t, err)
-
-				return str
-
-			}(),
-		},
-	}
-
-	for _, testCase := range testCases {
-
-		t.Run(testCase.name, func(t *testing.T) {
-
-			t.Parallel()
-
-			b := testCase.bind
-			ok := b.IsSettable(testCase.value)
-			assert.Equal(t, testCase.settable, ok)
 
 		})
 	}

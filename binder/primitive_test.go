@@ -1,19 +1,17 @@
 package binder
 
 import (
-	"encoding"
 	"encoding/json"
 	"reflect"
+	"strings"
 	"testing"
-	"time"
 
 	"github.com/aeralia/conversion/conversion"
-	"github.com/aeralia/errors/errors"
-	"github.com/aeralia/function/function"
-	"github.com/aeralia/reflection/node"
-	errors2 "github.com/aeralia/validator/errors"
+	errors2 "github.com/aeralia/errors/errors"
+	"github.com/aeralia/validator/errors"
 	"github.com/aeralia/validator/validator"
 	"github.com/aeralia/value/container"
+	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 )
 
@@ -41,173 +39,360 @@ func TestPrimitive(t *testing.T) {
 	testCases := []struct {
 		name     string
 		error    error
-		bind     Bind
-		instance func() any
-		source   any
+		bindFn   func() Bind
+		instance any
+		expect   any
+		source   container.Get
 		isSet    bool
+		settable bool
 	}{
 		{
-			name:     "success",
+			name:     "success string",
 			isSet:    true,
-			instance: func() any { return &TestPrimitiveStruct{} },
-			bind: func() Bind {
-				Node, ok := node.NewAuto(reflect.TypeOf(TestPrimitiveStruct{}))
-				assert.Equal(t, ok, true)
+			instance: lo.ToPtr(""),
+			expect:   lo.ToPtr("a"),
+			settable: true,
+			bindFn: func() Bind {
 
-				str, ok, err := Auto(Node)
+				binder, ok, err := AutoFromReflectType(reflect.TypeOf(""))
 				assert.NoError(t, err)
 				assert.Equal(t, ok, true)
 
-				err = str.OptionRecursive(OptTagKey([]string{"json"}))
-				assert.NoError(t, err)
-
-				_ = str.OptionRecursive(func(n node.Node) error {
-					bind, ok := n.(Bind)
-					if ok {
-						bind.AddConversions(conversion.Json())
-						bind.AddConversions([]conversion.Conversion{
-							conversion.NewPointerDereference[time.Time](conversion.NewJsonUnmarshaler[*time.Time](function.New[time.Time]())),
-							conversion.NewJsonUnmarshaler[*time.Time](function.New[time.Time]()),
-						})
-					}
-					return nil
-				})
-				return str
-
-			}(),
-			source: map[string]any{
-				"bool":    true,
-				"int":     1,
-				"int8":    2,
-				"int16":   3,
-				"int32":   4,
-				"int64":   5,
-				"uint":    6,
-				"uint8":   7,
-				"uint16":  8,
-				"uint32":  9,
-				"uint64":  10,
-				"float32": 11.1,
-				"float64": 12.2,
-				"string":  "str",
-			},
-		},
-		{
-			name:     "validate valid",
-			isSet:    true,
-			instance: func() any { return &TestPrimitiveStruct{} },
-			bind: func() Bind {
-				Node, ok := node.NewAuto(reflect.TypeOf(TestPrimitiveStruct{}))
-				assert.Equal(t, ok, true)
-
-				str, ok, err := Auto(Node)
-				assert.NoError(t, err)
-				assert.Equal(t, ok, true)
-
-				err = str.OptionRecursive(OptTagKey([]string{"json"}))
-				assert.NoError(t, err)
-
-				err = str.OptionRecursive(func(n node.Node) error {
-					bind, ok := n.(Bind)
-					if ok {
-						bind.AddConversions(conversion.Json())
-						bind.AddConversions([]conversion.Conversion{
-							conversion.NewPointerDereference[time.Time](conversion.NewJsonUnmarshaler[*time.Time](function.New[time.Time]())),
-							conversion.NewJsonUnmarshaler[*time.Time](function.New[time.Time]()),
-						})
-					}
-					return nil
-				})
-
-				str.(StructBind).FieldBinder(0).AddValidators([]validator.Validator{
-					validator.NewStringsLength(validator.NewMinimum[int](0, false)),
-				})
-
-				assert.NoError(t, err)
-				return str
-
-			}(),
-			source: map[string]any{
-				"bool":    true,
-				"int":     1,
-				"int8":    2,
-				"int16":   3,
-				"int32":   4,
-				"int64":   5,
-				"uint":    6,
-				"uint8":   7,
-				"uint16":  8,
-				"uint32":  9,
-				"uint64":  10,
-				"float32": 11.1,
-				"float64": 12.2,
-				"string":  "str",
-			},
-		},
-		{
-			name:     "validate invalid",
-			isSet:    false,
-			instance: func() any { return &TestPrimitiveStruct{} },
-			error: errors.Map{
-				"string": errors.Errors{
-					errors2.NewValidator(
-						validator.NewStringsLength(validator.NewMinimum[int](0, true)),
-						"",
-						nil,
-						errors2.NewValidator(
-							validator.NewMinimum[int](0, true),
-							0,
-							nil,
-							nil,
-						),
-					),
-				},
-			},
-			bind: func() Bind {
-
-				str, ok, err := AutoWithOptionRecursiveFromReflection(
-					reflect.TypeOf(TestPrimitiveStruct{}),
+				err = binder.OptionRecursive(
 					OptTagKey([]string{"json"}),
-					func(n node.Node) error {
-						bind, ok := n.(Bind)
-						if ok {
-							bind.AddConversions(conversion.Json())
-							bind.AddConversions([]conversion.Conversion{
-								conversion.NewPointerDereference[time.Time](conversion.NewJsonUnmarshaler[*time.Time](function.New[time.Time]())),
-								conversion.NewJsonUnmarshaler[*time.Time](function.New[time.Time]()),
-							})
-						}
-						return nil
-					},
+					OptConversion(conversion.Json()...),
+				)
+
+				return binder
+
+			},
+			source: func() container.Get {
+
+				bytes, err := json.Marshal("a")
+				assert.NoError(t, err)
+
+				result, err := container.NewJson(bytes)
+				assert.NoError(t, err)
+				return result
+			}(),
+		},
+		{
+			name:     "success int8",
+			isSet:    true,
+			instance: lo.ToPtr[int8](0),
+			expect:   lo.ToPtr[int8](8),
+			settable: true,
+			bindFn: func() Bind {
+
+				binder, ok, err := AutoFromReflectType(reflect.TypeOf(int8(0)))
+				assert.NoError(t, err)
+				assert.Equal(t, ok, true)
+
+				err = binder.OptionRecursive(
+					OptTagKey([]string{"json"}),
+					OptConversion(conversion.Json()...),
+				)
+
+				return binder
+
+			},
+			source: func() container.Get {
+
+				bytes, err := json.Marshal(8)
+				assert.NoError(t, err)
+
+				result, err := container.NewJson(bytes)
+				assert.NoError(t, err)
+				return result
+			}(),
+		},
+		{
+			name:     "success float32",
+			isSet:    true,
+			instance: lo.ToPtr[float32](0),
+			expect:   lo.ToPtr[float32](10.25),
+			settable: true,
+			bindFn: func() Bind {
+
+				binder, ok, err := AutoFromReflectType(reflect.TypeOf(float32(0)))
+				assert.NoError(t, err)
+				assert.Equal(t, ok, true)
+
+				err = binder.OptionRecursive(
+					OptTagKey([]string{"json"}),
+					OptConversion(conversion.Json()...),
+				)
+
+				return binder
+
+			},
+			source: func() container.Get {
+
+				bytes, err := json.Marshal(10.25)
+				assert.NoError(t, err)
+
+				result, err := container.NewJson(bytes)
+				assert.NoError(t, err)
+				return result
+			}(),
+		},
+		{
+			name:     "invalid json string",
+			isSet:    false,
+			instance: lo.ToPtr(""),
+			expect:   lo.ToPtr(""),
+			settable: true,
+			bindFn: func() Bind {
+
+				binder, ok, err := AutoFromReflectType(reflect.TypeOf(""))
+				assert.NoError(t, err)
+				assert.Equal(t, ok, true)
+
+				err = binder.OptionRecursive(
+					OptTagKey([]string{"json"}),
+					OptConversion(conversion.Json()...),
+				)
+
+				return binder
+			},
+			error: errors2.NewTypeFromValue("", []any{}, nil),
+			source: func() container.Get {
+
+				bytes, err := json.Marshal([]any{
+					1, 2,
+				})
+				assert.NoError(t, err)
+
+				result, err := container.NewJson(bytes)
+				assert.NoError(t, err)
+				return result
+			}(),
+		},
+		{
+			name:     "not settable",
+			isSet:    true,
+			instance: "",
+			settable: false,
+			bindFn: func() Bind {
+
+				binder, ok, err := AutoFromReflectType(reflect.TypeOf(""))
+				assert.NoError(t, err)
+				assert.Equal(t, ok, true)
+
+				err = binder.OptionRecursive(
+					OptTagKey([]string{"json"}),
+					OptConversion(conversion.Json()...),
+				)
+
+				return binder
+			},
+		},
+		{
+			name:     "validator valid",
+			isSet:    true,
+			instance: lo.ToPtr(""),
+			expect:   lo.ToPtr("abcde"),
+			settable: true,
+			bindFn: func() Bind {
+
+				binder, ok, err := AutoFromReflectType(reflect.TypeOf(""))
+				assert.NoError(t, err)
+				assert.Equal(t, ok, true)
+
+				err = binder.OptionRecursive(
+					OptTagKey([]string{"json"}),
+					OptConversion(conversion.Json()...),
+				)
+				binder.AddValidators([]validator.Validator{
+					validator.NewStringsLength(validator.NewMinimum[int](5, false)),
+				})
+
+				return binder
+			},
+
+			source: func() container.Get {
+
+				bytes, err := json.Marshal("abcde")
+				assert.NoError(t, err)
+
+				result, err := container.NewJson(bytes)
+				assert.NoError(t, err)
+				return result
+			}(),
+		},
+		{
+			name:     "validator valid",
+			isSet:    false,
+			instance: lo.ToPtr(""),
+			expect:   lo.ToPtr("abc"),
+			settable: true,
+			bindFn: func() Bind {
+
+				binder, ok, err := AutoFromReflectType(reflect.TypeOf(""))
+				assert.NoError(t, err)
+				assert.Equal(t, ok, true)
+
+				err = binder.OptionRecursive(
+					OptTagKey([]string{"json"}),
+					OptConversion(conversion.Json()...),
+				)
+				binder.AddValidators([]validator.Validator{
+					validator.NewStringsLength(validator.NewMinimum[int](5, false)),
+				})
+
+				return binder
+			},
+			source: func() container.Get {
+
+				bytes, err := json.Marshal("abc")
+				assert.NoError(t, err)
+
+				result, err := container.NewJson(bytes)
+				assert.NoError(t, err)
+				return result
+			}(),
+			error: errors2.Errors{
+				errors.NewValidator(
+					validator.NewStringsLength(validator.NewMinimum[int](5, false)),
+					"abc",
+					nil,
+					errors.NewValidator(
+						validator.NewMinimum[int](5, false),
+						3,
+						nil,
+						nil,
+					),
+				),
+			},
+		},
+		{
+			name:     "converted",
+			isSet:    true,
+			instance: lo.ToPtr(""),
+			expect:   lo.ToPtr("1,2"),
+			settable: true,
+			bindFn: func() (binder Bind) {
+
+				{
+					var ok bool
+					var err error
+					binder, ok, err = AutoFromReflectType(reflect.TypeOf(""))
+					assert.NoError(t, err)
+					assert.Equal(t, ok, true)
+				}
+
+				err := binder.OptionRecursive(
+					OptTagKey([]string{"json"}),
+					OptConversion(conversion.Json()...),
 				)
 				assert.NoError(t, err)
-				assert.Equal(t, ok, true)
 
-				str.(StructBind).FieldBinder(0).AddValidators([]validator.Validator{
-					validator.NewStringsLength(validator.NewMinimum[int](0, true)),
+				binder.AddConversions([]conversion.Conversion{
+					conversion.NewCallback[string](
+						func(value any) bool {
+							values, ok := value.([]any)
+							if !ok {
+								return false
+							}
+							for _, v := range values {
+								_, ok = v.(string)
+								if !ok {
+									return false
+								}
+							}
+
+							return true
+						},
+						nil,
+						func(value any) (string, bool, error) {
+							values, ok := value.([]any)
+							if !ok {
+								return "", false, nil
+							}
+							data := []string{}
+							for _, v := range values {
+								d, ok := v.(string)
+								if !ok {
+									return "", false, nil
+								}
+								data = append(data, d)
+							}
+
+							return strings.Join(data, ","), true, nil
+
+						},
+					),
 				})
 
-				assert.NoError(t, err)
-				return str
-
-			}(),
-			source: map[string]any{
-				"bool":    true,
-				"int":     1,
-				"int8":    2,
-				"int16":   3,
-				"int32":   4,
-				"int64":   5,
-				"uint":    6,
-				"uint8":   7,
-				"uint16":  8,
-				"uint32":  9,
-				"uint64":  10,
-				"float32": 11.1,
-				"float64": 12.2,
-				"string":  "",
+				return binder
 			},
+			source: func() container.Get {
+
+				bytes, err := json.Marshal([]any{
+					"1", "2",
+				})
+				assert.NoError(t, err)
+
+				result, err := container.NewJson(bytes)
+				assert.NoError(t, err)
+				return result
+			}(),
 		},
+		//{
+		//	name:     "converted",
+		//	isSet:    true,
+		//	instance: &TestSliceType{},
+		//	expect: &TestSliceType{
+		//		&frozenTime,
+		//	},
+		//	settable: true,
+		//	bindFn: func(binder *Primitive[T]) {
+		//
+		//		_ = binder.OptionRecursive(func(node node.Node) error {
+		//			b := node.(Bind)
+		//			b.AddConversions([]conversion.Conversion{
+		//				conversion.NewPointerDereference[time.Time](conversion.NewJsonUnmarshaler[*time.Time](function.New[time.Time]())),
+		//				conversion.NewJsonUnmarshaler[*time.Time](function.New[time.Time]()),
+		//			})
+		//			b.AddConversions([]conversion.Conversion{
+		//				conversion.NewCallback[TestSliceType](
+		//					func(value any) bool {
+		//
+		//						_, ok := value.(string)
+		//						return ok
+		//					},
+		//					func(value any) (TestSliceType, bool, error) {
+		//						_, ok := value.(string)
+		//						if !ok {
+		//							return TestSliceType{}, false, nil
+		//						}
+		//
+		//						times := TestSliceType{}
+		//						for _, part := range strings.Split(value.(string), ",") {
+		//							result, err := time.Parse(time.RFC3339, part)
+		//							if err != nil {
+		//								return nil, false, err
+		//							}
+		//							times = append(times, &result)
+		//						}
+		//
+		//						return times, true, nil
+		//					},
+		//				),
+		//			})
+		//			return nil
+		//		})
+		//	},
+		//	source: func() container.Get {
+		//
+		//		bytes, err := json.Marshal(frozenTime.Format(time.RFC3339))
+		//		assert.NoError(t, err)
+		//
+		//		result, err := container.NewJson(bytes)
+		//		assert.NoError(t, err)
+		//		return result
+		//	}(),
+		//},
 	}
 
 	for _, testCase := range testCases {
@@ -216,15 +401,15 @@ func TestPrimitive(t *testing.T) {
 
 			t.Parallel()
 
-			bytes, err := json.Marshal(testCase.source)
-			assert.NoError(t, err)
+			binder := testCase.bindFn()
 
-			result, err := container.NewJson(bytes)
-			assert.NoError(t, err)
+			settable := binder.IsSettable(testCase.instance)
+			assert.Equal(t, testCase.settable, settable)
+			if !settable {
+				return
+			}
 
-			target := testCase.instance()
-			N := testCase.bind
-			ok, err := N.Set(target, result)
+			ok, err := binder.Set(testCase.instance, testCase.source)
 
 			if testCase.error != nil {
 
@@ -236,78 +421,8 @@ func TestPrimitive(t *testing.T) {
 				assert.Equal(t, testCase.isSet, ok)
 				assert.NoError(t, err)
 
-				targetJson := testCase.instance()
-				err = json.Unmarshal(bytes, targetJson)
-				assert.NoError(t, err)
-				assert.Equal(t, target, targetJson)
+				assert.Equal(t, testCase.instance, testCase.expect)
 			}
-
-		})
-	}
-}
-
-func TestPrimitiveSettable(t *testing.T) {
-
-	t.Parallel()
-
-	testCases := []struct {
-		name     string
-		error    error
-		bind     Bind
-		value    any
-		settable bool
-	}{
-		{
-			name:     "registered",
-			settable: true,
-			value:    func() (result *map[string]encoding.TextUnmarshaler) { return }(),
-			bind: func() Bind {
-
-				Node, ok := node.NewAuto(reflect.TypeOf(map[string]encoding.TextUnmarshaler{}))
-				assert.Equal(t, ok, true)
-
-				str, ok, err := Auto(Node)
-				assert.NoError(t, err)
-				assert.Equal(t, ok, true)
-
-				err = str.OptionRecursive(OptTagKey([]string{"json"}))
-				assert.NoError(t, err)
-
-				return str
-
-			}(),
-		},
-		{
-			name:     "unregistered",
-			settable: true,
-			value:    func() (result *map[string]json.Unmarshaler) { return }(),
-			bind: func() Bind {
-
-				Node, ok := node.NewAuto(reflect.TypeOf(map[string]json.Unmarshaler{}))
-				assert.Equal(t, ok, true)
-
-				str, ok, err := Auto(Node)
-				assert.NoError(t, err)
-				assert.Equal(t, ok, true)
-
-				err = str.OptionRecursive(OptTagKey([]string{"json"}))
-				assert.NoError(t, err)
-
-				return str
-
-			}(),
-		},
-	}
-
-	for _, testCase := range testCases {
-
-		t.Run(testCase.name, func(t *testing.T) {
-
-			t.Parallel()
-
-			b := testCase.bind
-			ok := b.IsSettable(testCase.value)
-			assert.Equal(t, testCase.settable, ok)
 
 		})
 	}

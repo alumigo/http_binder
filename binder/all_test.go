@@ -109,6 +109,11 @@ var testBasic = func() []byte {
 	return result
 }()
 
+//type PairTest struct {
+//	Expect string
+//	Actual string
+//}
+
 type StructRegisteredTest struct {
 	String string `json:"string"`
 	StructAnonymouseRegisteredTest
@@ -193,13 +198,13 @@ func init() {
 	RegisterFactory(NewStruct[StructAnonymousePtrRegisteredTest])
 	RegisterFactory(NewPointer[StructAnonymousePtrRegisteredTest])
 
-	RegisterFactory(NewMap[string, StructSubTest])
+	RegisterFactory(NewMap[map[string]StructSubTest])
 	RegisterFactory(NewStruct[StructSubRegisteredTest])
 	RegisterFactory(NewPointer[StructSubRegisteredTest])
 	RegisterFactory(NewStruct[StructSubRegisteredTest])
 	RegisterFactory(NewPointer[StructSubRegisteredTest])
-	RegisterFactory(NewSlice[StructSubRegisteredTest])
-	RegisterFactory(NewSlice[StructSubRegisteredTest])
+	RegisterFactory(NewSlice[[]StructSubRegisteredTest])
+	RegisterFactory(NewSlice[[]StructSubRegisteredTest])
 }
 
 func TestAllVsNativeJson(t *testing.T) {

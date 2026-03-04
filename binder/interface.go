@@ -1,18 +1,18 @@
 package binder
 
 import (
-	"reflect"
-
-	"github.com/aeralia/conversion/conversion"
 	"github.com/aeralia/reflection/node"
 	"github.com/aeralia/value/container"
-	//"github.com/aeralia/value/schema"
+	"reflect"
 )
 
 type Interface[T any] struct {
 	*node.Interface
 
-	ComposeBaseT[T]
+	//ComposeBaseT[T]
+	validatorsT[T]
+	conversionsT[T]
+
 	//validator.ValidatorsT[T]
 	//conversion.ConversionsT[T]
 	ComposeIsSettableType[T]
@@ -48,12 +48,12 @@ func (this *Interface[T]) OptionRecursive(options ...node.Option) error {
 
 }
 
-func (this *Interface[T]) AddConversions(conversions []conversion.Conversion) {
-
-	this.conversions.AddConversions(conversions)
-
-	return
-}
+//func (this *Interface[T]) AddConversions(conversions []conversion.Conversion) {
+//
+//	this.conversions.AddConversions(conversions)
+//
+//	return
+//}
 
 //func (this *Interface[T]) Validate(target any) error {
 //
@@ -72,7 +72,7 @@ func (this *Interface[T]) ConcreteNode() node.Node {
 
 func (this *Interface[T]) SetT(rv *T, value container.Get) (bool, error) {
 
-	result, ok, err := this.conversions.ConvertT(value.Get())
+	result, ok, err := this.ConvertT(value.Get())
 	if err != nil {
 		return false, err
 	}
@@ -80,7 +80,7 @@ func (this *Interface[T]) SetT(rv *T, value container.Get) (bool, error) {
 	if ok {
 		*rv = result
 
-		err = this.validators.Validate(result)
+		err = this.Validate(result)
 		if err != nil {
 			return false, err
 		}
@@ -89,10 +89,10 @@ func (this *Interface[T]) SetT(rv *T, value container.Get) (bool, error) {
 
 	}
 
-	err = this.validators.Validate(result)
-	if err != nil {
-		return false, err
-	}
+	//err = this.validators.Validate(result)
+	//if err != nil {
+	//	return false, err
+	//}
 
 	return false, nil
 }

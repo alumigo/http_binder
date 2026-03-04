@@ -15,7 +15,9 @@ type SliceReflect struct {
 	*node.Slice
 	item Bind
 
-	ComposeBase
+	validators
+	conversions
+
 	ComposeExecution
 }
 
@@ -43,7 +45,7 @@ func NewSliceReflect(n node.Node) (Bind, bool, error) {
 func (this *SliceReflect) AddConversions(conversions []conversion.Conversion) {
 
 	this.conversions.AddConversions(conversions)
-	this.conversions = slices.Clip(conversion.FilterType(this.conversions, this.Element().Create()))
+	this.conversions = slices.Clip(conversion.FilterType(this.conversions, this.Create()))
 }
 
 func (this *SliceReflect) Option(options ...node.Option) error {
@@ -123,7 +125,6 @@ func (this *SliceReflect) SetIterator(dest reflect.Value, value container.Get) (
 		}
 
 		if err != nil {
-			//closureArg.errs = append(closureArg.errs, errors.NewWithKey(i, err))
 			closureArg.errs[i] = err
 			return true
 		}
@@ -140,11 +141,6 @@ func (this *SliceReflect) SetIterator(dest reflect.Value, value container.Get) (
 		return false, closureArg.errs
 	}
 
-	err := this.Validate(dest.Interface())
-	if err != nil {
-		return false, err
-	}
-
 	if closureArg.isSet {
 
 		slice := reflect.MakeSlice(this.Slice.Type(), 0, len(closureArg.values))
@@ -152,12 +148,17 @@ func (this *SliceReflect) SetIterator(dest reflect.Value, value container.Get) (
 		dest.Elem().Set(slice)
 	}
 
+	err := this.Validate(dest.Elem().Interface())
+	if err != nil {
+		return false, err
+	}
+
 	return closureArg.isSet, nil
 }
 
 func (this *SliceReflect) SetConverted(rv reflect.Value, value container.Get) (bool, error) {
 
-	result, ok, err := this.conversions.Convert(value.Get())
+	result, ok, err := this.Convert(value.Get())
 	if err != nil {
 		return false, err
 	}
@@ -170,7 +171,7 @@ func (this *SliceReflect) SetConverted(rv reflect.Value, value container.Get) (b
 		return false, err
 	}
 
-	rv.Set(reflect.ValueOf(result))
+	rv.Elem().Set(reflect.ValueOf(result))
 	return true, nil
 }
 
@@ -197,19 +198,5 @@ func (this *SliceReflect) Validate(target any) error {
 		return nil
 	}
 
-	rv := reflect.ValueOf(target)
-	return this.validators.Validate(rv.Elem().Interface())
+	return this.validators.Validate(target)
 }
-
-//func (this *SliceReflect) Schema() schema.Schema {
-//
-//	//s := this.Slice.Schema()
-//	//s.Metadata = append(s.Metadata, this.SchemaMetadata()...)
-//	//
-//	//element := this.item.Schema()
-//	//s.Element = &element
-//	//
-//	//return s
-//
-//	return schema.Schema{}
-//}

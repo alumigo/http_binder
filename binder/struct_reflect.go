@@ -17,7 +17,9 @@ type StructReflect struct {
 
 	//validators  validator.Validators
 	//conversions conversion.Conversions
-	ComposeBase
+	//ComposeBase
+	validators
+	conversions
 
 	fields       []Field
 	publicFields []Field

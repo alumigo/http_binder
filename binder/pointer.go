@@ -10,7 +10,9 @@ type Pointer[T any] struct {
 	*node.Pointer
 	item BindT[T]
 
-	ComposeBaseT[*T]
+	validatorsT[*T]
+	conversionsT[*T]
+	//ComposeBaseT[*T]
 
 	//validator.ValidatorsT[*T]
 	//conversion.ConversionsT[*T]
@@ -72,7 +74,7 @@ func (this *Pointer[T]) OptionRecursive(options ...node.Option) error {
 
 func (this *Pointer[T]) SetConversion(target **T, value container.Get) (bool, error) {
 
-	result, ok, err := this.conversions.ConvertT(value.Get())
+	result, ok, err := this.ConvertT(value.Get())
 	if err != nil {
 		return false, err
 	}
@@ -108,7 +110,7 @@ func (this *Pointer[T]) SetElement(target **T, value container.Get) (bool, error
 
 func (this *Pointer[T]) SetT(target **T, value container.Get) (bool, error) {
 
-	if len(this.conversions) > 0 {
+	if len(this.conversionsT) > 0 {
 
 		return this.SetConversion(target, value)
 	}

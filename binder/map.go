@@ -7,30 +7,27 @@ import (
 	//"github.com/aeralia/value/schema"
 )
 
-type Map[K comparable, V any] struct {
+type Map[M ~map[K]V, K comparable, V any] struct {
 	*node.Map
 	key  BindT[K]
 	item BindT[V]
 
-	ComposeBaseT[map[K]V]
-	//validator.ValidatorsT[map[K]V]
-	//conversion.ConversionsT[map[K]V]
+	//ComposeBaseT[map[K]V]
+
+	validatorsT[map[K]V]
+	conversionsT[map[K]V]
+
 	ComposeExecution
 }
 
-func (this *Map[K, V]) AddPreExecution(fn ...OptionExecutionEvent) {
-	//TODO implement me
-	panic("implement me")
-}
-
-func NewMap[K comparable, V any](n node.Node /*, options []Option*/) (Bind, bool, error) {
+func NewMap[M ~map[K]V, K comparable, V any](n node.Node) (Bind, bool, error) {
 
 	asserted, ok := n.(*node.Map)
 	if !ok {
 		return nil, false, nil
 	}
 
-	m := &Map[K, V]{
+	m := &Map[M, K, V]{
 		Map: asserted,
 	}
 
@@ -63,22 +60,27 @@ func NewMap[K comparable, V any](n node.Node /*, options []Option*/) (Bind, bool
 
 }
 
-func (this *Map[K, V]) Element() node.Node {
+func (this *Map[M, K, V]) AddPreExecution(fn ...OptionExecutionEvent) {
+	//TODO implement me
+	panic("implement me")
+}
+
+func (this *Map[M, K, V]) Element() node.Node {
 
 	return this.item
 }
 
-func (this *Map[K, V]) Key() node.Node {
+func (this *Map[M, K, V]) Key() node.Node {
 
 	return this.key
 }
 
-func (this *Map[K, V]) Option(options ...node.Option) error {
+func (this *Map[M, K, V]) Option(options ...node.Option) error {
 
 	return node.Observers(options).Observe(this)
 }
 
-func (this *Map[K, V]) OptionRecursive(options ...node.Option) error {
+func (this *Map[M, K, V]) OptionRecursive(options ...node.Option) error {
 
 	err := this.Option(options...)
 	if err != nil {
@@ -93,11 +95,11 @@ func (this *Map[K, V]) OptionRecursive(options ...node.Option) error {
 	return this.item.OptionRecursive(options...)
 }
 
-func (this *Map[K, V]) SetConverted(target *map[K]V, v container.Get) (ok bool, err error) {
+func (this *Map[M, K, V]) SetConverted(target *M, v container.Get) (ok bool, err error) {
 
-	var result map[K]V
+	var result M
 
-	result, ok, err = this.conversions.ConvertT(v.Get())
+	result, ok, err = this.ConvertT(v.Get())
 	if err != nil {
 		return false, err
 	}
@@ -120,7 +122,7 @@ func (this *Map[K, V]) SetConverted(target *map[K]V, v container.Get) (ok bool, 
 	return this.SetIterator(target, v)
 }
 
-func (this *Map[K, V]) SetIterator(target *map[K]V, source container.Get) (bool, error) {
+func (this *Map[M, K, V]) SetIterator(target *M, source container.Get) (bool, error) {
 
 	sourceKeyValue, ok1 := source.(container.MapGet)
 	if !ok1 {
@@ -129,7 +131,7 @@ func (this *Map[K, V]) SetIterator(target *map[K]V, source container.Get) (bool,
 
 	closureArg := struct {
 		errs   errors.Map
-		values map[K]V
+		values M
 	}{
 		errs: errors.Map{},
 	}
@@ -137,7 +139,7 @@ func (this *Map[K, V]) SetIterator(target *map[K]V, source container.Get) (bool,
 	closureArg.values = *target
 
 	if closureArg.values == nil {
-		closureArg.values = make(map[K]V)
+		closureArg.values = make(M)
 	}
 
 	currentLength := len(closureArg.values)
@@ -185,7 +187,7 @@ func (this *Map[K, V]) SetIterator(target *map[K]V, source container.Get) (bool,
 		return false, closureArg.errs
 	}
 
-	err := this.validators.Validate(closureArg.values)
+	err := this.Validate(closureArg.values)
 	if err != nil {
 		return false, err
 	}
@@ -199,14 +201,14 @@ func (this *Map[K, V]) SetIterator(target *map[K]V, source container.Get) (bool,
 	return false, nil
 }
 
-func (this *Map[K, V]) Set(target any, value container.Get) (bool, error) {
+func (this *Map[M, K, V]) Set(target any, value container.Get) (bool, error) {
 
-	return this.SetT(target.(*map[K]V), value)
+	return this.SetT(target.(*M), value)
 }
 
-func (this *Map[K, V]) SetT(target *map[K]V, value container.Get) (bool, error) {
+func (this *Map[M, K, V]) SetT(target *M, value container.Get) (bool, error) {
 
-	if len(this.conversions) > 0 {
+	if len(this.conversionsT) > 0 {
 
 		return this.SetConverted(target, value)
 	}
@@ -214,12 +216,12 @@ func (this *Map[K, V]) SetT(target *map[K]V, value container.Get) (bool, error) 
 	return this.SetIterator(target, value)
 }
 
-func (this *Map[K, V]) ConcreteNode() node.Node {
+func (this *Map[M, K, V]) ConcreteNode() node.Node {
 
 	return this
 }
 
-func (this *Map[K, V]) IsSettable(value any) bool {
+func (this *Map[M, K, V]) IsSettable(value any) bool {
 
 	return PointerTo(this.Type(), value)
 }

@@ -27,6 +27,7 @@ func (this *TestConversionStruct) EmbeddedConversion() []addressable.Conversion 
 					_, ok := value.(string)
 					return ok
 				},
+				nil,
 				func(value any) (result TestConversionStruct, ok bool, err error) {
 
 					var str string

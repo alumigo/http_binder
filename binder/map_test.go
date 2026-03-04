@@ -4,27 +4,41 @@ import (
 	"encoding"
 	"encoding/json"
 	"reflect"
+	"strings"
 	"testing"
 	"time"
 
 	"github.com/aeralia/conversion/conversion"
+	errors2 "github.com/aeralia/errors/errors"
 	"github.com/aeralia/function/function"
 	"github.com/aeralia/reflection/node"
+	"github.com/aeralia/validator/errors"
+	"github.com/aeralia/validator/validator"
 	"github.com/aeralia/value/container"
 	"github.com/stretchr/testify/assert"
 )
 
-type TestMapStruct struct {
-	Field map[string]json.Unmarshaler `json:"field"`
-}
-
-type TestMapStructRegistered struct {
-	Field map[string]encoding.TextUnmarshaler `json:"field"`
-}
+type TestMapType map[string]encoding.TextUnmarshaler
 
 func init() {
 
-	RegisterFactory(NewMap[string, encoding.TextUnmarshaler])
+	//var T TestMapType
+	//var T2 map[string]encoding.TextUnmarshaler
+	//_, ok := any(T).(map[string]encoding.TextUnmarshaler)
+	//_, ok1 := any(T2).(TestMapType)
+	//_ = ok
+	//_ = ok1
+	//_ = T
+	//_ = T2
+	//
+	//func(TestMapType) {
+	//
+	//}(T2)
+	//func(map[string]encoding.TextUnmarshaler) {
+	//
+	//}(T)
+
+	RegisterFactory(NewMap[TestMapType, string, encoding.TextUnmarshaler])
 }
 
 func TestMap(t *testing.T) {
@@ -36,49 +50,36 @@ func TestMap(t *testing.T) {
 	testCases := []struct {
 		name     string
 		error    error
-		bind     Bind
+		bindFn   func(*Map[TestMapType, string, encoding.TextUnmarshaler])
 		instance any
 		expect   any
 		source   container.Get
 		isSet    bool
+		settable bool
 	}{
 		{
-			name:     "reflect",
+			name:     "success",
 			isSet:    true,
-			instance: &TestMapStruct{},
-			expect: &TestMapStruct{
-				Field: map[string]json.Unmarshaler{
-					"1": &frozenTime,
-				},
+			instance: &TestMapType{},
+			expect: &TestMapType{
+				"time": &frozenTime,
 			},
-			bind: func() Bind {
-				Node, ok := node.NewAuto(reflect.TypeOf(TestMapStruct{}))
-				assert.Equal(t, ok, true)
+			settable: true,
+			bindFn: func(binder *Map[TestMapType, string, encoding.TextUnmarshaler]) {
 
-				str, ok, err := AutoWithOptionRecursive(Node, OptTagKey([]string{"json"}))
-				assert.NoError(t, err)
-				assert.Equal(t, ok, true)
-
-				_ = str.OptionRecursive(func(n node.Node) error {
-					bind, ok := n.(Bind)
-					if ok {
-						bind.AddConversions(conversion.Json())
-						bind.AddConversions([]conversion.Conversion{
-							conversion.NewPointerDereference[time.Time](conversion.NewJsonUnmarshaler[*time.Time](function.New[time.Time]())),
-							conversion.NewJsonUnmarshaler[*time.Time](function.New[time.Time]()),
-						})
-					}
+				_ = binder.OptionRecursive(func(node node.Node) error {
+					b := node.(Bind)
+					b.AddConversions([]conversion.Conversion{
+						conversion.NewPointerDereference[time.Time](conversion.NewJsonUnmarshaler[*time.Time](function.New[time.Time]())),
+						conversion.NewJsonUnmarshaler[*time.Time](function.New[time.Time]()),
+					})
 					return nil
 				})
-				return str
-
-			}(),
+			},
 			source: func() container.Get {
 
 				bytes, err := json.Marshal(map[string]any{
-					"field": map[string]any{
-						"1": frozenTime.Format(time.RFC3339),
-					},
+					"time": frozenTime.Format(time.RFC3339),
 				})
 				assert.NoError(t, err)
 
@@ -88,47 +89,220 @@ func TestMap(t *testing.T) {
 			}(),
 		},
 		{
-			name:     "registered",
-			isSet:    true,
-			instance: &TestMapStructRegistered{},
-			expect: &TestMapStructRegistered{
-				Field: map[string]encoding.TextUnmarshaler{
-					"1": &frozenTime,
-				},
+			name:     "invalid json",
+			isSet:    false,
+			instance: &TestMapType{},
+			expect:   &TestMapType{
+				//&frozenTime,
 			},
-			bind: func() Bind {
-				Node, ok := node.NewAuto(reflect.TypeOf(TestMapStructRegistered{}))
-				assert.Equal(t, ok, true)
+			settable: true,
+			bindFn: func(binder *Map[TestMapType, string, encoding.TextUnmarshaler]) {
 
-				str, ok, err := Auto(Node)
-				assert.NoError(t, err)
-				assert.Equal(t, ok, true)
-
-				err = str.OptionRecursive(OptTagKey([]string{"json"}))
-				assert.NoError(t, err)
-
-				err = str.OptionRecursive(func(n node.Node) error {
-					bind, ok := n.(Bind)
-					if ok {
-						bind.AddConversions(conversion.Json())
-						bind.AddConversions([]conversion.Conversion{
-							conversion.NewPointerDereference[time.Time](conversion.NewJsonUnmarshaler[*time.Time](function.New[time.Time]())),
-							conversion.NewJsonUnmarshaler[*time.Time](function.New[time.Time]()),
-						})
-					}
+				_ = binder.OptionRecursive(func(node node.Node) error {
+					b := node.(Bind)
+					b.AddConversions([]conversion.Conversion{
+						conversion.NewPointerDereference[time.Time](conversion.NewJsonUnmarshaler[*time.Time](function.New[time.Time]())),
+						conversion.NewJsonUnmarshaler[*time.Time](function.New[time.Time]()),
+					})
 					return nil
 				})
-				assert.NoError(t, err)
-				return str
+			},
+			source: func() container.Get {
 
+				bytes, err := json.Marshal(frozenTime.Format(time.RFC3339))
+				assert.NoError(t, err)
+
+				result, err := container.NewJson(bytes)
+				assert.NoError(t, err)
+				return result
 			}(),
+		},
+		{
+			name:     "empty",
+			isSet:    false,
+			instance: &TestMapType{},
+			expect:   &TestMapType{},
+			settable: true,
+			bindFn: func(binder *Map[TestMapType, string, encoding.TextUnmarshaler]) {
+
+				_ = binder.OptionRecursive(func(node node.Node) error {
+					b := node.(Bind)
+					b.AddConversions([]conversion.Conversion{
+						conversion.NewPointerDereference[time.Time](conversion.NewJsonUnmarshaler[*time.Time](function.New[time.Time]())),
+						conversion.NewJsonUnmarshaler[*time.Time](function.New[time.Time]()),
+					})
+					return nil
+				})
+			},
+			source: func() container.Get {
+
+				bytes, err := json.Marshal([]any{})
+				assert.NoError(t, err)
+
+				result, err := container.NewJson(bytes)
+				assert.NoError(t, err)
+				return result
+			}(),
+		},
+		{
+			name:     "not settable",
+			isSet:    true,
+			instance: TestMapType{},
+			settable: false,
+		},
+		{
+			name:     "validator valid",
+			isSet:    true,
+			instance: &TestMapType{},
+			expect: &TestMapType{
+				"time": &frozenTime,
+			},
+			settable: true,
+			bindFn: func(binder *Map[TestMapType, string, encoding.TextUnmarshaler]) {
+
+				_ = binder.OptionRecursive(func(node node.Node) error {
+					b := node.(Bind)
+					b.AddConversions([]conversion.Conversion{
+						conversion.NewPointerDereference[time.Time](conversion.NewJsonUnmarshaler[*time.Time](function.New[time.Time]())),
+						conversion.NewJsonUnmarshaler[*time.Time](function.New[time.Time]()),
+					})
+					return nil
+				})
+
+				binder.AddValidators([]validator.Validator{
+					validator.NewMapLength[TestMapType](validator.NewMinimum[int](1, false)),
+				})
+			},
 			source: func() container.Get {
 
 				bytes, err := json.Marshal(map[string]any{
-					"field": map[string]any{
-						"1": frozenTime.Format(time.RFC3339),
-					},
+					"time": frozenTime.Format(time.RFC3339),
 				})
+				assert.NoError(t, err)
+
+				result, err := container.NewJson(bytes)
+				assert.NoError(t, err)
+				return result
+			}(),
+		},
+		{
+			name:     "validator invalid",
+			isSet:    false,
+			instance: &TestMapType{},
+			expect: &TestMapType{
+				"time": &frozenTime,
+			},
+			settable: true,
+			bindFn: func(binder *Map[TestMapType, string, encoding.TextUnmarshaler]) {
+
+				_ = binder.OptionRecursive(func(node node.Node) error {
+					b := node.(Bind)
+					b.AddConversions([]conversion.Conversion{
+						conversion.NewPointerDereference[time.Time](conversion.NewJsonUnmarshaler[*time.Time](function.New[time.Time]())),
+						conversion.NewJsonUnmarshaler[*time.Time](function.New[time.Time]()),
+					})
+					return nil
+				})
+
+				binder.AddValidators([]validator.Validator{
+					validator.NewMapLength[TestMapType, string, encoding.TextUnmarshaler](validator.NewMinimum[int](2, false)),
+				})
+			},
+			error: errors2.Errors{
+				errors.NewValidator(
+					validator.NewMapLength[TestMapType, string, encoding.TextUnmarshaler](validator.NewMinimum[int](2, false)),
+					TestMapType{
+						"time": &frozenTime,
+					},
+					nil,
+					errors.NewValidator(
+						validator.NewMinimum[int](2, false),
+						1,
+						nil,
+						nil,
+					),
+				),
+			},
+			source: func() container.Get {
+
+				bytes, err := json.Marshal(map[string]any{
+					"time": frozenTime.Format(time.RFC3339),
+				})
+				assert.NoError(t, err)
+
+				result, err := container.NewJson(bytes)
+				assert.NoError(t, err)
+				return result
+			}(),
+		},
+		{
+			name:     "converted",
+			isSet:    true,
+			instance: &TestMapType{},
+			expect: &TestMapType{
+				"time": &frozenTime,
+			},
+			settable: true,
+			bindFn: func(binder *Map[TestMapType, string, encoding.TextUnmarshaler]) {
+
+				_ = binder.OptionRecursive(func(node node.Node) error {
+					b := node.(Bind)
+					b.AddConversions([]conversion.Conversion{
+						conversion.NewPointerDereference[time.Time](conversion.NewJsonUnmarshaler[*time.Time](function.New[time.Time]())),
+						conversion.NewJsonUnmarshaler[*time.Time](function.New[time.Time]()),
+					})
+					b.AddConversions([]conversion.Conversion{
+						conversion.NewCallback[map[string]encoding.TextUnmarshaler](
+							func(value any) bool {
+
+								_, ok := value.(string)
+								return ok
+							},
+							func(value any) (any, bool) {
+
+								{
+									result, ok := value.(map[string]encoding.TextUnmarshaler)
+									if ok {
+										data := map[string]encoding.TextUnmarshaler(result)
+										return data, true
+									}
+								}
+
+								{
+									result, ok := value.(map[string]encoding.TextUnmarshaler)
+									if ok {
+										var data TestMapType
+										data = result
+										return data, true
+									}
+								}
+
+								return nil, false
+							},
+							func(value any) (map[string]encoding.TextUnmarshaler, bool, error) {
+								_, ok := value.(string)
+								if !ok {
+									return map[string]encoding.TextUnmarshaler{}, false, nil
+								}
+
+								times := map[string]encoding.TextUnmarshaler{}
+								parts := strings.SplitN(value.(string), ":", 2)
+								result, err := time.Parse(time.RFC3339, parts[1])
+								if err != nil {
+									return nil, false, err
+								}
+								times[parts[0]] = &result
+
+								return times, true, nil
+							},
+						),
+					})
+					return nil
+				})
+			},
+			source: func() container.Get {
+
+				bytes, err := json.Marshal("time:" + frozenTime.Format(time.RFC3339))
 				assert.NoError(t, err)
 
 				result, err := container.NewJson(bytes)
@@ -144,9 +318,27 @@ func TestMap(t *testing.T) {
 
 			t.Parallel()
 
-			target := testCase.instance
-			N := testCase.bind
-			ok, err := N.Set(target, testCase.source)
+			binder, ok, err := AutoFromReflectType(reflect.TypeOf(TestMapType{}))
+			assert.NoError(t, err)
+			assert.Equal(t, ok, true)
+
+			err = binder.OptionRecursive(
+				OptTagKey([]string{"json"}),
+				OptConversion(conversion.Json()...),
+			)
+			assert.NoError(t, err)
+
+			if testCase.bindFn != nil {
+				testCase.bindFn(binder.(*Map[TestMapType, string, encoding.TextUnmarshaler]))
+			}
+
+			settable := binder.IsSettable(testCase.instance)
+			assert.Equal(t, testCase.settable, settable)
+			if !settable {
+				return
+			}
+
+			ok, err = binder.Set(testCase.instance, testCase.source)
 
 			if testCase.error != nil {
 
@@ -158,73 +350,8 @@ func TestMap(t *testing.T) {
 				assert.Equal(t, testCase.isSet, ok)
 				assert.NoError(t, err)
 
-				assert.Equal(t, target, testCase.expect)
+				assert.Equal(t, testCase.instance, testCase.expect)
 			}
-
-		})
-	}
-
-}
-
-func TestMapSettable(t *testing.T) {
-
-	t.Parallel()
-
-	testCases := []struct {
-		name     string
-		error    error
-		bind     Bind
-		value    any
-		settable bool
-	}{
-		{
-			name:     "registered",
-			settable: true,
-			value:    func() (result *map[string]encoding.TextUnmarshaler) { return }(),
-			bind: func() Bind {
-
-				Node, ok := node.NewAuto(reflect.TypeOf(map[string]encoding.TextUnmarshaler{}))
-				assert.Equal(t, ok, true)
-
-				str, ok, err := Auto(Node)
-				assert.NoError(t, err)
-				assert.Equal(t, ok, true)
-
-				err = str.OptionRecursive(OptTagKey([]string{"json"}))
-				assert.NoError(t, err)
-
-				return str
-
-			}(),
-		},
-		{
-			name:     "unregistered",
-			settable: true,
-			value:    func() (result *map[string]json.Unmarshaler) { return }(),
-			bind: func() Bind {
-
-				Node, ok := node.NewAuto(reflect.TypeOf(map[string]json.Unmarshaler{}))
-				assert.Equal(t, ok, true)
-
-				str, ok, err := AutoWithOptionRecursive(Node, OptTagKey([]string{"json"}))
-				assert.NoError(t, err)
-				assert.Equal(t, ok, true)
-
-				return str
-
-			}(),
-		},
-	}
-
-	for _, testCase := range testCases {
-
-		t.Run(testCase.name, func(t *testing.T) {
-
-			t.Parallel()
-
-			b := testCase.bind
-			ok := b.IsSettable(testCase.value)
-			assert.Equal(t, testCase.settable, ok)
 
 		})
 	}

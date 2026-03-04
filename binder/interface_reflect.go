@@ -14,7 +14,10 @@ import (
 type InterfaceReflect struct {
 	*node.Interface
 
-	ComposeBase
+	//ComposeBase
+	validators
+	conversions
+
 	ComposeExecution
 }
 
@@ -57,7 +60,15 @@ func (this *InterfaceReflect) AddConversions(conversions []conversion.Conversion
 
 	this.conversions.AddConversions(conversions)
 	this.conversions = slices.Clip(arrutil.Filter(this.conversions, func(v conversion.Conversion) bool {
-		return this.Interface.Implement(reflect.TypeOf(v.Target()))
+
+		//target := v.Target()
+		//tt := v.TargetType()
+		//_ = tt
+		//_ = target
+		//abc := reflect.New(tt)
+		//_ = abc
+		//return this.Interface.Implement(reflect.TypeOf(target))
+		return this.Interface.Implement(v.TargetType())
 	}))
 }
 
@@ -72,7 +83,7 @@ func (this *InterfaceReflect) Set(rv any, value container.Get) (bool, error) {
 		result = value.Get()
 
 		resultType := reflect.TypeOf(result)
-		if this.Interface.Implement(resultType) {
+		if !this.Interface.Implement(resultType) {
 			return false, errors.NewType(this.Interface.Type(), resultType, nil)
 		}
 	}
