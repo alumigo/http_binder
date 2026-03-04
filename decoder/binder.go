@@ -7,7 +7,6 @@ import (
 	"github.com/aeralia/errors/errors"
 	"github.com/aeralia/http_binder/binder"
 	"github.com/aeralia/http_binder/binder/embedded"
-	"github.com/aeralia/http_binder/binder/option"
 	"github.com/aeralia/http_server/decoder"
 	errors2 "github.com/aeralia/http_server/errors"
 	"github.com/aeralia/reflection/node"
@@ -25,7 +24,7 @@ func NewBinderDefault[T any](
 	options ...node.Option,
 ) (*Binder[T], error) {
 
-	options = append(options, option.TagKey([]string{types}))
+	options = append(options, binder.OptTagKey([]string{types}))
 
 	return NewBinder[T](
 		decoder,
