@@ -55,8 +55,7 @@ func (this *PointerReflect) Validate(target any) error {
 		return nil
 	}
 
-	rv := reflect.ValueOf(target)
-	return this.validators.Validate(rv.Elem().Interface())
+	return this.validators.Validate(target)
 }
 
 func (this *PointerReflect) Option(options ...node.Option) error {
