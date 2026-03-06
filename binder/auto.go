@@ -3,7 +3,7 @@ package binder
 import (
 	"reflect"
 
-	"github.com/aeralia/reflection/node"
+	"github.com/aeralia/value/node"
 )
 
 var factories []AutoFactory

@@ -1,7 +1,7 @@
 package binder
 
 import (
-	"github.com/aeralia/reflection/node"
+	"github.com/aeralia/value/node"
 	"github.com/fatih/structtag"
 	"github.com/gookit/goutil/arrutil"
 )

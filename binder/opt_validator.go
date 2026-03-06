@@ -1,9 +1,9 @@
 package binder
 
 import (
-	"github.com/aeralia/reflection/node"
-	"github.com/aeralia/reflection/node/option"
 	"github.com/aeralia/validator/validator"
+	"github.com/aeralia/value/node"
+	"github.com/aeralia/value/node/option"
 )
 
 func OptValidator(validators ...validator.Validator) node.Option {

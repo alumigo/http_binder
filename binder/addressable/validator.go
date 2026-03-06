@@ -1,8 +1,8 @@
 package addressable
 
 import (
-	"github.com/aeralia/reflection/node/addressable"
 	"github.com/aeralia/validator/validator"
+	"github.com/aeralia/value/node/addressable"
 )
 
 type Validator interface {

@@ -1,8 +1,8 @@
 package embedded
 
 import (
-	"github.com/aeralia/reflection/node"
-	"github.com/aeralia/reflection/node/embedded"
+	"github.com/aeralia/value/node"
+	"github.com/aeralia/value/node/embedded"
 )
 
 func Option(node node.Node) error {

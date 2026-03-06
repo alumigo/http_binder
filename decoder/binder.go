@@ -9,8 +9,8 @@ import (
 	"github.com/aeralia/http_binder/binder/embedded"
 	"github.com/aeralia/http_server/decoder"
 	errors2 "github.com/aeralia/http_server/errors"
-	"github.com/aeralia/reflection/node"
 	accessor "github.com/aeralia/value/container"
+	"github.com/aeralia/value/node"
 )
 
 type Binder[T any] struct {

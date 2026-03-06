@@ -9,8 +9,8 @@ import (
 	"time"
 
 	"github.com/aeralia/conversion/conversion"
-	"github.com/aeralia/reflection/node"
 	"github.com/aeralia/value/container"
+	"github.com/aeralia/value/node"
 )
 
 var (

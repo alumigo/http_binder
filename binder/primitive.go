@@ -3,8 +3,8 @@ package binder
 import (
 	"github.com/aeralia/errors/errors"
 	"github.com/aeralia/number/number"
-	"github.com/aeralia/reflection/node"
 	"github.com/aeralia/value/container"
+	"github.com/aeralia/value/node"
 	"reflect"
 )
 

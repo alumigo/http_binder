@@ -3,8 +3,8 @@ package binder
 import (
 	"reflect"
 
-	"github.com/aeralia/reflection/node"
 	"github.com/aeralia/value/container"
+	"github.com/aeralia/value/node"
 )
 
 type FieldReflect struct {

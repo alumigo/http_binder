@@ -2,8 +2,8 @@ package binder
 
 import (
 	"github.com/aeralia/conversion/conversion"
-	"github.com/aeralia/reflection/node"
-	"github.com/aeralia/reflection/node/option"
+	"github.com/aeralia/value/node"
+	"github.com/aeralia/value/node/option"
 )
 
 func OptConversion(Conversions ...conversion.Conversion) node.Option {

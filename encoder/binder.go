@@ -10,8 +10,8 @@ import (
 	"github.com/aeralia/http_binder/binder"
 	"github.com/aeralia/http_server/component"
 	"github.com/aeralia/http_server/encoder"
-	"github.com/aeralia/reflection/node"
-	"github.com/aeralia/reflection/node/helper"
+	"github.com/aeralia/value/node"
+	"github.com/aeralia/value/node/helper"
 	"github.com/elnormous/contenttype"
 )
 

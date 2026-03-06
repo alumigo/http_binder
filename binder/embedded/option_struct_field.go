@@ -2,8 +2,8 @@ package embedded
 
 import (
 	"github.com/aeralia/http_binder/binder/addressable"
-	"github.com/aeralia/reflection/node"
-	"github.com/aeralia/reflection/node/embedded"
+	"github.com/aeralia/value/node"
+	"github.com/aeralia/value/node/embedded"
 )
 
 type EmbeddedOption interface {

@@ -1,8 +1,8 @@
 package binder
 
 import (
-	"github.com/aeralia/reflection/node"
 	"github.com/aeralia/value/container"
+	"github.com/aeralia/value/node"
 )
 
 type Pointer[T any] struct {

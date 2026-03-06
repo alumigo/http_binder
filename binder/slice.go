@@ -4,9 +4,9 @@ import (
 	"unsafe"
 
 	"github.com/aeralia/errors/errors"
-	"github.com/aeralia/reflection/node"
 	"github.com/aeralia/value/container"
 	errors2 "github.com/aeralia/value/errors"
+	"github.com/aeralia/value/node"
 )
 
 type Slice[S ~[]E, E any] struct {

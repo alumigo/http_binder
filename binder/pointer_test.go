@@ -10,9 +10,9 @@ import (
 
 	"github.com/aeralia/conversion/conversion"
 	"github.com/aeralia/function/function"
-	"github.com/aeralia/reflection/node"
 	"github.com/aeralia/validator/validator"
 	"github.com/aeralia/value/container"
+	"github.com/aeralia/value/node"
 	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 )
