@@ -8,7 +8,7 @@ import (
 
 var factories []AutoFactory
 
-type AutoFactory func(node.Node /*, []Option*/) (Bind, bool, error)
+type AutoFactory func(node.Node) (Bind, bool, error)
 
 func init() {
 
