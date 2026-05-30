@@ -66,7 +66,6 @@ func NewBinder[T any](
 		node:      n,
 		encoder:   Encoder,
 		component: component,
-		//DecoderT: decoder,
 	}
 	result.WrapEncoder = encoder.WrapEncoder[T]{
 		ComposeEncoderT: result,
