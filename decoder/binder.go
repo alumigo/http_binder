@@ -33,7 +33,6 @@ func NewBinderDefault[T any](
 			embedded.ValidatorStructFieldResolver,
 		),
 	)
-
 }
 
 func NewBinder[T any](
