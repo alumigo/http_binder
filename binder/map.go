@@ -1,13 +1,13 @@
 package binder
 
 import (
-	"github.com/aeralia/errors/errors"
-	"github.com/aeralia/value/container"
-	"github.com/aeralia/value/node"
+	"github.com/alumigo/container"
+	"github.com/alumigo/errors"
+	"github.com/alumigo/schema"
 )
 
 type Map[M ~map[K]V, K comparable, V any] struct {
-	*node.Map
+	*schema.Map
 	key  BindT[K]
 	item BindT[V]
 
@@ -17,9 +17,9 @@ type Map[M ~map[K]V, K comparable, V any] struct {
 	ComposeExecution
 }
 
-func NewMap[M ~map[K]V, K comparable, V any](n node.Node) (Bind, bool, error) {
+func NewMap[M ~map[K]V, K comparable, V any](n schema.Node) (Bind, bool, error) {
 
-	asserted, ok := n.(*node.Map)
+	asserted, ok := n.(*schema.Map)
 	if !ok {
 		return nil, false, nil
 	}
@@ -62,22 +62,22 @@ func (this *Map[M, K, V]) AddPreExecution(fn ...OptionExecutionEvent) {
 	panic("implement me")
 }
 
-func (this *Map[M, K, V]) Element() node.Node {
+func (this *Map[M, K, V]) Element() schema.Node {
 
 	return this.item
 }
 
-func (this *Map[M, K, V]) Key() node.Node {
+func (this *Map[M, K, V]) Key() schema.Node {
 
 	return this.key
 }
 
-func (this *Map[M, K, V]) Option(options ...node.Option) error {
+func (this *Map[M, K, V]) Option(options ...schema.Option) error {
 
-	return node.Observers(options).Observe(this)
+	return schema.Observers(options).Observe(this)
 }
 
-func (this *Map[M, K, V]) OptionRecursive(options ...node.Option) error {
+func (this *Map[M, K, V]) OptionRecursive(options ...schema.Option) error {
 
 	err := this.Option(options...)
 	if err != nil {
@@ -202,7 +202,7 @@ func (this *Map[M, K, V]) SetT(target *M, value container.Get) (bool, error) {
 	return this.SetIterator(target, value)
 }
 
-func (this *Map[M, K, V]) ConcreteNode() node.Node {
+func (this *Map[M, K, V]) ConcreteNode() schema.Node {
 
 	return this
 }

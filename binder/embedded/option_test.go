@@ -6,11 +6,10 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/aeralia/conversion/conversion"
-	"github.com/aeralia/http_binder/binder"
-	"github.com/aeralia/http_binder/binder/addressable"
-	"github.com/aeralia/value/container"
-	"github.com/aeralia/value/node"
+	"github.com/alumigo/container"
+	"github.com/alumigo/conversion"
+	"github.com/alumigo/http_binder/binder"
+	"github.com/alumigo/http_binder/binder/addressable"
 	"github.com/stretchr/testify/assert"
 )
 
@@ -54,7 +53,7 @@ func TestOptionZ(t *testing.T) {
 
 	{
 		iface := TestOptionStruct{}
-		Node, ok := node.NewAuto(reflect.TypeOf(iface))
+		Node, ok := schema.NewAuto(reflect.TypeOf(iface))
 		assert.Equal(t, ok, true)
 
 		var err error
@@ -62,7 +61,7 @@ func TestOptionZ(t *testing.T) {
 		assert.NoError(t, err)
 		assert.Equal(t, ok, true)
 
-		err = bind.OptionRecursive(func(bind node.Node) error {
+		err = bind.OptionRecursive(func(bind schema.Node) error {
 
 			b, ok := bind.(binder.Bind)
 			if ok {

@@ -4,14 +4,14 @@ import (
 	"reflect"
 	"slices"
 
-	"github.com/aeralia/conversion/conversion"
-	"github.com/aeralia/errors/errors"
-	"github.com/aeralia/value/container"
-	"github.com/aeralia/value/node"
+	"github.com/alumigo/container"
+	"github.com/alumigo/conversion"
+	"github.com/alumigo/errors"
+	"github.com/alumigo/schema"
 )
 
 type SliceReflect struct {
-	*node.Slice
+	*schema.Slice
 	item Bind
 
 	validators
@@ -20,9 +20,9 @@ type SliceReflect struct {
 	ComposeExecution
 }
 
-func NewSliceReflect(n node.Node) (Bind, bool, error) {
+func NewSliceReflect(n schema.Node) (Bind, bool, error) {
 
-	asserted, ok := n.(*node.Slice)
+	asserted, ok := n.(*schema.Slice)
 	if !ok {
 		return nil, false, nil
 	}
@@ -47,22 +47,22 @@ func (this *SliceReflect) AddConversions(conversions []conversion.Conversion) {
 	this.conversions = slices.Clip(conversion.FilterType(this.conversions, this.Create()))
 }
 
-func (this *SliceReflect) Option(options ...node.Option) error {
+func (this *SliceReflect) Option(options ...schema.Option) error {
 
-	return node.Observers(options).Observe(this)
+	return schema.Observers(options).Observe(this)
 }
 
-func (this *SliceReflect) ConcreteNode() node.Node {
+func (this *SliceReflect) ConcreteNode() schema.Node {
 
 	return this
 }
 
-func (this *SliceReflect) Element() node.Node {
+func (this *SliceReflect) Element() schema.Node {
 
 	return this.item
 }
 
-func (this *SliceReflect) OptionRecursive(options ...node.Option) error {
+func (this *SliceReflect) OptionRecursive(options ...schema.Option) error {
 
 	err := this.Option(options...)
 	if err != nil {

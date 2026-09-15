@@ -4,13 +4,13 @@ import (
 	"reflect"
 	"slices"
 
-	"github.com/aeralia/conversion/conversion"
-	"github.com/aeralia/value/container"
-	"github.com/aeralia/value/node"
+	"github.com/alumigo/container"
+	"github.com/alumigo/conversion"
+	"github.com/alumigo/schema"
 )
 
 type PointerReflect struct {
-	*node.Pointer
+	*schema.Pointer
 	item Bind
 
 	validators
@@ -23,9 +23,9 @@ func (this *PointerReflect) AddPreExecution(fn ...OptionExecutionEvent) {
 	panic("implement me")
 }
 
-func NewPointerReflect(n node.Node) (Bind, bool, error) {
+func NewPointerReflect(n schema.Node) (Bind, bool, error) {
 
-	asserted, ok := n.(*node.Pointer)
+	asserted, ok := n.(*schema.Pointer)
 	if !ok {
 		return nil, false, nil
 	}
@@ -44,7 +44,7 @@ func NewPointerReflect(n node.Node) (Bind, bool, error) {
 
 }
 
-func (this *PointerReflect) Element() node.Node {
+func (this *PointerReflect) Element() schema.Node {
 
 	return this.item
 }
@@ -58,12 +58,12 @@ func (this *PointerReflect) Validate(target any) error {
 	return this.validators.Validate(target)
 }
 
-func (this *PointerReflect) Option(options ...node.Option) error {
+func (this *PointerReflect) Option(options ...schema.Option) error {
 
-	return node.Observers(options).Observe(this)
+	return schema.Observers(options).Observe(this)
 }
 
-func (this *PointerReflect) OptionRecursive(options ...node.Option) error {
+func (this *PointerReflect) OptionRecursive(options ...schema.Option) error {
 
 	err := this.Option(options...)
 	if err != nil {
@@ -110,7 +110,7 @@ func (this *PointerReflect) SetConverted(target reflect.Value, value container.G
 	return true, nil
 }
 
-func (this *PointerReflect) ConcreteNode() node.Node {
+func (this *PointerReflect) ConcreteNode() schema.Node {
 
 	return this.item
 }

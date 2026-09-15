@@ -1,11 +1,11 @@
 package decoder
 
 import (
-	"github.com/aeralia/conversion/conversion"
-	"github.com/aeralia/function/function"
-	"github.com/aeralia/http_binder/binder"
-	"github.com/aeralia/http_binder/parameter"
-	"github.com/aeralia/http_server/decoder"
+	"github.com/alumigo/conversion"
+	"github.com/alumigo/function/function"
+	"github.com/alumigo/http_binder/binder"
+	"github.com/alumigo/http_binder/parameter"
+	"github.com/alumigo/http_server/decoder"
 )
 
 func BodyFormData[T any]() decoder.DecoderT[T] {

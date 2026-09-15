@@ -4,13 +4,13 @@ import (
 	"net/http"
 	"reflect"
 
-	"github.com/aeralia/errors/errors"
-	"github.com/aeralia/http_binder/binder"
-	"github.com/aeralia/http_binder/binder/embedded"
-	"github.com/aeralia/http_server/decoder"
-	errors2 "github.com/aeralia/http_server/errors"
-	accessor "github.com/aeralia/value/container"
-	"github.com/aeralia/value/node"
+	accessor "github.com/alumigo/container"
+	"github.com/alumigo/errors"
+	"github.com/alumigo/http_binder/binder"
+	"github.com/alumigo/http_binder/binder/embedded"
+	"github.com/alumigo/http_server/decoder"
+	errors2 "github.com/alumigo/http_server/errors"
+	"github.com/alumigo/schema"
 )
 
 type Binder[T any] struct {
@@ -21,7 +21,7 @@ type Binder[T any] struct {
 func NewBinderDefault[T any](
 	types string,
 	decoder decoder.DecoderT[func(accessor.MapGetValue) error],
-	options ...node.Option,
+	options ...schema.Option,
 ) (*Binder[T], error) {
 
 	options = append(options, binder.OptTagKey([]string{types}))
@@ -37,7 +37,7 @@ func NewBinderDefault[T any](
 
 func NewBinder[T any](
 	decoder decoder.DecoderT[func(accessor.MapGetValue) error],
-	options []node.Option,
+	options []schema.Option,
 ) (*Binder[T], error) {
 
 	var t T
@@ -61,7 +61,7 @@ func (this *Binder[T]) Unwrap() any {
 	return this.DecoderT
 }
 
-func (this *Binder[T]) Schema() node.Node {
+func (this *Binder[T]) Schema() schema.Node {
 
 	return this.binder
 }

@@ -3,8 +3,8 @@ package binder
 import (
 	"reflect"
 
-	"github.com/aeralia/value/container"
-	"github.com/aeralia/value/node"
+	"github.com/alumigo/container"
+	"github.com/alumigo/schema"
 )
 
 type FieldReflect struct {
@@ -13,7 +13,7 @@ type FieldReflect struct {
 	ComposeBind
 }
 
-func NewFieldReflect(field node.Field) (*FieldReflect, bool, error) {
+func NewFieldReflect(field schema.Field) (*FieldReflect, bool, error) {
 
 	bind, ok, err := Auto(field.Element())
 	if !ok || err != nil {
@@ -34,17 +34,17 @@ func (this *FieldReflect) SetReflect(dest reflect.Value, value container.Get) (o
 	return this.ComposeBind.Set(ptr, value)
 }
 
-func (this *FieldReflect) Option(options ...node.Option) error {
+func (this *FieldReflect) Option(options ...schema.Option) error {
 
 	return this.ComposeBind.Option(options...)
 }
 
-func (this *FieldReflect) Element() node.Node {
+func (this *FieldReflect) Element() schema.Node {
 
-	return this.ComposeBind.(node.Node)
+	return this.ComposeBind.(schema.Node)
 }
 
-func (this *FieldReflect) OptionRecursive(options ...node.Option) error {
+func (this *FieldReflect) OptionRecursive(options ...schema.Option) error {
 
 	return this.ComposeBind.OptionRecursive(options...)
 }
@@ -64,7 +64,7 @@ func (this *FieldReflect) Set(dest any, value container.Get) (ok bool, err error
 
 }
 
-func (this *FieldReflect) ConcreteNode() node.Node {
+func (this *FieldReflect) ConcreteNode() schema.Node {
 
 	return this
 }

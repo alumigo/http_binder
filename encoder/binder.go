@@ -6,18 +6,18 @@ import (
 	"time"
 	"unsafe"
 
-	"github.com/aeralia/errors/errors"
-	"github.com/aeralia/http_binder/binder"
-	"github.com/aeralia/http_server/component"
-	"github.com/aeralia/http_server/encoder"
-	"github.com/aeralia/value/node"
-	"github.com/aeralia/value/node/helper"
+	"github.com/alumigo/errors"
+	"github.com/alumigo/http_binder/binder"
+	"github.com/alumigo/http_server/component"
+	"github.com/alumigo/http_server/encoder"
+	"github.com/alumigo/schema"
+	"github.com/alumigo/schema/helper"
 	"github.com/elnormous/contenttype"
 )
 
 type Binder[T any] struct {
 	binder binder.Bind
-	node   node.Node
+	node   schema.Node
 	isPtr  bool
 	encoder.WrapEncoder[T]
 	encoder   encoder.EncoderT[any]
@@ -28,7 +28,7 @@ func NewBinder[T any](
 	component component.Component,
 	tags map[string]string,
 	Encoder encoder.EncoderT[any],
-	options ...node.Option,
+	options ...schema.Option,
 ) (*Binder[T], error) {
 
 	var t T
@@ -45,11 +45,11 @@ func NewBinder[T any](
 	}
 
 	n := b.FieldModify(skips, helper.ReplaceTag(tags))
-	ptr, ptrOk := n.(*node.Pointer)
+	ptr, ptrOk := n.(*schema.Pointer)
 	if ptrOk {
 
 		n = ptr.Element()
-		_, ptrPtrOk := n.(*node.Pointer)
+		_, ptrPtrOk := n.(*schema.Pointer)
 		if ptrPtrOk {
 			return nil, errors.NewArgument("encoder does not support pointer to pointer", nil)
 		}
@@ -73,7 +73,7 @@ func NewBinder[T any](
 	return result, err
 }
 
-func (this *Binder[T]) Schema() node.Node {
+func (this *Binder[T]) Schema() schema.Node {
 
 	return this.binder
 }

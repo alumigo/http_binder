@@ -6,11 +6,11 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/aeralia/conversion/conversion"
-	errors2 "github.com/aeralia/errors/errors"
-	"github.com/aeralia/validator/errors"
-	"github.com/aeralia/validator/validator"
-	"github.com/aeralia/value/container"
+	"github.com/alumigo/container"
+	"github.com/alumigo/conversion"
+	errors2 "github.com/alumigo/errors"
+	"github.com/alumigo/validator/errors"
+	"github.com/alumigo/validator/validator"
 	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 )

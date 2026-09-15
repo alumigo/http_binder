@@ -5,15 +5,15 @@ import (
 	"reflect"
 	"slices"
 
-	"github.com/aeralia/conversion/conversion"
-	errors2 "github.com/aeralia/errors/errors"
-	"github.com/aeralia/value/container"
-	"github.com/aeralia/value/node"
+	"github.com/alumigo/container"
+	"github.com/alumigo/conversion"
+	errors2 "github.com/alumigo/errors"
+	"github.com/alumigo/schema"
 	"github.com/samber/lo"
 )
 
 type StructReflect struct {
-	node.StructNode
+	schema.StructNode
 
 	validators
 	conversions
@@ -24,9 +24,9 @@ type StructReflect struct {
 	ComposeExecution
 }
 
-func NewStructReflect(n node.Node) (Bind, bool, error) {
+func NewStructReflect(n schema.Node) (Bind, bool, error) {
 
-	structNode, ok := n.(node.StructNode)
+	structNode, ok := n.(schema.StructNode)
 	if !ok {
 		return nil, false, nil
 	}
@@ -62,13 +62,13 @@ func NewStructReflect(n node.Node) (Bind, bool, error) {
 	return result, true, nil
 }
 
-func (this *StructReflect) Option(visitors ...node.Option) error {
+func (this *StructReflect) Option(visitors ...schema.Option) error {
 
-	return node.Observers(visitors).Observe(this)
+	return schema.Observers(visitors).Observe(this)
 
 }
 
-func (this *StructReflect) OptionRecursive(options ...node.Option) error {
+func (this *StructReflect) OptionRecursive(options ...schema.Option) error {
 
 	err := this.Option(options...)
 	if err != nil {
@@ -90,7 +90,7 @@ func (this *StructReflect) OptionRecursive(options ...node.Option) error {
 	return err
 }
 
-func (this *StructReflect) ConcreteNode() node.Node {
+func (this *StructReflect) ConcreteNode() schema.Node {
 
 	return this
 }
@@ -107,9 +107,9 @@ func (this *StructReflect) FieldIndexes() (result []int) {
 	return
 }
 
-func (this *StructReflect) Fields(onlyExported bool) []node.Field {
+func (this *StructReflect) Fields(onlyExported bool) []schema.Field {
 
-	return lo.Map(this.FieldsBinder(onlyExported), func(item Field, index int) node.Field {
+	return lo.Map(this.FieldsBinder(onlyExported), func(item Field, index int) schema.Field {
 		return item
 	})
 }
@@ -127,7 +127,7 @@ func (this *StructReflect) FieldsBinder(onlyExported bool) []Field {
 	return fields
 }
 
-func (this *StructReflect) Field(index int) node.Field {
+func (this *StructReflect) Field(index int) schema.Field {
 
 	return this.FieldBinder(index)
 }

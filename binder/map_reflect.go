@@ -4,14 +4,14 @@ import (
 	"reflect"
 	"slices"
 
-	"github.com/aeralia/conversion/conversion"
-	"github.com/aeralia/errors/errors"
-	"github.com/aeralia/value/container"
-	"github.com/aeralia/value/node"
+	"github.com/alumigo/container"
+	"github.com/alumigo/conversion"
+	"github.com/alumigo/errors"
+	"github.com/alumigo/schema"
 )
 
 type MapReflect struct {
-	*node.Map
+	*schema.Map
 	key  Bind
 	item Bind
 
@@ -21,9 +21,9 @@ type MapReflect struct {
 	ComposeExecution
 }
 
-func NewMapReflect(n node.Node) (Bind, bool, error) {
+func NewMapReflect(n schema.Node) (Bind, bool, error) {
 
-	asserted, ok := n.(*node.Map)
+	asserted, ok := n.(*schema.Map)
 	if !ok {
 		return nil, false, nil
 	}
@@ -55,21 +55,21 @@ func (this *MapReflect) AddConversions(conversions []conversion.Conversion) {
 	this.conversions = slices.Clip(conversion.FilterType(this.conversions, value))
 }
 
-func (this *MapReflect) Element() node.Node {
+func (this *MapReflect) Element() schema.Node {
 
 	return this.item
 }
 
-func (this *MapReflect) Key() node.Node {
+func (this *MapReflect) Key() schema.Node {
 
 	return this.key
 }
 
-func (this *MapReflect) Option(options ...node.Option) error {
+func (this *MapReflect) Option(options ...schema.Option) error {
 
-	return node.Observers(options).Observe(this)
+	return schema.Observers(options).Observe(this)
 }
-func (this *MapReflect) OptionRecursive(options ...node.Option) error {
+func (this *MapReflect) OptionRecursive(options ...schema.Option) error {
 
 	err := this.Option(options...)
 	if err != nil {
@@ -164,7 +164,7 @@ func (this *MapReflect) SetIteratorReflect(dest reflect.Value, source container.
 	return closureArg.isSet, nil
 }
 
-func (this *MapReflect) ConcreteNode() node.Node {
+func (this *MapReflect) ConcreteNode() schema.Node {
 
 	return this
 }

@@ -5,14 +5,13 @@ import (
 	"reflect"
 	"testing"
 
-	"github.com/aeralia/conversion/conversion"
-	"github.com/aeralia/errors/errors"
-	"github.com/aeralia/http_binder/binder"
-	"github.com/aeralia/http_binder/binder/addressable"
-	errors2 "github.com/aeralia/validator/errors"
-	"github.com/aeralia/validator/validator"
-	"github.com/aeralia/value/container"
-	"github.com/aeralia/value/node"
+	"github.com/alumigo/container"
+	"github.com/alumigo/conversion"
+	"github.com/alumigo/errors"
+	"github.com/alumigo/http_binder/binder"
+	"github.com/alumigo/http_binder/binder/addressable"
+	errors2 "github.com/alumigo/validator/errors"
+	"github.com/alumigo/validator/validator"
 	"github.com/stretchr/testify/assert"
 )
 
@@ -51,7 +50,7 @@ func TestValidator(t *testing.T) {
 
 	{
 		iface := TestValidatorStruct{}
-		Node, ok := node.NewAuto(reflect.TypeOf(iface))
+		Node, ok := schema.NewAuto(reflect.TypeOf(iface))
 		assert.Equal(t, ok, true)
 
 		var err error
@@ -59,7 +58,7 @@ func TestValidator(t *testing.T) {
 		assert.NoError(t, err)
 		assert.Equal(t, ok, true)
 
-		err = bind.OptionRecursive(func(bind node.Node) error {
+		err = bind.OptionRecursive(func(bind schema.Node) error {
 
 			b, ok := bind.(binder.Bind)
 			if ok {

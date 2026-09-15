@@ -1,15 +1,16 @@
 package binder
 
 import (
-	"github.com/aeralia/errors/errors"
-	"github.com/aeralia/number/number"
-	"github.com/aeralia/value/container"
-	"github.com/aeralia/value/node"
 	"reflect"
+
+	"github.com/alumigo/container"
+	"github.com/alumigo/errors"
+	"github.com/alumigo/schema"
+	"github.com/alumigo/types"
 )
 
-type Primitive[T number.Number | bool | string | rune] struct {
-	*node.Primitive[T]
+type Primitive[T types.Primitive] struct {
+	*schema.Primitive[T]
 
 	validatorsT[T]
 	conversionsT[T]
@@ -18,26 +19,26 @@ type Primitive[T number.Number | bool | string | rune] struct {
 	ComposeExecution
 }
 
-func NewPrimitive[T number.Number | bool | string | rune](n node.Node /*, options []Option*/) (Bind, bool, error) {
+func NewPrimitive[T types.Primitive](n schema.Node /*, options []Option*/) (Bind, bool, error) {
 
 	if reflect.TypeFor[T]() != n.Type() {
 		return nil, false, nil
 	}
 
 	result := &Primitive[T]{
-		Primitive: n.(*node.Primitive[T]),
+		Primitive: n.(*schema.Primitive[T]),
 	}
 
 	return result, true, nil
 
 }
 
-func (this *Primitive[T]) Option(options ...node.Option) error {
+func (this *Primitive[T]) Option(options ...schema.Option) error {
 
-	return node.Observers(options).Observe(this)
+	return schema.Observers(options).Observe(this)
 }
 
-func (this *Primitive[T]) OptionRecursive(options ...node.Option) error {
+func (this *Primitive[T]) OptionRecursive(options ...schema.Option) error {
 
 	return this.Option(options...)
 }
@@ -70,7 +71,7 @@ func (this *Primitive[T]) Set(rv any, value container.Get) (bool, error) {
 	return this.SetT(rv.(*T), value)
 }
 
-func (this *Primitive[T]) ConcreteNode() node.Node {
+func (this *Primitive[T]) ConcreteNode() schema.Node {
 
 	return this
 }

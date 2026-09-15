@@ -4,15 +4,15 @@ import (
 	"reflect"
 	"slices"
 
-	"github.com/aeralia/conversion/conversion"
-	"github.com/aeralia/errors/errors"
-	"github.com/aeralia/value/container"
-	"github.com/aeralia/value/node"
+	"github.com/alumigo/container"
+	"github.com/alumigo/conversion"
+	"github.com/alumigo/errors"
+	"github.com/alumigo/schema"
 	"github.com/gookit/goutil/arrutil"
 )
 
 type InterfaceReflect struct {
-	*node.Interface
+	*schema.Interface
 
 	validators
 	conversions
@@ -20,9 +20,9 @@ type InterfaceReflect struct {
 	ComposeExecution
 }
 
-func NewInterfaceReflect(n node.Node) (Bind, bool, error) {
+func NewInterfaceReflect(n schema.Node) (Bind, bool, error) {
 
-	asserted, ok := n.(*node.Interface)
+	asserted, ok := n.(*schema.Interface)
 	if !ok {
 		return nil, false, nil
 	}
@@ -34,12 +34,12 @@ func NewInterfaceReflect(n node.Node) (Bind, bool, error) {
 	return result, true, nil
 }
 
-func (this *InterfaceReflect) Option(options ...node.Option) error {
+func (this *InterfaceReflect) Option(options ...schema.Option) error {
 
-	return node.Observers(options).Observe(this)
+	return schema.Observers(options).Observe(this)
 }
 
-func (this *InterfaceReflect) OptionRecursive(options ...node.Option) error {
+func (this *InterfaceReflect) OptionRecursive(options ...schema.Option) error {
 
 	return this.Option(options...)
 
@@ -95,7 +95,7 @@ func (this *InterfaceReflect) IsSettable(value any) (ok bool) {
 
 }
 
-func (this *InterfaceReflect) ConcreteNode() node.Node {
+func (this *InterfaceReflect) ConcreteNode() schema.Node {
 
 	return this
 }

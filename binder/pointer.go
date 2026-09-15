@@ -1,12 +1,12 @@
 package binder
 
 import (
-	"github.com/aeralia/value/container"
-	"github.com/aeralia/value/node"
+	"github.com/alumigo/container"
+	"github.com/alumigo/schema"
 )
 
 type Pointer[T any] struct {
-	*node.Pointer
+	*schema.Pointer
 	item BindT[T]
 
 	validatorsT[*T]
@@ -16,9 +16,9 @@ type Pointer[T any] struct {
 	ComposeExecution
 }
 
-func NewPointer[T any](n node.Node) (Bind, bool, error) {
+func NewPointer[T any](n schema.Node) (Bind, bool, error) {
 
-	pointer, ok := n.(*node.Pointer)
+	pointer, ok := n.(*schema.Pointer)
 	if !ok {
 		return nil, false, nil
 	}
@@ -53,12 +53,12 @@ func (this *Pointer[T]) extractNonNil(target **T) *T {
 	return data
 }
 
-func (this *Pointer[T]) Option(options ...node.Option) error {
+func (this *Pointer[T]) Option(options ...schema.Option) error {
 
-	return node.Observers(options).Observe(this)
+	return schema.Observers(options).Observe(this)
 }
 
-func (this *Pointer[T]) OptionRecursive(options ...node.Option) error {
+func (this *Pointer[T]) OptionRecursive(options ...schema.Option) error {
 
 	err := this.Option(options...)
 	if err != nil {
@@ -115,12 +115,12 @@ func (this *Pointer[T]) SetT(target **T, value container.Get) (bool, error) {
 
 }
 
-func (this *Pointer[T]) ConcreteNode() node.Node {
+func (this *Pointer[T]) ConcreteNode() schema.Node {
 
 	return this.item
 }
 
-func (this *Pointer[T]) Element() node.Node {
+func (this *Pointer[T]) Element() schema.Node {
 
 	return this.item
 }

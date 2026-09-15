@@ -1,16 +1,16 @@
 package embedded
 
 import (
-	"github.com/aeralia/http_binder/binder"
-	"github.com/aeralia/http_binder/binder/addressable"
-	"github.com/aeralia/value/node"
-	"github.com/aeralia/value/node/embedded"
-	"github.com/aeralia/value/node/option"
+	"github.com/alumigo/http_binder/binder"
+	"github.com/alumigo/http_binder/binder/addressable"
+	"github.com/alumigo/schema"
+	"github.com/alumigo/schema/embedded"
+	"github.com/alumigo/schema/option"
 )
 
-func ValidatorResolver(n node.Node) error {
+func ValidatorResolver(n schema.Node) error {
 
-	return embedded.ResolverType(ValidatorFactory, func(field node.Node, t addressable.Validator) error {
+	return embedded.ResolverType(ValidatorFactory, func(field schema.Node, t addressable.Validator) error {
 
 		return option.NodeOf(func(n binder.Bind) error {
 

@@ -7,13 +7,12 @@ import (
 	"testing"
 	"time"
 
-	"github.com/aeralia/conversion/conversion"
-	errors2 "github.com/aeralia/errors/errors"
-	"github.com/aeralia/function/function"
-	"github.com/aeralia/validator/errors"
-	"github.com/aeralia/validator/validator"
-	"github.com/aeralia/value/container"
-	"github.com/aeralia/value/node"
+	"github.com/alumigo/container"
+	"github.com/alumigo/conversion"
+	errors2 "github.com/alumigo/errors"
+	"github.com/alumigo/function/function"
+	"github.com/alumigo/validator/errors"
+	"github.com/alumigo/validator/validator"
 	"github.com/stretchr/testify/assert"
 )
 
@@ -45,8 +44,8 @@ func TestSliceReflect(t *testing.T) {
 			settable: true,
 			bindFn: func(binder *SliceReflect) {
 
-				_ = binder.OptionRecursive(func(node node.Node) error {
-					b := node.(Bind)
+				_ = binder.OptionRecursive(func(node schema.Node) error {
+					b := schema.(Bind)
 					b.AddConversions([]conversion.Conversion{
 						conversion.NewPointerDereference[time.Time](conversion.NewJsonUnmarshaler[*time.Time](function.New[time.Time]())),
 						conversion.NewJsonUnmarshaler[*time.Time](function.New[time.Time]()),
@@ -74,8 +73,8 @@ func TestSliceReflect(t *testing.T) {
 			settable: true,
 			bindFn: func(binder *SliceReflect) {
 
-				_ = binder.OptionRecursive(func(node node.Node) error {
-					b := node.(Bind)
+				_ = binder.OptionRecursive(func(node schema.Node) error {
+					b := schema.(Bind)
 					b.AddConversions([]conversion.Conversion{
 						conversion.NewPointerDereference[time.Time](conversion.NewJsonUnmarshaler[*time.Time](function.New[time.Time]())),
 						conversion.NewJsonUnmarshaler[*time.Time](function.New[time.Time]()),
@@ -101,8 +100,8 @@ func TestSliceReflect(t *testing.T) {
 			settable: true,
 			bindFn: func(binder *SliceReflect) {
 
-				_ = binder.OptionRecursive(func(node node.Node) error {
-					b := node.(Bind)
+				_ = binder.OptionRecursive(func(node schema.Node) error {
+					b := schema.(Bind)
 					b.AddConversions([]conversion.Conversion{
 						conversion.NewPointerDereference[time.Time](conversion.NewJsonUnmarshaler[*time.Time](function.New[time.Time]())),
 						conversion.NewJsonUnmarshaler[*time.Time](function.New[time.Time]()),
@@ -136,8 +135,8 @@ func TestSliceReflect(t *testing.T) {
 			settable: true,
 			bindFn: func(binder *SliceReflect) {
 
-				_ = binder.OptionRecursive(func(node node.Node) error {
-					b := node.(Bind)
+				_ = binder.OptionRecursive(func(node schema.Node) error {
+					b := schema.(Bind)
 					b.AddConversions([]conversion.Conversion{
 						conversion.NewPointerDereference[time.Time](conversion.NewJsonUnmarshaler[*time.Time](function.New[time.Time]())),
 						conversion.NewJsonUnmarshaler[*time.Time](function.New[time.Time]()),
@@ -173,8 +172,8 @@ func TestSliceReflect(t *testing.T) {
 			settable: true,
 			bindFn: func(binder *SliceReflect) {
 
-				_ = binder.OptionRecursive(func(node node.Node) error {
-					b := node.(Bind)
+				_ = binder.OptionRecursive(func(node schema.Node) error {
+					b := schema.(Bind)
 					b.AddConversions([]conversion.Conversion{
 						conversion.NewPointerDereference[time.Time](conversion.NewJsonUnmarshaler[*time.Time](function.New[time.Time]())),
 						conversion.NewJsonUnmarshaler[*time.Time](function.New[time.Time]()),
@@ -225,8 +224,8 @@ func TestSliceReflect(t *testing.T) {
 			settable: true,
 			bindFn: func(binder *SliceReflect) {
 
-				_ = binder.OptionRecursive(func(node node.Node) error {
-					b := node.(Bind)
+				_ = binder.OptionRecursive(func(node schema.Node) error {
+					b := schema.(Bind)
 					b.AddConversions([]conversion.Conversion{
 						conversion.NewPointerDereference[time.Time](conversion.NewJsonUnmarshaler[*time.Time](function.New[time.Time]())),
 						conversion.NewJsonUnmarshaler[*time.Time](function.New[time.Time]()),

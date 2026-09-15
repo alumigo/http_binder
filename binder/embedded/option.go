@@ -1,11 +1,11 @@
 package embedded
 
 import (
-	"github.com/aeralia/value/node"
-	"github.com/aeralia/value/node/embedded"
+	"github.com/alumigo/schema"
+	"github.com/alumigo/schema/embedded"
 )
 
-func Option(node node.Node) error {
+func Option(node schema.Node) error {
 
 	return embedded.OptionType(OptionFactory)(node)
 }

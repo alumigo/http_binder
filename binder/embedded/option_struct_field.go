@@ -1,9 +1,9 @@
 package embedded
 
 import (
-	"github.com/aeralia/http_binder/binder/addressable"
-	"github.com/aeralia/value/node"
-	"github.com/aeralia/value/node/embedded"
+	"github.com/alumigo/http_binder/binder/addressable"
+	"github.com/alumigo/schema"
+	"github.com/alumigo/schema/embedded"
 )
 
 type EmbeddedOption interface {
@@ -20,7 +20,7 @@ func OptionFactory(a any) ([]addressable.Option, bool) {
 	return nil, false
 }
 
-func OptionStructField(node node.Node) error {
+func OptionStructField(node schema.Node) error {
 
 	return embedded.OptionStructField(OptionFactory)(node)
 }

@@ -3,8 +3,8 @@ package binder
 import (
 	"reflect"
 
-	"github.com/aeralia/value/container"
-	"github.com/aeralia/value/node"
+	"github.com/alumigo/container"
+	"github.com/alumigo/schema"
 )
 
 type Struct[T any] struct {
@@ -12,7 +12,7 @@ type Struct[T any] struct {
 }
 
 func NewStruct[T any](
-	n node.Node,
+	n schema.Node,
 ) (Bind, bool, error) {
 
 	str, ok, err := NewStructReflect(n)

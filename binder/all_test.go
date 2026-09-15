@@ -6,9 +6,9 @@ import (
 	"testing"
 	"time"
 
-	"github.com/aeralia/conversion/conversion"
-	"github.com/aeralia/value/container"
-	"github.com/aeralia/value/node"
+	"github.com/alumigo/container"
+	"github.com/alumigo/conversion"
+	"github.com/alumigo/schema"
 	"github.com/stretchr/testify/assert"
 )
 
@@ -222,15 +222,15 @@ func TestAllVsNativeJson(t *testing.T) {
 			},
 			bind: func() Bind {
 
-				Node, ok := node.NewStruct(reflect.TypeOf(StructRegisteredTest{}))
+				Node, ok := schema.NewStruct(reflect.TypeOf(StructRegisteredTest{}))
 				assert.Equal(t, ok, true)
 
 				str, ok, err := AutoWithOptionRecursive(Node, OptTagKey([]string{"json"}))
 				assert.NoError(t, err)
 				assert.Equal(t, ok, true)
 
-				err = str.OptionRecursive(func(node node.Node) error {
-					bind, ok := node.(Bind)
+				err = str.OptionRecursive(func(node schema.Node) error {
+					bind, ok := schema.(Bind)
 					if ok {
 						bind.AddConversions(conversion.Json())
 					}
@@ -254,14 +254,14 @@ func TestAllVsNativeJson(t *testing.T) {
 			},
 			bind: func() Bind {
 
-				Node, ok := node.NewStruct(reflect.TypeOf(StructTest{}))
+				Node, ok := schema.NewStruct(reflect.TypeOf(StructTest{}))
 				assert.Equal(t, ok, true)
 
 				str, ok, err := AutoWithOptionRecursive(Node, OptTagKey([]string{"json"}))
 				assert.NoError(t, err)
 				assert.Equal(t, ok, true)
 
-				err = str.OptionRecursive(func(n node.Node) error {
+				err = str.OptionRecursive(func(n schema.Node) error {
 					bind, ok := n.(Bind)
 					if ok {
 						bind.AddConversions(conversion.Json())

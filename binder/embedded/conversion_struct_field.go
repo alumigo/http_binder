@@ -1,11 +1,11 @@
 package embedded
 
 import (
-	"github.com/aeralia/http_binder/binder"
-	"github.com/aeralia/http_binder/binder/addressable"
-	"github.com/aeralia/value/node"
-	"github.com/aeralia/value/node/embedded"
-	"github.com/aeralia/value/node/option"
+	"github.com/alumigo/http_binder/binder"
+	"github.com/alumigo/http_binder/binder/addressable"
+	"github.com/alumigo/schema"
+	"github.com/alumigo/schema/embedded"
+	"github.com/alumigo/schema/option"
 )
 
 type EmbeddedConversion interface {
@@ -22,9 +22,9 @@ func ConversionFactory(a any) ([]addressable.Conversion, bool) {
 	return nil, false
 }
 
-func ConversionStructField(n node.Node) error {
+func ConversionStructField(n schema.Node) error {
 
-	return embedded.ResolverStructField(ConversionFactory, func(field node.Node, t addressable.Conversion) error {
+	return embedded.ResolverStructField(ConversionFactory, func(field schema.Node, t addressable.Conversion) error {
 
 		return option.NodeOf(func(n binder.Bind) error {
 

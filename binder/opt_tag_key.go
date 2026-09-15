@@ -1,16 +1,16 @@
 package binder
 
 import (
-	"github.com/aeralia/value/node"
+	"github.com/alumigo/schema"
 	"github.com/fatih/structtag"
 	"github.com/gookit/goutil/arrutil"
 )
 
-func OptTagKey(tags []string) node.Option {
+func OptTagKey(tags []string) schema.Option {
 
-	return func(b node.Node) error {
+	return func(b schema.Node) error {
 
-		Str, ok := b.(node.StructNode)
+		Str, ok := b.(schema.StructNode)
 		if !ok {
 			return nil
 		}

@@ -7,13 +7,14 @@ import (
 	"testing"
 	"time"
 
-	"github.com/aeralia/conversion/conversion"
-	errors2 "github.com/aeralia/errors/errors"
-	"github.com/aeralia/function/function"
-	"github.com/aeralia/validator/errors"
-	"github.com/aeralia/validator/validator"
-	"github.com/aeralia/value/container"
-	"github.com/aeralia/value/node"
+	"github.com/alumigo/container"
+	"github.com/alumigo/conversion"
+	errors2 "github.com/alumigo/errors"
+	"github.com/alumigo/function/function"
+	"github.com/alumigo/schema"
+	"github.com/alumigo/sonic/data"
+	"github.com/alumigo/validator/errors"
+	"github.com/alumigo/validator/validator"
 	"github.com/stretchr/testify/assert"
 )
 
@@ -45,11 +46,11 @@ func TestMapReflect(t *testing.T) {
 			settable: true,
 			bindFn: func(binder *MapReflect) {
 
-				_ = binder.OptionRecursive(func(node node.Node) error {
+				_ = binder.OptionRecursive(func(node schema.Node) error {
 					b := node.(Bind)
 					b.AddConversions([]conversion.Conversion{
-						conversion.NewPointerDereference[time.Time](conversion.NewJsonUnmarshaler[*time.Time](function.New[time.Time]())),
-						conversion.NewJsonUnmarshaler[*time.Time](function.New[time.Time]()),
+						conversion.NewPointerDereference[time.Time](conversion.NewJsonUnmarshaler[*time.Time](function.New[time.Time](), json.Marshal)),
+						conversion.NewJsonUnmarshaler[*time.Time](function.New[time.Time](), json.Marshal),
 					})
 					return nil
 				})
@@ -61,7 +62,7 @@ func TestMapReflect(t *testing.T) {
 				})
 				assert.NoError(t, err)
 
-				result, err := container.NewJson(bytes)
+				result, err := data.NewJson(bytes)
 				assert.NoError(t, err)
 				return result
 			}(),
@@ -74,11 +75,11 @@ func TestMapReflect(t *testing.T) {
 			settable: true,
 			bindFn: func(binder *MapReflect) {
 
-				_ = binder.OptionRecursive(func(node node.Node) error {
+				_ = binder.OptionRecursive(func(node schema.Node) error {
 					b := node.(Bind)
 					b.AddConversions([]conversion.Conversion{
-						conversion.NewPointerDereference[time.Time](conversion.NewJsonUnmarshaler[*time.Time](function.New[time.Time]())),
-						conversion.NewJsonUnmarshaler[*time.Time](function.New[time.Time]()),
+						conversion.NewPointerDereference[time.Time](conversion.NewJsonUnmarshaler[*time.Time](function.New[time.Time](), json.Marshal)),
+						conversion.NewJsonUnmarshaler[*time.Time](function.New[time.Time](), json.Marshal),
 					})
 					return nil
 				})
@@ -88,7 +89,7 @@ func TestMapReflect(t *testing.T) {
 				bytes, err := json.Marshal(frozenTime.Format(time.RFC3339))
 				assert.NoError(t, err)
 
-				result, err := container.NewJson(bytes)
+				result, err := data.NewJson(bytes)
 				assert.NoError(t, err)
 				return result
 			}(),
@@ -101,11 +102,11 @@ func TestMapReflect(t *testing.T) {
 			settable: true,
 			bindFn: func(binder *MapReflect) {
 
-				_ = binder.OptionRecursive(func(node node.Node) error {
+				_ = binder.OptionRecursive(func(node schema.Node) error {
 					b := node.(Bind)
 					b.AddConversions([]conversion.Conversion{
-						conversion.NewPointerDereference[time.Time](conversion.NewJsonUnmarshaler[*time.Time](function.New[time.Time]())),
-						conversion.NewJsonUnmarshaler[*time.Time](function.New[time.Time]()),
+						conversion.NewPointerDereference[time.Time](conversion.NewJsonUnmarshaler[*time.Time](function.New[time.Time](), json.Marshal)),
+						conversion.NewJsonUnmarshaler[*time.Time](function.New[time.Time](), json.Marshal),
 					})
 					return nil
 				})
@@ -115,7 +116,7 @@ func TestMapReflect(t *testing.T) {
 				bytes, err := json.Marshal([]any{})
 				assert.NoError(t, err)
 
-				result, err := container.NewJson(bytes)
+				result, err := data.NewJson(bytes)
 				assert.NoError(t, err)
 				return result
 			}(),
@@ -136,11 +137,11 @@ func TestMapReflect(t *testing.T) {
 			settable: true,
 			bindFn: func(binder *MapReflect) {
 
-				_ = binder.OptionRecursive(func(node node.Node) error {
+				_ = binder.OptionRecursive(func(node schema.Node) error {
 					b := node.(Bind)
 					b.AddConversions([]conversion.Conversion{
-						conversion.NewPointerDereference[time.Time](conversion.NewJsonUnmarshaler[*time.Time](function.New[time.Time]())),
-						conversion.NewJsonUnmarshaler[*time.Time](function.New[time.Time]()),
+						conversion.NewPointerDereference[time.Time](conversion.NewJsonUnmarshaler[*time.Time](function.New[time.Time](), json.Marshal)),
+						conversion.NewJsonUnmarshaler[*time.Time](function.New[time.Time](), json.Marshal),
 					})
 					return nil
 				})
@@ -156,7 +157,7 @@ func TestMapReflect(t *testing.T) {
 				})
 				assert.NoError(t, err)
 
-				result, err := container.NewJson(bytes)
+				result, err := data.NewJson(bytes)
 				assert.NoError(t, err)
 				return result
 			}(),
@@ -171,11 +172,11 @@ func TestMapReflect(t *testing.T) {
 			settable: true,
 			bindFn: func(binder *MapReflect) {
 
-				_ = binder.OptionRecursive(func(node node.Node) error {
+				_ = binder.OptionRecursive(func(node schema.Node) error {
 					b := node.(Bind)
 					b.AddConversions([]conversion.Conversion{
-						conversion.NewPointerDereference[time.Time](conversion.NewJsonUnmarshaler[*time.Time](function.New[time.Time]())),
-						conversion.NewJsonUnmarshaler[*time.Time](function.New[time.Time]()),
+						conversion.NewPointerDereference[time.Time](conversion.NewJsonUnmarshaler[*time.Time](function.New[time.Time](), json.Marshal)),
+						conversion.NewJsonUnmarshaler[*time.Time](function.New[time.Time](), json.Marshal),
 					})
 					return nil
 				})
@@ -206,7 +207,7 @@ func TestMapReflect(t *testing.T) {
 				})
 				assert.NoError(t, err)
 
-				result, err := container.NewJson(bytes)
+				result, err := data.NewJson(bytes)
 				assert.NoError(t, err)
 				return result
 			}(),
@@ -221,11 +222,11 @@ func TestMapReflect(t *testing.T) {
 			settable: true,
 			bindFn: func(binder *MapReflect) {
 
-				_ = binder.OptionRecursive(func(node node.Node) error {
+				_ = binder.OptionRecursive(func(node schema.Node) error {
 					b := node.(Bind)
 					b.AddConversions([]conversion.Conversion{
-						conversion.NewPointerDereference[time.Time](conversion.NewJsonUnmarshaler[*time.Time](function.New[time.Time]())),
-						conversion.NewJsonUnmarshaler[*time.Time](function.New[time.Time]()),
+						conversion.NewPointerDereference[time.Time](conversion.NewJsonUnmarshaler[*time.Time](function.New[time.Time](), json.Marshal)),
+						conversion.NewJsonUnmarshaler[*time.Time](function.New[time.Time](), json.Marshal),
 					})
 					b.AddConversions([]conversion.Conversion{
 						conversion.NewCallback[TestMapReflectType](
@@ -281,7 +282,7 @@ func TestMapReflect(t *testing.T) {
 				bytes, err := json.Marshal("time:" + frozenTime.Format(time.RFC3339))
 				assert.NoError(t, err)
 
-				result, err := container.NewJson(bytes)
+				result, err := data.NewJson(bytes)
 				assert.NoError(t, err)
 				return result
 			}(),

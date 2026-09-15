@@ -3,13 +3,13 @@ package binder
 import (
 	"reflect"
 
-	"github.com/aeralia/conversion/conversion"
-	"github.com/aeralia/validator/validator"
-	"github.com/aeralia/value/container"
-	"github.com/aeralia/value/node"
+	"github.com/alumigo/container"
+	"github.com/alumigo/conversion"
+	"github.com/alumigo/schema"
+	"github.com/alumigo/validator/validator"
 )
 
-type nodeField = node.Field
+type nodeField = schema.Field
 
 type validators = validator.Validators
 type conversions = conversion.Conversions
@@ -17,11 +17,11 @@ type validatorsT[T any] = validator.ValidatorsT[T]
 type conversionsT[T any] = conversion.ConversionsT[T]
 
 type Bind interface {
-	node.Node
+	schema.Node
 	ComposeBind
 }
 type StructBind interface {
-	node.StructNode
+	schema.StructNode
 	ComposeBind
 
 	FieldsBinder(onlyExported bool) []Field
@@ -35,7 +35,7 @@ type BindT[T any] interface {
 }
 
 type Field interface {
-	node.Field
+	schema.Field
 	ComposeBind
 
 	ValidateReflect(reflect.Value) error
@@ -57,8 +57,8 @@ type ComposeBind interface {
 	PreExecute(any any) error
 	PostExecute(any any) error
 
-	Option(...node.Option) error
-	OptionRecursive(...node.Option) error
+	Option(...schema.Option) error
+	OptionRecursive(...schema.Option) error
 }
 
 type OptionExecutionEvent = func(any) error

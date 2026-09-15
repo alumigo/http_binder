@@ -1,13 +1,14 @@
 package binder
 
 import (
-	"github.com/aeralia/value/container"
-	"github.com/aeralia/value/node"
 	"reflect"
+
+	"github.com/alumigo/container"
+	"github.com/alumigo/schema"
 )
 
 type Interface[T any] struct {
-	*node.Interface
+	*schema.Interface
 
 	validatorsT[T]
 	conversionsT[T]
@@ -16,9 +17,9 @@ type Interface[T any] struct {
 	ComposeExecution
 }
 
-func NewInterface[T any](n node.Node) (Bind, bool, error) {
+func NewInterface[T any](n schema.Node) (Bind, bool, error) {
 
-	asserted, ok := n.(*node.Interface)
+	asserted, ok := n.(*schema.Interface)
 	if !ok {
 		return nil, false, nil
 	}
@@ -34,18 +35,18 @@ func NewInterface[T any](n node.Node) (Bind, bool, error) {
 	return result, true, nil
 }
 
-func (this *Interface[T]) Option(options ...node.Option) error {
+func (this *Interface[T]) Option(options ...schema.Option) error {
 
-	return node.Observers(options).Observe(this)
+	return schema.Observers(options).Observe(this)
 }
 
-func (this *Interface[T]) OptionRecursive(options ...node.Option) error {
+func (this *Interface[T]) OptionRecursive(options ...schema.Option) error {
 
 	return this.Option(options...)
 
 }
 
-func (this *Interface[T]) ConcreteNode() node.Node {
+func (this *Interface[T]) ConcreteNode() schema.Node {
 
 	return this
 }

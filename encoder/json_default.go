@@ -1,10 +1,10 @@
 package encoder
 
 import (
-	"github.com/aeralia/function/function"
-	"github.com/aeralia/http_binder/binder"
-	"github.com/aeralia/http_server/component"
-	"github.com/aeralia/http_server/encoder"
+	"github.com/alumigo/function/function"
+	"github.com/alumigo/http_binder/binder"
+	"github.com/alumigo/http_server/component"
+	"github.com/alumigo/sonic/encoder"
 )
 
 func JsonDefault[T any]() *Binder[T] {

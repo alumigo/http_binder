@@ -1,21 +1,21 @@
 package addressable
 
 import (
-	"github.com/aeralia/value/node"
-	"github.com/aeralia/value/node/addressable"
+	"github.com/alumigo/schema"
+	"github.com/alumigo/schema/addressable"
 )
 
 type Option interface {
 	addressable.Addressable
-	Apply(bind node.Node) error
+	Apply(bind schema.Node) error
 }
 
 type OptionStd[T any] struct {
 	addressable.Addressable
-	options []node.Option
+	options []schema.Option
 }
 
-func NewOption[T any](field *T, options ...node.Option) *OptionStd[T] {
+func NewOption[T any](field *T, options ...schema.Option) *OptionStd[T] {
 
 	result := &OptionStd[T]{
 		Addressable: addressable.NewPointer(field),
@@ -25,7 +25,7 @@ func NewOption[T any](field *T, options ...node.Option) *OptionStd[T] {
 	return result
 }
 
-func (this *OptionStd[T]) Apply(n node.Node) error {
+func (this *OptionStd[T]) Apply(n schema.Node) error {
 
-	return node.Observers(this.options).Observe(n)
+	return schema.Observers(this.options).Observe(n)
 }

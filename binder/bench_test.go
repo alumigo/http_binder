@@ -8,9 +8,9 @@ import (
 	"testing"
 	"time"
 
-	"github.com/aeralia/conversion/conversion"
-	"github.com/aeralia/value/container"
-	"github.com/aeralia/value/node"
+	"github.com/alumigo/conversion"
+	"github.com/alumigo/schema"
+	"github.com/alumigo/sonic/data"
 )
 
 var (
@@ -20,7 +20,7 @@ var (
 
 func BindFactoryBenchmark() Bind {
 	once.Do(func() {
-		N, ok := node.NewStruct(reflect.TypeOf(StructRegisteredTest{}))
+		N, ok := schema.NewStruct(reflect.TypeOf(StructRegisteredTest{}))
 		if !ok {
 			panic("failed to construct StructRegisteredTest")
 		}
@@ -38,7 +38,7 @@ func BindFactoryBenchmark() Bind {
 			panic(err)
 		}
 
-		_ = str.OptionRecursive(func(n node.Node) error {
+		_ = str.OptionRecursive(func(n schema.Node) error {
 			bind, ok := n.(Bind)
 			if ok {
 				bind.AddConversions(conversion.Json())
@@ -61,7 +61,7 @@ func BenchmarkBind(b *testing.B) {
 	for i := 0; i < b.N; i++ {
 
 		instance := &StructRegisteredTest{}
-		src, _ := container.NewJson(testBasic)
+		src, _ := data.NewJson(testBasic)
 		_, _ = benchStr.Set(instance, src)
 	}
 	b.StopTimer()
@@ -71,7 +71,7 @@ func BenchmarkBind(b *testing.B) {
 func BenchmarkBindStaticJson(b *testing.B) {
 
 	benchStr := BindFactoryBenchmark()
-	src, _ := container.NewJson(testBasic)
+	src, _ := data.NewJson(testBasic)
 
 	runtime.GC()
 	b.ReportAllocs()

@@ -3,14 +3,14 @@ package binder
 import (
 	"unsafe"
 
-	"github.com/aeralia/errors/errors"
-	"github.com/aeralia/value/container"
-	errors2 "github.com/aeralia/value/errors"
-	"github.com/aeralia/value/node"
+	"github.com/alumigo/container"
+	"github.com/alumigo/errors"
+	"github.com/alumigo/schema"
+	errors2 "github.com/alumigo/value/errors"
 )
 
 type Slice[S ~[]E, E any] struct {
-	*node.Slice
+	*schema.Slice
 	item BindT[E]
 
 	validatorsT[[]E]
@@ -19,9 +19,9 @@ type Slice[S ~[]E, E any] struct {
 	ComposeExecution
 }
 
-func NewSlice[S ~[]E, E any](n node.Node) (Bind, bool, error) {
+func NewSlice[S ~[]E, E any](n schema.Node) (Bind, bool, error) {
 
-	slice, ok := n.(*node.Slice)
+	slice, ok := n.(*schema.Slice)
 	if !ok {
 		return nil, false, nil
 	}
@@ -45,17 +45,17 @@ func NewSlice[S ~[]E, E any](n node.Node) (Bind, bool, error) {
 
 }
 
-func (this *Slice[S, E]) Element() node.Node {
+func (this *Slice[S, E]) Element() schema.Node {
 
 	return this.item
 }
 
-func (this *Slice[S, E]) Option(options ...node.Option) error {
+func (this *Slice[S, E]) Option(options ...schema.Option) error {
 
-	return node.Observers(options).Observe(this)
+	return schema.Observers(options).Observe(this)
 }
 
-func (this *Slice[S, E]) OptionRecursive(options ...node.Option) error {
+func (this *Slice[S, E]) OptionRecursive(options ...schema.Option) error {
 
 	err := this.Option(options...)
 	if err != nil {
@@ -65,7 +65,7 @@ func (this *Slice[S, E]) OptionRecursive(options ...node.Option) error {
 	return this.item.OptionRecursive(options...)
 }
 
-func (this *Slice[S, E]) ConcreteNode() node.Node {
+func (this *Slice[S, E]) ConcreteNode() schema.Node {
 
 	return this
 }

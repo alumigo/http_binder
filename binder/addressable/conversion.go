@@ -1,8 +1,8 @@
 package addressable
 
 import (
-	"github.com/aeralia/conversion/conversion"
-	"github.com/aeralia/value/node/addressable"
+	"github.com/alumigo/conversion"
+	"github.com/alumigo/schema/addressable"
 )
 
 type Conversion interface {

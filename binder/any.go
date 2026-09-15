@@ -3,13 +3,13 @@ package binder
 import (
 	"slices"
 
-	"github.com/aeralia/conversion/conversion"
-	"github.com/aeralia/value/container"
-	"github.com/aeralia/value/node"
+	"github.com/alumigo/container"
+	"github.com/alumigo/conversion"
+	"github.com/alumigo/schema"
 )
 
 type Any struct {
-	*node.Any
+	*schema.Any
 
 	validators
 	conversions
@@ -18,9 +18,9 @@ type Any struct {
 	ComposeExecution
 }
 
-func NewAny(n node.Node) (Bind, bool, error) {
+func NewAny(n schema.Node) (Bind, bool, error) {
 
-	asserted, ok := n.(*node.Any)
+	asserted, ok := n.(*schema.Any)
 	if !ok {
 		return nil, false, nil
 	}
@@ -33,12 +33,12 @@ func NewAny(n node.Node) (Bind, bool, error) {
 
 }
 
-func (this *Any) Option(options ...node.Option) error {
+func (this *Any) Option(options ...schema.Option) error {
 
-	return node.Observers(options).Observe(this /*, nil*/)
+	return schema.Observers(options).Observe(this /*, nil*/)
 }
 
-func (this *Any) OptionRecursive(options ...node.Option) error {
+func (this *Any) OptionRecursive(options ...schema.Option) error {
 
 	return this.Option(options...)
 
@@ -86,7 +86,7 @@ func (this *Any) Set(rv any, value container.Get) (bool, error) {
 	return this.SetT(rv.(*any), value)
 }
 
-func (this *Any) ConcreteNode() node.Node {
+func (this *Any) ConcreteNode() schema.Node {
 
 	return this
 }

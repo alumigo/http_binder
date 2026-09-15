@@ -1,16 +1,16 @@
 package embedded
 
 import (
-	"github.com/aeralia/http_binder/binder"
-	"github.com/aeralia/http_binder/binder/addressable"
-	"github.com/aeralia/value/node"
-	"github.com/aeralia/value/node/embedded"
-	"github.com/aeralia/value/node/option"
+	"github.com/alumigo/http_binder/binder"
+	"github.com/alumigo/http_binder/binder/addressable"
+	"github.com/alumigo/schema"
+	"github.com/alumigo/schema/embedded"
+	"github.com/alumigo/schema/option"
 )
 
-func Conversion(n node.Node) error {
+func Conversion(n schema.Node) error {
 
-	return embedded.ResolverType(ConversionFactory, func(field node.Node, t addressable.Conversion) error {
+	return embedded.ResolverType(ConversionFactory, func(field schema.Node, t addressable.Conversion) error {
 
 		return option.NodeOf(func(n binder.Bind) error {
 

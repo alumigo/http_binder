@@ -1,11 +1,11 @@
 package embedded
 
 import (
-	"github.com/aeralia/http_binder/binder"
-	"github.com/aeralia/http_binder/binder/addressable"
-	"github.com/aeralia/value/node"
-	"github.com/aeralia/value/node/embedded"
-	"github.com/aeralia/value/node/option"
+	"github.com/alumigo/http_binder/binder"
+	"github.com/alumigo/http_binder/binder/addressable"
+	"github.com/alumigo/schema"
+	"github.com/alumigo/schema/embedded"
+	"github.com/alumigo/schema/option"
 )
 
 type EmbeddedValidator interface {
@@ -22,9 +22,9 @@ func ValidatorFactory(a any) ([]addressable.Validator, bool) {
 	return nil, false
 }
 
-func ValidatorStructFieldResolver(n node.Node) error {
+func ValidatorStructFieldResolver(n schema.Node) error {
 
-	return embedded.ResolverStructField(ValidatorFactory, func(field node.Node, t addressable.Validator) error {
+	return embedded.ResolverStructField(ValidatorFactory, func(field schema.Node, t addressable.Validator) error {
 
 		return option.NodeOf(func(n binder.Bind) error {
 

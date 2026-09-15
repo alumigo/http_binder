@@ -1,12 +1,12 @@
 package binder
 
 import (
-	"github.com/aeralia/validator/validator"
-	"github.com/aeralia/value/node"
-	"github.com/aeralia/value/node/option"
+	"github.com/alumigo/schema"
+	"github.com/alumigo/schema/option"
+	"github.com/alumigo/validator/validator"
 )
 
-func OptValidator(validators ...validator.Validator) node.Option {
+func OptValidator(validators ...validator.Validator) schema.Option {
 
 	return option.NodeOf(func(bind Bind) error {
 
