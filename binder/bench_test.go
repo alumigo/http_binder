@@ -33,7 +33,7 @@ func BindFactoryBenchmark() Bind {
 			panic("failed to construct StructRegisteredTest")
 		}
 
-		err = str.OptionRecursive(OptTagKey([]string{"json"}))
+		err = str.OptionRecursive(OptionTagKey([]string{"json"}))
 		if err != nil {
 			panic(err)
 		}

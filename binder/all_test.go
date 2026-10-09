@@ -226,7 +226,7 @@ func TestAllVsNativeJson(t *testing.T) {
 				Node, ok := schema.NewStruct(reflect.TypeOf(StructRegisteredTest{}))
 				assert.Equal(t, ok, true)
 
-				str, ok, err := AutoWithOptionRecursive(Node, OptTagKey([]string{"json"}))
+				str, ok, err := AutoWithOptionRecursive(Node, OptionTagKey([]string{"json"}))
 				assert.NoError(t, err)
 				assert.Equal(t, ok, true)
 
@@ -258,7 +258,7 @@ func TestAllVsNativeJson(t *testing.T) {
 				Node, ok := schema.NewStruct(reflect.TypeOf(StructTest{}))
 				assert.Equal(t, ok, true)
 
-				str, ok, err := AutoWithOptionRecursive(Node, OptTagKey([]string{"json"}))
+				str, ok, err := AutoWithOptionRecursive(Node, OptionTagKey([]string{"json"}))
 				assert.NoError(t, err)
 				assert.Equal(t, ok, true)
 

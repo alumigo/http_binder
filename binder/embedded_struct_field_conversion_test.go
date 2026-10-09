@@ -1,68 +1,50 @@
-package embedded
+package binder
 
 import (
 	"encoding/json"
 	"reflect"
-	"strings"
 	"testing"
 
 	"github.com/alumigo/conversion"
-	"github.com/alumigo/http_binder/binder"
+	"github.com/alumigo/errors"
 	"github.com/alumigo/http_binder/binder/addressable"
 	"github.com/alumigo/schema"
 	"github.com/alumigo/sonic/data"
 	"github.com/stretchr/testify/assert"
 )
 
-type TestConversionStruct struct {
+type StructFieldConversionTest struct {
 	Slice []string `json:"slice"`
 }
 
-func (this *TestConversionStruct) EmbeddedConversion() []addressable.Conversion {
+func (this *StructFieldConversionTest) EmbeddedConversion() []addressable.Conversion {
 
 	return []addressable.Conversion{
-		addressable.NewConversion(this,
-			conversion.NewCallback[TestConversionStruct](
-				func(value any) bool {
-					_, ok := value.(string)
-					return ok
-				},
-				nil,
-				func(value any, c conversion.CallbackCanConvert) (result TestConversionStruct, ok bool, err error) {
-
-					var str string
-					str, ok = value.(string)
-					if ok {
-						return TestConversionStruct{
-							Slice: strings.Split(str, ","),
-						}, ok, nil
-					}
-					return
-				},
-			),
+		addressable.NewConversion(&this.Slice,
+			conversion.NewSliceFromString[[]string](","),
 		),
 	}
 }
 
-func TestConversion(t *testing.T) {
+func TestStructFieldConversion(t *testing.T) {
 
 	t.Parallel()
 
-	var bind binder.Bind
+	var bind Bind
 
 	{
-		iface := TestConversionStruct{}
+		iface := StructFieldConversionTest{}
 		Node, ok := schema.NewAuto(reflect.TypeOf(iface))
 		assert.Equal(t, ok, true)
 
 		var err error
-		bind, ok, err = binder.AutoWithOptionRecursive(Node, binder.OptTagKey([]string{"json"}))
+		bind, ok, err = AutoWithOptionRecursive(Node, OptionTagKey([]string{"json"}))
 		assert.NoError(t, err)
 		assert.Equal(t, ok, true)
 
 		err = bind.OptionRecursive(func(bind schema.Node) error {
 
-			b, ok := bind.(binder.Bind)
+			b, ok := bind.(Bind)
 			if ok {
 				b.AddConversions(conversion.Json())
 			}
@@ -70,21 +52,21 @@ func TestConversion(t *testing.T) {
 		})
 		assert.NoError(t, err)
 
-		err = bind.Option(Conversion)
+		err = bind.Option(OptionEmbeddedConversionStructField)
 		assert.NoError(t, err)
 	}
 
 	testCases := []struct {
 		name   string
 		error  error
-		expect *TestConversionStruct
+		expect *StructFieldConversionTest
 		source any
 		isSet  bool
 	}{
 		{
 			name:  "valid slice",
 			isSet: true,
-			expect: &TestConversionStruct{
+			expect: &StructFieldConversionTest{
 				Slice: []string{"a", "b", "c"},
 			},
 			source: map[string]any{
@@ -94,10 +76,31 @@ func TestConversion(t *testing.T) {
 		{
 			name:  "valid string",
 			isSet: true,
-			expect: &TestConversionStruct{
+			expect: &StructFieldConversionTest{
 				Slice: []string{"a", "b", "c"},
 			},
-			source: "a,b,c",
+			source: map[string]any{
+				"slice": "a,b,c",
+			},
+		},
+		{
+			name:  "invalid",
+			isSet: false,
+			source: map[string]any{
+				"primitive": "abcd",
+				"slice":     []int{1, 2, 3, 4, 5, 6},
+			},
+			error: errors.Map{
+
+				"slice": errors.Map{
+					0: errors.NewTypeFromValue("", float64(1), nil),
+					1: errors.NewTypeFromValue("", float64(1), nil),
+					2: errors.NewTypeFromValue("", float64(1), nil),
+					3: errors.NewTypeFromValue("", float64(1), nil),
+					4: errors.NewTypeFromValue("", float64(1), nil),
+					5: errors.NewTypeFromValue("", float64(1), nil),
+				},
+			},
 		},
 	}
 
@@ -113,7 +116,7 @@ func TestConversion(t *testing.T) {
 			source, err := data.NewJson(bytes)
 			assert.NoError(t, err)
 
-			target := &TestConversionStruct{}
+			target := &StructFieldConversionTest{}
 
 			ok, err := bind.Set(target, source)
 

@@ -284,8 +284,8 @@ func TestInterface(t *testing.T) {
 			assert.Equal(t, ok, true)
 
 			err = binder.OptionRecursive(
-				OptTagKey([]string{"json"}),
-				OptConversion(conversion.Json()...),
+				OptionTagKey([]string{"json"}),
+				OptionConversion(conversion.Json()...),
 			)
 			assert.NoError(t, err)
 

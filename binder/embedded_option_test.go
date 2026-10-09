@@ -1,4 +1,4 @@
-package embedded
+package binder
 
 import (
 	"encoding/json"
@@ -7,7 +7,6 @@ import (
 	"testing"
 
 	"github.com/alumigo/conversion"
-	"github.com/alumigo/http_binder/binder"
 	"github.com/alumigo/http_binder/binder/addressable"
 	"github.com/alumigo/schema"
 	"github.com/alumigo/sonic/data"
@@ -22,7 +21,7 @@ func (this *TestOptionStruct) EmbeddedOption() []addressable.Option {
 
 	return []addressable.Option{
 		addressable.NewOption(this,
-			binder.OptConversion(
+			OptionConversion(
 				conversion.NewCallback[TestOptionStruct](
 					func(value any) bool {
 						_, ok := value.(string)
@@ -50,7 +49,7 @@ func TestOptionZ(t *testing.T) {
 
 	t.Parallel()
 
-	var bind binder.Bind
+	var bind Bind
 
 	{
 		iface := TestOptionStruct{}
@@ -58,13 +57,13 @@ func TestOptionZ(t *testing.T) {
 		assert.Equal(t, ok, true)
 
 		var err error
-		bind, ok, err = binder.AutoWithOptionRecursive(Node, binder.OptTagKey([]string{"json"}))
+		bind, ok, err = AutoWithOptionRecursive(Node, OptionTagKey([]string{"json"}))
 		assert.NoError(t, err)
 		assert.Equal(t, ok, true)
 
 		err = bind.OptionRecursive(func(bind schema.Node) error {
 
-			b, ok := bind.(binder.Bind)
+			b, ok := bind.(Bind)
 			if ok {
 				b.AddConversions(conversion.Json())
 			}
@@ -72,7 +71,7 @@ func TestOptionZ(t *testing.T) {
 		})
 		assert.NoError(t, err)
 
-		err = bind.Option(Option)
+		err = bind.Option(OptionEmbedded)
 		assert.NoError(t, err)
 	}
 

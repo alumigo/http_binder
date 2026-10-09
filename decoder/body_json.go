@@ -14,7 +14,7 @@ func BodyJson[T any]() decoder.DecoderT[T] {
 	return function.ReturnOrPanic(NewBinderDefault[T](
 		parameter.Body,
 		sonicDecoder.NewJsonSonic(),
-		binder.OptConversion(conversion.Json()...)),
+		binder.OptionConversion(conversion.Json()...)),
 	)
 
 }

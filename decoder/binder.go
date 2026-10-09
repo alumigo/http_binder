@@ -24,12 +24,12 @@ func NewBinderDefault[T any](
 	options ...schema.Option,
 ) (*Binder[T], error) {
 
-	options = append(options, binder.OptTagKey([]string{types}))
+	options = append(options, binder.OptionTagKey([]string{types}))
 
 	return NewBinder[T](
 		decoder,
 		append(options,
-			embedded.StructFieldConversionOption,
+			embedded.OptStructFieldConversion,
 			embedded.ValidatorStructFieldResolver,
 		),
 	)

@@ -13,7 +13,7 @@ func BodyMultipart[T any]() decoder.DecoderT[T] {
 	return function.ReturnOrPanic(NewBinderDefault[T](
 		parameter.Body,
 		decoder.NewMultipart(decoder.MultipartOptMaxMemory(32<<20)),
-		binder.OptConversion(conversion.Http()...)),
+		binder.OptionConversion(conversion.Http()...)),
 	)
 
 }

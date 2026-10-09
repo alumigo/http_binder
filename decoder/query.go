@@ -14,7 +14,7 @@ func Query[T any]() decoder.DecoderT[T] {
 		NewBinderDefault[T](
 			parameter.Query,
 			decoder.NewQueryDefault(),
-			binder.OptConversion(conversion.Http()...),
+			binder.OptionConversion(conversion.Http()...),
 		),
 	)
 

@@ -1,4 +1,4 @@
-package embedded
+package binder
 
 import (
 	"encoding/json"
@@ -7,7 +7,6 @@ import (
 
 	"github.com/alumigo/conversion"
 	"github.com/alumigo/errors"
-	"github.com/alumigo/http_binder/binder"
 	"github.com/alumigo/http_binder/binder/addressable"
 	"github.com/alumigo/schema"
 	"github.com/alumigo/sonic/data"
@@ -16,45 +15,52 @@ import (
 	"github.com/stretchr/testify/assert"
 )
 
-type TestValidatorStructFieldStruct struct {
+type TestValidatorStruct struct {
 	Primitive string         `json:"primitive"`
 	Slice     []int          `json:"slice"`
 	Map       map[int]string `json:"map"`
 }
 
-func (this *TestValidatorStructFieldStruct) EmbeddedValidator() []addressable.Validator {
+func (this *TestValidatorStruct) EmbeddedValidator() []addressable.Validator {
 
 	return []addressable.Validator{
-		addressable.NewValidator(&this.Primitive,
-			validator.NewStringsLength(validator.NewMinimum(5, true)),
-		),
+		addressable.NewValidator(this,
+			validator.NewCallback[TestValidatorStruct](
+				"validator",
+				func(data TestValidatorStruct) error {
 
-		addressable.NewValidator(&this.Slice,
-			validator.NewSliceItem[[]int](validator.NewMinimum(0, true)),
-			validator.NewSliceLength[[]int](validator.NewMaximum(5, true)),
+					return errors.NewMap(map[any]error{
+						"primitive": validator.NewStringsLength(validator.NewMinimum(5, true)).Validate(data.Primitive),
+						"slice": validator.Validators{
+							validator.NewSliceItem[[]int](validator.NewMinimum(0, true)),
+							validator.NewSliceLength[[]int](validator.NewMaximum(5, true)),
+						}.Validate(data.Slice),
+					})
+				},
+			),
 		),
 	}
 }
 
-func TestValidatorStructField(t *testing.T) {
+func TestValidator(t *testing.T) {
 
 	t.Parallel()
 
-	var bind binder.Bind
+	var bind Bind
 
 	{
-		iface := TestValidatorStructFieldStruct{}
+		iface := TestValidatorStruct{}
 		Node, ok := schema.NewAuto(reflect.TypeOf(iface))
 		assert.Equal(t, ok, true)
 
 		var err error
-		bind, ok, err = binder.AutoWithOptionRecursive(Node, binder.OptTagKey([]string{"json"}))
+		bind, ok, err = AutoWithOptionRecursive(Node, OptionTagKey([]string{"json"}))
 		assert.NoError(t, err)
 		assert.Equal(t, ok, true)
 
 		err = bind.OptionRecursive(func(bind schema.Node) error {
 
-			b, ok := bind.(binder.Bind)
+			b, ok := bind.(Bind)
 			if ok {
 				b.AddConversions(conversion.Json())
 			}
@@ -62,21 +68,21 @@ func TestValidatorStructField(t *testing.T) {
 		})
 		assert.NoError(t, err)
 
-		err = bind.Option(ValidatorStructFieldResolver)
+		err = bind.Option(OptionEmbeddedValidator)
 		assert.NoError(t, err)
 	}
 
 	testCases := []struct {
 		name   string
 		error  error
-		expect *TestValidatorStructFieldStruct
+		expect *TestValidatorStruct
 		source any
 		isSet  bool
 	}{
 		{
 			name:  "valid",
 			isSet: true,
-			expect: &TestValidatorStructFieldStruct{
+			expect: &TestValidatorStruct{
 				Primitive: "abcdef",
 				Slice:     []int{1, 2, 3},
 			},
@@ -88,20 +94,30 @@ func TestValidatorStructField(t *testing.T) {
 		{
 			name:  "invalid",
 			isSet: false,
+			expect: &TestValidatorStruct{
+				Primitive: "abcd",
+				Slice:     []int{1, 2, 3, 4, 5, 6},
+			},
 			source: map[string]any{
 				"primitive": "abcd",
 				"slice":     []int{1, 2, 3, 4, 5, 6},
 			},
-			error: errors.Map{
-				"primitive": errors.Errors{
-					errors2.NewValidator(validator.NewStringsLength(validator.NewMinimum(5, true)), "abcd", nil,
+			error: errors.Errors{
+				errors.Map{
+					"primitive": errors2.NewValidator(validator.NewStringsLength(validator.NewMinimum(5, true)), "abcd", nil,
 						errors2.NewValidator(validator.NewMinimum(5, true), 4, nil, nil),
 					),
-				},
-				"slice": errors.Errors{
-					errors2.NewValidator(validator.NewSliceLength[[]int](validator.NewMaximum(5, true)), []int{1, 2, 3, 4, 5, 6}, nil,
-						errors2.NewValidator(validator.NewMaximum(5, true), 6, nil, nil),
-					),
+					"slice": errors.Errors{
+						errors2.NewValidator(
+							validator.NewSliceLength[[]int](
+								validator.NewMaximum(5, true),
+							),
+							[]int{1, 2, 3, 4, 5, 6}, nil,
+							errors2.NewValidator(
+								validator.NewMaximum(5, true), 6, nil, nil,
+							),
+						),
+					},
 				},
 			},
 		},
@@ -119,7 +135,7 @@ func TestValidatorStructField(t *testing.T) {
 			source, err := data.NewJson(bytes)
 			assert.NoError(t, err)
 
-			target := &TestValidatorStructFieldStruct{}
+			target := &TestValidatorStruct{}
 
 			ok, err := bind.Set(target, source)
 

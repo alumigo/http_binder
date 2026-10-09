@@ -14,7 +14,7 @@ func Header[T any]() decoder.DecoderT[T] {
 		NewBinderDefault[T](
 			parameter.Header,
 			decoder.NewHeader(),
-			binder.OptConversion(conversion.Http()...),
+			binder.OptionConversion(conversion.Http()...),
 		),
 	)
 

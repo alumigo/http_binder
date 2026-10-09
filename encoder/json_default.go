@@ -13,6 +13,6 @@ func JsonDefault[T any]() *Binder[T] {
 		component.Body,
 		map[string]string{"body": "json"},
 		encoder.NewJsonSonicDefault[any](),
-		binder.OptTagKey([]string{"json", "body"}),
+		binder.OptionTagKey([]string{"json", "body"}),
 	))
 }

@@ -14,7 +14,7 @@ func BodyFormData[T any]() decoder.DecoderT[T] {
 		NewBinderDefault[T](
 			parameter.Body,
 			decoder.NewUrlEncodedDefault(),
-			binder.OptConversion(conversion.Http()...),
+			binder.OptionConversion(conversion.Http()...),
 		),
 	)
 
