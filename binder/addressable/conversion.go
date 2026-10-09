@@ -7,7 +7,7 @@ import (
 
 // Conversion
 // defines an interface combining Addressable properties and a list of conversion configurations.
-// To be used by embedded.Conversion.
+// To be used by embedded.Conversion, or embedded.StructFieldConversion
 type Conversion interface {
 	addressable.Addressable
 	Conversions() []conversion.Conversion
