@@ -14,11 +14,11 @@ import (
 	"github.com/stretchr/testify/assert"
 )
 
-type TestConversionStructFieldStruct struct {
+type StructFieldConversionTest struct {
 	Slice []string `json:"slice"`
 }
 
-func (this *TestConversionStructFieldStruct) EmbeddedConversion() []addressable.Conversion {
+func (this *StructFieldConversionTest) EmbeddedConversion() []addressable.Conversion {
 
 	return []addressable.Conversion{
 		addressable.NewConversion(&this.Slice,
@@ -27,14 +27,14 @@ func (this *TestConversionStructFieldStruct) EmbeddedConversion() []addressable.
 	}
 }
 
-func TestConversionStructField(t *testing.T) {
+func TestStructFieldConversion(t *testing.T) {
 
 	t.Parallel()
 
 	var bind binder.Bind
 
 	{
-		iface := TestConversionStructFieldStruct{}
+		iface := StructFieldConversionTest{}
 		Node, ok := schema.NewAuto(reflect.TypeOf(iface))
 		assert.Equal(t, ok, true)
 
@@ -53,21 +53,21 @@ func TestConversionStructField(t *testing.T) {
 		})
 		assert.NoError(t, err)
 
-		err = bind.Option(ConversionStructField)
+		err = bind.Option(StructFieldConversionOption)
 		assert.NoError(t, err)
 	}
 
 	testCases := []struct {
 		name   string
 		error  error
-		expect *TestConversionStructFieldStruct
+		expect *StructFieldConversionTest
 		source any
 		isSet  bool
 	}{
 		{
 			name:  "valid slice",
 			isSet: true,
-			expect: &TestConversionStructFieldStruct{
+			expect: &StructFieldConversionTest{
 				Slice: []string{"a", "b", "c"},
 			},
 			source: map[string]any{
@@ -77,7 +77,7 @@ func TestConversionStructField(t *testing.T) {
 		{
 			name:  "valid string",
 			isSet: true,
-			expect: &TestConversionStructFieldStruct{
+			expect: &StructFieldConversionTest{
 				Slice: []string{"a", "b", "c"},
 			},
 			source: map[string]any{
@@ -117,7 +117,7 @@ func TestConversionStructField(t *testing.T) {
 			source, err := data.NewJson(bytes)
 			assert.NoError(t, err)
 
-			target := &TestConversionStructFieldStruct{}
+			target := &StructFieldConversionTest{}
 
 			ok, err := bind.Set(target, source)
 

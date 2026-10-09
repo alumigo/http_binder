@@ -8,13 +8,15 @@ import (
 	"github.com/alumigo/schema/option"
 )
 
-type EmbeddedConversion interface {
+// StructFieldConversion
+// defines an interface for types providing embedded conversions to work with addressable.Conversion.
+type StructFieldConversion interface {
 	EmbeddedConversion() []addressable.Conversion
 }
 
-func ConversionFactory(a any) ([]addressable.Conversion, bool) {
+func StructFieldConversionFactory(a any) ([]addressable.Conversion, bool) {
 
-	v, ok := a.(EmbeddedConversion)
+	v, ok := a.(StructFieldConversion)
 	if ok {
 		return v.EmbeddedConversion(), true
 	}
@@ -22,9 +24,9 @@ func ConversionFactory(a any) ([]addressable.Conversion, bool) {
 	return nil, false
 }
 
-func ConversionStructField(n schema.Node) error {
+func StructFieldConversionOption(n schema.Node) error {
 
-	return embedded.ResolverStructField(ConversionFactory, func(field schema.Node, t addressable.Conversion) error {
+	return embedded.ResolverStructField(StructFieldConversionFactory, func(field schema.Node, t addressable.Conversion) error {
 
 		return option.NodeOf(func(n binder.Bind) error {
 

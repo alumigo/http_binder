@@ -29,7 +29,7 @@ func NewBinderDefault[T any](
 	return NewBinder[T](
 		decoder,
 		append(options,
-			embedded.ConversionStructField,
+			embedded.StructFieldConversionOption,
 			embedded.ValidatorStructFieldResolver,
 		),
 	)

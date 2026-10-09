@@ -10,11 +10,12 @@ import (
 
 func Conversion(n schema.Node) error {
 
-	return embedded.ResolverType(ConversionFactory, func(field schema.Node, t addressable.Conversion) error {
+	return embedded.ResolverType(StructFieldConversionFactory, func(field schema.Node, t addressable.Conversion) error {
 
 		return option.NodeOf(func(n binder.Bind) error {
 
 			n.AddConversions(t.Conversions())
+
 			return nil
 
 		})(field)

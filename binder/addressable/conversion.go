@@ -5,6 +5,9 @@ import (
 	"github.com/alumigo/schema/addressable"
 )
 
+// Conversion
+// defines an interface combining Addressable properties and a list of conversion configurations.
+// To be used by embedded.Conversion.
 type Conversion interface {
 	addressable.Addressable
 	Conversions() []conversion.Conversion
