@@ -9,6 +9,7 @@ import (
 	"github.com/alumigo/container"
 	"github.com/alumigo/conversion"
 	errors2 "github.com/alumigo/errors"
+	"github.com/alumigo/sonic/data"
 	"github.com/alumigo/validator/errors"
 	"github.com/alumigo/validator/validator"
 	"github.com/samber/lo"
@@ -71,7 +72,7 @@ func TestPrimitive(t *testing.T) {
 				bytes, err := json.Marshal("a")
 				assert.NoError(t, err)
 
-				result, err := container.NewJson(bytes)
+				result, err := data.NewJson(bytes)
 				assert.NoError(t, err)
 				return result
 			}(),
@@ -101,7 +102,7 @@ func TestPrimitive(t *testing.T) {
 				bytes, err := json.Marshal(8)
 				assert.NoError(t, err)
 
-				result, err := container.NewJson(bytes)
+				result, err := data.NewJson(bytes)
 				assert.NoError(t, err)
 				return result
 			}(),
@@ -131,7 +132,7 @@ func TestPrimitive(t *testing.T) {
 				bytes, err := json.Marshal(10.25)
 				assert.NoError(t, err)
 
-				result, err := container.NewJson(bytes)
+				result, err := data.NewJson(bytes)
 				assert.NoError(t, err)
 				return result
 			}(),
@@ -163,7 +164,7 @@ func TestPrimitive(t *testing.T) {
 				})
 				assert.NoError(t, err)
 
-				result, err := container.NewJson(bytes)
+				result, err := data.NewJson(bytes)
 				assert.NoError(t, err)
 				return result
 			}(),
@@ -215,7 +216,7 @@ func TestPrimitive(t *testing.T) {
 				bytes, err := json.Marshal("abcde")
 				assert.NoError(t, err)
 
-				result, err := container.NewJson(bytes)
+				result, err := data.NewJson(bytes)
 				assert.NoError(t, err)
 				return result
 			}(),
@@ -247,7 +248,7 @@ func TestPrimitive(t *testing.T) {
 				bytes, err := json.Marshal("abc")
 				assert.NoError(t, err)
 
-				result, err := container.NewJson(bytes)
+				result, err := data.NewJson(bytes)
 				assert.NoError(t, err)
 				return result
 			}(),
@@ -304,7 +305,7 @@ func TestPrimitive(t *testing.T) {
 							return true
 						},
 						nil,
-						func(value any) (string, bool, error) {
+						func(value any, c conversion.CallbackCanConvert) (string, bool, error) {
 							values, ok := value.([]any)
 							if !ok {
 								return "", false, nil
@@ -333,7 +334,7 @@ func TestPrimitive(t *testing.T) {
 				})
 				assert.NoError(t, err)
 
-				result, err := container.NewJson(bytes)
+				result, err := data.NewJson(bytes)
 				assert.NoError(t, err)
 				return result
 			}(),

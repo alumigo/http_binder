@@ -9,6 +9,7 @@ import (
 	"github.com/alumigo/container"
 	"github.com/alumigo/conversion"
 	"github.com/alumigo/schema"
+	"github.com/alumigo/sonic/data"
 	"github.com/stretchr/testify/assert"
 )
 
@@ -230,7 +231,7 @@ func TestAllVsNativeJson(t *testing.T) {
 				assert.Equal(t, ok, true)
 
 				err = str.OptionRecursive(func(node schema.Node) error {
-					bind, ok := schema.(Bind)
+					bind, ok := node.(Bind)
 					if ok {
 						bind.AddConversions(conversion.Json())
 					}
@@ -241,7 +242,7 @@ func TestAllVsNativeJson(t *testing.T) {
 
 			}(),
 			source: func() container.Get {
-				result, err := container.NewJson(testBasic)
+				result, err := data.NewJson(testBasic)
 				assert.NoError(t, err)
 				return result
 			}(),
@@ -274,7 +275,7 @@ func TestAllVsNativeJson(t *testing.T) {
 
 			}(),
 			source: func() container.Get {
-				result, err := container.NewJson(testBasic)
+				result, err := data.NewJson(testBasic)
 				assert.NoError(t, err)
 				return result
 			}(),

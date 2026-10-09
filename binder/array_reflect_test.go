@@ -11,7 +11,9 @@ import (
 	"github.com/alumigo/container"
 	"github.com/alumigo/conversion"
 	errors2 "github.com/alumigo/errors"
-	"github.com/alumigo/function/function"
+	"github.com/alumigo/function"
+	"github.com/alumigo/schema"
+	"github.com/alumigo/sonic/data"
 	"github.com/alumigo/validator/validator"
 	"github.com/stretchr/testify/assert"
 )
@@ -45,10 +47,10 @@ func TestArrayReflect(t *testing.T) {
 			bindFn: func(binder *ArrayReflect) {
 
 				_ = binder.OptionRecursive(func(node schema.Node) error {
-					b := schema.(Bind)
+					b := node.(Bind)
 					b.AddConversions([]conversion.Conversion{
-						conversion.NewPointerDereference[time.Time](conversion.NewJsonUnmarshaler[*time.Time](function.New[time.Time]())),
-						conversion.NewJsonUnmarshaler[*time.Time](function.New[time.Time]()),
+						conversion.NewPointerDereference[time.Time](conversion.NewJsonUnmarshaler[*time.Time](function.New[time.Time], json.Marshal)),
+						conversion.NewJsonUnmarshaler[*time.Time](function.New[time.Time], json.Marshal),
 					})
 					return nil
 				})
@@ -60,7 +62,7 @@ func TestArrayReflect(t *testing.T) {
 				})
 				assert.NoError(t, err)
 
-				result, err := container.NewJson(bytes)
+				result, err := data.NewJson(bytes)
 				assert.NoError(t, err)
 				return result
 			}(),
@@ -76,10 +78,10 @@ func TestArrayReflect(t *testing.T) {
 			bindFn: func(binder *ArrayReflect) {
 
 				_ = binder.OptionRecursive(func(node schema.Node) error {
-					b := schema.(Bind)
+					b := node.(Bind)
 					b.AddConversions([]conversion.Conversion{
-						conversion.NewPointerDereference[time.Time](conversion.NewJsonUnmarshaler[*time.Time](function.New[time.Time]())),
-						conversion.NewJsonUnmarshaler[*time.Time](function.New[time.Time]()),
+						conversion.NewPointerDereference[time.Time](conversion.NewJsonUnmarshaler[*time.Time](function.New[time.Time], json.Marshal)),
+						conversion.NewJsonUnmarshaler[*time.Time](function.New[time.Time], json.Marshal),
 					})
 					return nil
 				})
@@ -89,7 +91,7 @@ func TestArrayReflect(t *testing.T) {
 				bytes, err := json.Marshal(frozenTime.Format(time.RFC3339))
 				assert.NoError(t, err)
 
-				result, err := container.NewJson(bytes)
+				result, err := data.NewJson(bytes)
 				assert.NoError(t, err)
 				return result
 			}(),
@@ -103,10 +105,10 @@ func TestArrayReflect(t *testing.T) {
 			bindFn: func(binder *ArrayReflect) {
 
 				_ = binder.OptionRecursive(func(node schema.Node) error {
-					b := schema.(Bind)
+					b := node.(Bind)
 					b.AddConversions([]conversion.Conversion{
-						conversion.NewPointerDereference[time.Time](conversion.NewJsonUnmarshaler[*time.Time](function.New[time.Time]())),
-						conversion.NewJsonUnmarshaler[*time.Time](function.New[time.Time]()),
+						conversion.NewPointerDereference[time.Time](conversion.NewJsonUnmarshaler[*time.Time](function.New[time.Time], json.Marshal)),
+						conversion.NewJsonUnmarshaler[*time.Time](function.New[time.Time], json.Marshal),
 					})
 					return nil
 				})
@@ -116,7 +118,7 @@ func TestArrayReflect(t *testing.T) {
 				bytes, err := json.Marshal([]any{})
 				assert.NoError(t, err)
 
-				result, err := container.NewJson(bytes)
+				result, err := data.NewJson(bytes)
 				assert.NoError(t, err)
 				return result
 			}(),
@@ -138,10 +140,10 @@ func TestArrayReflect(t *testing.T) {
 			bindFn: func(binder *ArrayReflect) {
 
 				_ = binder.OptionRecursive(func(node schema.Node) error {
-					b := schema.(Bind)
+					b := node.(Bind)
 					b.AddConversions([]conversion.Conversion{
-						conversion.NewPointerDereference[time.Time](conversion.NewJsonUnmarshaler[*time.Time](function.New[time.Time]())),
-						conversion.NewJsonUnmarshaler[*time.Time](function.New[time.Time]()),
+						conversion.NewPointerDereference[time.Time](conversion.NewJsonUnmarshaler[*time.Time](function.New[time.Time], json.Marshal)),
+						conversion.NewJsonUnmarshaler[*time.Time](function.New[time.Time], json.Marshal),
 					})
 					return nil
 				})
@@ -159,7 +161,7 @@ func TestArrayReflect(t *testing.T) {
 				})
 				assert.NoError(t, err)
 
-				result, err := container.NewJson(bytes)
+				result, err := data.NewJson(bytes)
 				assert.NoError(t, err)
 				return result
 			}(),
@@ -175,10 +177,10 @@ func TestArrayReflect(t *testing.T) {
 			bindFn: func(binder *ArrayReflect) {
 
 				_ = binder.OptionRecursive(func(node schema.Node) error {
-					b := schema.(Bind)
+					b := node.(Bind)
 					b.AddConversions([]conversion.Conversion{
-						conversion.NewPointerDereference[time.Time](conversion.NewJsonUnmarshaler[*time.Time](function.New[time.Time]())),
-						conversion.NewJsonUnmarshaler[*time.Time](function.New[time.Time]()),
+						conversion.NewPointerDereference[time.Time](conversion.NewJsonUnmarshaler[*time.Time](function.New[time.Time], json.Marshal)),
+						conversion.NewJsonUnmarshaler[*time.Time](function.New[time.Time], json.Marshal),
 					})
 					return nil
 				})
@@ -200,7 +202,7 @@ func TestArrayReflect(t *testing.T) {
 				})
 				assert.NoError(t, err)
 
-				result, err := container.NewJson(bytes)
+				result, err := data.NewJson(bytes)
 				assert.NoError(t, err)
 				return result
 			}(),
@@ -216,10 +218,10 @@ func TestArrayReflect(t *testing.T) {
 			bindFn: func(binder *ArrayReflect) {
 
 				_ = binder.OptionRecursive(func(node schema.Node) error {
-					b := schema.(Bind)
+					b := node.(Bind)
 					b.AddConversions([]conversion.Conversion{
-						conversion.NewPointerDereference[time.Time](conversion.NewJsonUnmarshaler[*time.Time](function.New[time.Time]())),
-						conversion.NewJsonUnmarshaler[*time.Time](function.New[time.Time]()),
+						conversion.NewPointerDereference[time.Time](conversion.NewJsonUnmarshaler[*time.Time](function.New[time.Time], json.Marshal)),
+						conversion.NewJsonUnmarshaler[*time.Time](function.New[time.Time], json.Marshal),
 					})
 					b.AddConversions([]conversion.Conversion{
 						conversion.NewCallback[TestArrayReflectStruct](
@@ -229,7 +231,7 @@ func TestArrayReflect(t *testing.T) {
 								return ok
 							},
 							nil,
-							func(value any) (TestArrayReflectStruct, bool, error) {
+							func(value any, c conversion.CallbackCanConvert) (TestArrayReflectStruct, bool, error) {
 								_, ok := value.(string)
 								if !ok {
 									return TestArrayReflectStruct{}, false, nil
@@ -256,7 +258,7 @@ func TestArrayReflect(t *testing.T) {
 				bytes, err := json.Marshal(frozenTime.Format(time.RFC3339))
 				assert.NoError(t, err)
 
-				result, err := container.NewJson(bytes)
+				result, err := data.NewJson(bytes)
 				assert.NoError(t, err)
 				return result
 			}(),

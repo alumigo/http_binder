@@ -1,6 +1,7 @@
 package binder
 
 import (
+	"encoding/json"
 	"reflect"
 	"testing"
 	"time"
@@ -8,7 +9,9 @@ import (
 	"github.com/alumigo/container"
 	"github.com/alumigo/conversion"
 	errors2 "github.com/alumigo/errors"
-	"github.com/alumigo/function/function"
+	"github.com/alumigo/function"
+	"github.com/alumigo/schema"
+	"github.com/alumigo/sonic/data"
 	"github.com/alumigo/validator/errors"
 	"github.com/alumigo/validator/validator"
 	"github.com/stretchr/testify/assert"
@@ -40,16 +43,16 @@ func TestAny(t *testing.T) {
 			bindFn: func(binder *Any) {
 
 				_ = binder.OptionRecursive(func(node schema.Node) error {
-					b := schema.(Bind)
+					b := node.(Bind)
 					b.AddConversions([]conversion.Conversion{
-						conversion.NewPointerDereference[time.Time](conversion.NewJsonUnmarshaler[*time.Time](function.New[time.Time]())),
-						conversion.NewJsonUnmarshaler[*time.Time](function.New[time.Time]()),
+						conversion.NewPointerDereference[time.Time](conversion.NewJsonUnmarshaler[*time.Time](function.New[time.Time], json.Marshal)),
+						conversion.NewJsonUnmarshaler[*time.Time](function.New[time.Time], json.Marshal),
 					})
 					return nil
 				})
 			},
 			source: func() container.Get {
-				result, err := container.NewJsonFromValue("str")
+				result, err := data.NewJsonFromValue("str")
 				assert.NoError(t, err)
 				return result
 			}(),
@@ -77,10 +80,10 @@ func TestAny(t *testing.T) {
 			bindFn: func(binder *Any) {
 
 				_ = binder.OptionRecursive(func(node schema.Node) error {
-					b := schema.(Bind)
+					b := node.(Bind)
 					b.AddConversions([]conversion.Conversion{
-						conversion.NewPointerDereference[time.Time](conversion.NewJsonUnmarshaler[*time.Time](function.New[time.Time]())),
-						conversion.NewJsonUnmarshaler[*time.Time](function.New[time.Time]()),
+						conversion.NewPointerDereference[time.Time](conversion.NewJsonUnmarshaler[*time.Time](function.New[time.Time], json.Marshal)),
+						conversion.NewJsonUnmarshaler[*time.Time](function.New[time.Time], json.Marshal),
 					})
 					return nil
 				})
@@ -93,7 +96,7 @@ func TestAny(t *testing.T) {
 			},
 			source: func() container.Get {
 
-				result, err := container.NewJsonFromValue([]any{
+				result, err := data.NewJsonFromValue([]any{
 					"a", "b", "c",
 				})
 				assert.NoError(t, err)
@@ -114,10 +117,10 @@ func TestAny(t *testing.T) {
 			bindFn: func(binder *Any) {
 
 				_ = binder.OptionRecursive(func(node schema.Node) error {
-					b := schema.(Bind)
+					b := node.(Bind)
 					b.AddConversions([]conversion.Conversion{
-						conversion.NewPointerDereference[time.Time](conversion.NewJsonUnmarshaler[*time.Time](function.New[time.Time]())),
-						conversion.NewJsonUnmarshaler[*time.Time](function.New[time.Time]()),
+						conversion.NewPointerDereference[time.Time](conversion.NewJsonUnmarshaler[*time.Time](function.New[time.Time], json.Marshal)),
+						conversion.NewJsonUnmarshaler[*time.Time](function.New[time.Time], json.Marshal),
 					})
 					return nil
 				})
@@ -146,7 +149,7 @@ func TestAny(t *testing.T) {
 			},
 			source: func() container.Get {
 
-				result, err := container.NewJsonFromValue([]string{
+				result, err := data.NewJsonFromValue([]string{
 					"a", "b", "c",
 				})
 				assert.NoError(t, err)
@@ -167,20 +170,20 @@ func TestAny(t *testing.T) {
 			bindFn: func(binder *Any) {
 
 				_ = binder.OptionRecursive(func(node schema.Node) error {
-					b := schema.(Bind)
+					b := node.(Bind)
 					b.AddConversions([]conversion.Conversion{
-						conversion.NewPointerDereference[time.Time](conversion.NewJsonUnmarshaler[*time.Time](function.New[time.Time]())),
-						conversion.NewJsonUnmarshaler[*time.Time](function.New[time.Time]()),
+						conversion.NewPointerDereference[time.Time](conversion.NewJsonUnmarshaler[*time.Time](function.New[time.Time], json.Marshal)),
+						conversion.NewJsonUnmarshaler[*time.Time](function.New[time.Time], json.Marshal),
 					})
 					b.AddConversions([]conversion.Conversion{
-						conversion.NewToAny(conversion.NewSliceFromString(",")),
+						conversion.NewToAny(conversion.NewSliceFromString[[]string](",")),
 					})
 					return nil
 				})
 			},
 			source: func() container.Get {
 
-				result, err := container.NewJsonFromValue("a,b,c")
+				result, err := data.NewJsonFromValue("a,b,c")
 				assert.NoError(t, err)
 				return result
 			}(),

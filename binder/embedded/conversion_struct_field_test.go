@@ -5,11 +5,12 @@ import (
 	"reflect"
 	"testing"
 
-	"github.com/alumigo/container"
 	"github.com/alumigo/conversion"
 	"github.com/alumigo/errors"
 	"github.com/alumigo/http_binder/binder"
 	"github.com/alumigo/http_binder/binder/addressable"
+	"github.com/alumigo/schema"
+	"github.com/alumigo/sonic/data"
 	"github.com/stretchr/testify/assert"
 )
 
@@ -21,7 +22,7 @@ func (this *TestConversionStructFieldStruct) EmbeddedConversion() []addressable.
 
 	return []addressable.Conversion{
 		addressable.NewConversion(&this.Slice,
-			conversion.NewSliceFromString(","),
+			conversion.NewSliceFromString[[]string](","),
 		),
 	}
 }
@@ -113,7 +114,7 @@ func TestConversionStructField(t *testing.T) {
 			bytes, err := json.Marshal(testCase.source)
 			assert.NoError(t, err)
 
-			source, err := container.NewJson(bytes)
+			source, err := data.NewJson(bytes)
 			assert.NoError(t, err)
 
 			target := &TestConversionStructFieldStruct{}

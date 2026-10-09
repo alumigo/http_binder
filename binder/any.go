@@ -56,7 +56,7 @@ func (this *Any) Validate(target any) error {
 func (this *Any) AddConversions(conversions []conversion.Conversion) {
 
 	this.conversions.AddConversions(conversions)
-	this.conversions = slices.Clip(conversion.FilterType(this.conversions, this.Any.Create()))
+	this.conversions = slices.Clip(conversion.FilterResult(this.conversions, this.Any.Create()))
 }
 
 func (this *Any) SetT(rv *any, value container.Get) (bool, error) {

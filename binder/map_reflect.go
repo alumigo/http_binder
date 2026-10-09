@@ -52,7 +52,7 @@ func (this *MapReflect) AddConversions(conversions []conversion.Conversion) {
 
 	this.conversions.AddConversions(conversions)
 	value := this.Create()
-	this.conversions = slices.Clip(conversion.FilterType(this.conversions, value))
+	this.conversions = slices.Clip(conversion.FilterResult(this.conversions, value))
 }
 
 func (this *MapReflect) Element() schema.Node {

@@ -6,7 +6,6 @@ import (
 	"time"
 	"unsafe"
 
-	"github.com/alumigo/errors"
 	"github.com/alumigo/http_binder/binder"
 	"github.com/alumigo/http_server/component"
 	"github.com/alumigo/http_server/encoder"
@@ -37,7 +36,7 @@ func NewBinder[T any](
 		return nil, err
 	}
 	if !ok {
-		return nil, errors.NewArgument("cannot create binder for type T", nil)
+		return nil, errors2.New("cannot create binder for type T")
 	}
 
 	skips := []reflect.Type{
@@ -51,7 +50,7 @@ func NewBinder[T any](
 		n = ptr.Element()
 		_, ptrPtrOk := n.(*schema.Pointer)
 		if ptrPtrOk {
-			return nil, errors.NewArgument("encoder does not support pointer to pointer", nil)
+			return nil, errors2.New("encoder does not support pointer to pointer")
 		}
 	}
 

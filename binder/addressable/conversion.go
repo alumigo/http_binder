@@ -12,14 +12,14 @@ type Conversion interface {
 
 type ConversionStd[T any] struct {
 	addressable.Addressable
-	conversion.ConversionsT[T]
+	conversion.ConversionsTyped[T]
 }
 
 func NewConversion[T any](field *T, conversions ...conversion.ConversionT[T]) *ConversionStd[T] {
 
 	result := &ConversionStd[T]{
-		Addressable:  addressable.NewPointer(field),
-		ConversionsT: conversions,
+		Addressable:      addressable.NewPointer(field),
+		ConversionsTyped: conversions,
 	}
 
 	return result

@@ -14,7 +14,7 @@ type nodeField = schema.Field
 type validators = validator.Validators
 type conversions = conversion.Conversions
 type validatorsT[T any] = validator.ValidatorsT[T]
-type conversionsT[T any] = conversion.ConversionsT[T]
+type conversionsT[T any] = conversion.ConversionsTyped[T]
 
 type Bind interface {
 	schema.Node

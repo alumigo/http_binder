@@ -2,7 +2,7 @@ package decoder
 
 import (
 	"github.com/alumigo/conversion"
-	"github.com/alumigo/function/function"
+	"github.com/alumigo/function"
 	"github.com/alumigo/http_binder/binder"
 	"github.com/alumigo/http_binder/parameter"
 	"github.com/alumigo/http_server/decoder"
@@ -11,7 +11,7 @@ import (
 
 func BodyJson[T any]() decoder.DecoderT[T] {
 
-	return function.OrPanic(NewBinderDefault[T](
+	return function.ReturnOrPanic(NewBinderDefault[T](
 		parameter.Body,
 		sonicDecoder.NewJsonSonic(),
 		binder.OptConversion(conversion.Json()...)),

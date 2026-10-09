@@ -6,7 +6,6 @@ import (
 	"github.com/alumigo/container"
 	"github.com/alumigo/errors"
 	"github.com/alumigo/schema"
-	errors2 "github.com/alumigo/value/errors"
 )
 
 type Slice[S ~[]E, E any] struct {
@@ -121,14 +120,14 @@ func (this *Slice[S, E]) SetIterator(target *[]E, source container.Get) (bool, e
 		i, ok := k.(int)
 		if !ok {
 
-			closureArg.errs[k] = errors2.NewInvalidKey(errors.NewTypeFromValue(i, k, nil))
+			closureArg.errs[k] = errors.NewKey(k, errors.NewTypeFromValue(i, k, nil))
 			return true
 		}
 
 		var item container.Get
 		item, ok = v.(container.Get)
 		if !ok {
-			closureArg.errs[k] = errors.NewTypeFromValue(item, v, nil)
+			closureArg.errs[k] = errors.NewValue(k, errors.NewTypeFromValue(item, v, nil))
 			return true
 		}
 

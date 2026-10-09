@@ -1,11 +1,11 @@
 package decoder
 
 import (
+	errors3 "errors"
 	"net/http"
 	"reflect"
 
 	accessor "github.com/alumigo/container"
-	"github.com/alumigo/errors"
 	"github.com/alumigo/http_binder/binder"
 	"github.com/alumigo/http_binder/binder/embedded"
 	"github.com/alumigo/http_server/decoder"
@@ -46,7 +46,7 @@ func NewBinder[T any](
 		return nil, err
 	}
 	if !ok {
-		return nil, errors.NewArgument("cannot create binder for type T", nil)
+		return nil, errors3.New("cannot create binder for type T")
 	}
 
 	result := &Binder[T]{

@@ -59,7 +59,13 @@ func (this *InterfaceReflect) AddConversions(conversions []conversion.Conversion
 	this.conversions.AddConversions(conversions)
 	this.conversions = slices.Clip(arrutil.Filter(this.conversions, func(v conversion.Conversion) bool {
 
-		return this.Interface.Implement(v.TargetType())
+		Type := reflect.TypeOf(v.Result())
+
+		if Type == nil {
+			Type = reflect.TypeOf(new(v.Result()))
+		}
+
+		return this.Interface.Implement(Type)
 	}))
 }
 

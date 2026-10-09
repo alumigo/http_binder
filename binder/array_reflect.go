@@ -44,7 +44,7 @@ func NewArrayReflect(n schema.Node) (Bind, bool, error) {
 func (this *ArrayReflect) AddConversions(conversions []conversion.Conversion) {
 
 	this.conversions.AddConversions(conversions)
-	this.conversions = slices.Clip(conversion.FilterType(this.conversions, this.Create()))
+	this.conversions = slices.Clip(conversion.FilterResult(this.conversions, this.Create()))
 }
 
 func (this *ArrayReflect) Option(options ...schema.Option) error {

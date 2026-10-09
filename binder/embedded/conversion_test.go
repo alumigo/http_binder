@@ -6,10 +6,11 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/alumigo/container"
 	"github.com/alumigo/conversion"
 	"github.com/alumigo/http_binder/binder"
 	"github.com/alumigo/http_binder/binder/addressable"
+	"github.com/alumigo/schema"
+	"github.com/alumigo/sonic/data"
 	"github.com/stretchr/testify/assert"
 )
 
@@ -27,7 +28,7 @@ func (this *TestConversionStruct) EmbeddedConversion() []addressable.Conversion 
 					return ok
 				},
 				nil,
-				func(value any) (result TestConversionStruct, ok bool, err error) {
+				func(value any, c conversion.CallbackCanConvert) (result TestConversionStruct, ok bool, err error) {
 
 					var str string
 					str, ok = value.(string)
@@ -109,7 +110,7 @@ func TestConversion(t *testing.T) {
 			bytes, err := json.Marshal(testCase.source)
 			assert.NoError(t, err)
 
-			source, err := container.NewJson(bytes)
+			source, err := data.NewJson(bytes)
 			assert.NoError(t, err)
 
 			target := &TestConversionStruct{}

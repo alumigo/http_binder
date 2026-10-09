@@ -140,7 +140,7 @@ func (this *StructReflect) FieldBinder(index int) Field {
 func (this *StructReflect) AddConversions(conversions []conversion.Conversion) {
 
 	this.conversions.AddConversions(conversions)
-	this.conversions = slices.Clip(conversion.FilterType(this.conversions, this.Create()))
+	this.conversions = slices.Clip(conversion.FilterResult(this.conversions, this.Create()))
 }
 
 func (this *StructReflect) IsSettable(value any) bool {

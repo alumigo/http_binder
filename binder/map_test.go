@@ -11,7 +11,7 @@ import (
 	"github.com/alumigo/container"
 	"github.com/alumigo/conversion"
 	errors2 "github.com/alumigo/errors"
-	"github.com/alumigo/function/function"
+	"github.com/alumigo/function"
 	"github.com/alumigo/schema"
 	"github.com/alumigo/sonic/data"
 	"github.com/alumigo/validator/errors"
@@ -55,8 +55,8 @@ func TestMap(t *testing.T) {
 				_ = binder.OptionRecursive(func(node schema.Node) error {
 					b := node.(Bind)
 					b.AddConversions([]conversion.Conversion{
-						conversion.NewPointerDereference[time.Time](conversion.NewJsonUnmarshaler[*time.Time](function.New[time.Time](), json.Marshal)),
-						conversion.NewJsonUnmarshaler[*time.Time](function.New[time.Time](), json.Marshal),
+						conversion.NewPointerDereference[time.Time](conversion.NewJsonUnmarshaler[*time.Time](function.New[time.Time], json.Marshal)),
+						conversion.NewJsonUnmarshaler[*time.Time](function.New[time.Time], json.Marshal),
 					})
 					return nil
 				})
@@ -84,8 +84,8 @@ func TestMap(t *testing.T) {
 				_ = binder.OptionRecursive(func(node schema.Node) error {
 					b := node.(Bind)
 					b.AddConversions([]conversion.Conversion{
-						conversion.NewPointerDereference[time.Time](conversion.NewJsonUnmarshaler[*time.Time](function.New[time.Time](), json.Marshal)),
-						conversion.NewJsonUnmarshaler[*time.Time](function.New[time.Time](), json.Marshal),
+						conversion.NewPointerDereference[time.Time](conversion.NewJsonUnmarshaler[*time.Time](function.New[time.Time], json.Marshal)),
+						conversion.NewJsonUnmarshaler[*time.Time](function.New[time.Time], json.Marshal),
 					})
 					return nil
 				})
@@ -111,8 +111,8 @@ func TestMap(t *testing.T) {
 				_ = binder.OptionRecursive(func(node schema.Node) error {
 					b := node.(Bind)
 					b.AddConversions([]conversion.Conversion{
-						conversion.NewPointerDereference[time.Time](conversion.NewJsonUnmarshaler[*time.Time](function.New[time.Time](), json.Marshal)),
-						conversion.NewJsonUnmarshaler[*time.Time](function.New[time.Time](), json.Marshal),
+						conversion.NewPointerDereference[time.Time](conversion.NewJsonUnmarshaler[*time.Time](function.New[time.Time], json.Marshal)),
+						conversion.NewJsonUnmarshaler[*time.Time](function.New[time.Time], json.Marshal),
 					})
 					return nil
 				})
@@ -146,8 +146,8 @@ func TestMap(t *testing.T) {
 				_ = binder.OptionRecursive(func(node schema.Node) error {
 					b := node.(Bind)
 					b.AddConversions([]conversion.Conversion{
-						conversion.NewPointerDereference[time.Time](conversion.NewJsonUnmarshaler[*time.Time](function.New[time.Time](), json.Marshal)),
-						conversion.NewJsonUnmarshaler[*time.Time](function.New[time.Time](), json.Marshal),
+						conversion.NewPointerDereference[time.Time](conversion.NewJsonUnmarshaler[*time.Time](function.New[time.Time], json.Marshal)),
+						conversion.NewJsonUnmarshaler[*time.Time](function.New[time.Time], json.Marshal),
 					})
 					return nil
 				})
@@ -181,8 +181,8 @@ func TestMap(t *testing.T) {
 				_ = binder.OptionRecursive(func(node schema.Node) error {
 					b := node.(Bind)
 					b.AddConversions([]conversion.Conversion{
-						conversion.NewPointerDereference[time.Time](conversion.NewJsonUnmarshaler[*time.Time](function.New[time.Time](), json.Marshal)),
-						conversion.NewJsonUnmarshaler[*time.Time](function.New[time.Time](), json.Marshal),
+						conversion.NewPointerDereference[time.Time](conversion.NewJsonUnmarshaler[*time.Time](function.New[time.Time], json.Marshal)),
+						conversion.NewJsonUnmarshaler[*time.Time](function.New[time.Time], json.Marshal),
 					})
 					return nil
 				})
@@ -231,8 +231,8 @@ func TestMap(t *testing.T) {
 				_ = binder.OptionRecursive(func(node schema.Node) error {
 					b := node.(Bind)
 					b.AddConversions([]conversion.Conversion{
-						conversion.NewPointerDereference[time.Time](conversion.NewJsonUnmarshaler[*time.Time](function.New[time.Time](), json.Marshal)),
-						conversion.NewJsonUnmarshaler[*time.Time](function.New[time.Time](), json.Marshal),
+						conversion.NewPointerDereference[time.Time](conversion.NewJsonUnmarshaler[*time.Time](function.New[time.Time], json.Marshal)),
+						conversion.NewJsonUnmarshaler[*time.Time](function.New[time.Time], json.Marshal),
 					})
 					b.AddConversions([]conversion.Conversion{
 						conversion.NewCallback[map[string]encoding.TextUnmarshaler](
@@ -241,7 +241,7 @@ func TestMap(t *testing.T) {
 								_, ok := value.(string)
 								return ok
 							},
-							func(value any) (any, bool) {
+							func(value any) (map[string]encoding.TextUnmarshaler, bool) {
 
 								{
 									result, ok := value.(map[string]encoding.TextUnmarshaler)
@@ -262,7 +262,7 @@ func TestMap(t *testing.T) {
 
 								return nil, false
 							},
-							func(value any) (map[string]encoding.TextUnmarshaler, bool, error) {
+							func(value any, c conversion.CallbackCanConvert) (map[string]encoding.TextUnmarshaler, bool, error) {
 								_, ok := value.(string)
 								if !ok {
 									return map[string]encoding.TextUnmarshaler{}, false, nil
