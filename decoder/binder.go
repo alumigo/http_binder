@@ -7,7 +7,6 @@ import (
 
 	accessor "github.com/alumigo/container"
 	"github.com/alumigo/http_binder/binder"
-	"github.com/alumigo/http_binder/binder/embedded"
 	"github.com/alumigo/http_server/decoder"
 	errors2 "github.com/alumigo/http_server/errors"
 	"github.com/alumigo/schema"
@@ -29,8 +28,8 @@ func NewBinderDefault[T any](
 	return NewBinder[T](
 		decoder,
 		append(options,
-			embedded.OptStructFieldConversion,
-			embedded.ValidatorStructFieldResolver,
+			binder.OptionEmbeddedConversionStructField,
+			binder.OptionEmbeddedStructField,
 		),
 	)
 }

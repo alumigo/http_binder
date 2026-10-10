@@ -3,7 +3,6 @@ package binder
 import (
 	"github.com/alumigo/http_binder/binder/addressable"
 	"github.com/alumigo/schema"
-	"github.com/alumigo/schema/embedded"
 )
 
 type EmbeddedOption interface {
@@ -22,10 +21,10 @@ func EmbeddedOptionExtractor(a any) ([]addressable.Option, bool) {
 
 func OptionEmbedded(node schema.Node) error {
 
-	return embedded.OptionType(EmbeddedOptionExtractor)(node)
+	return schema.EmbeddedOptionType(EmbeddedOptionExtractor)(node)
 }
 
 func OptionEmbeddedStructField(node schema.Node) error {
 
-	return embedded.OptionStructField(EmbeddedOptionExtractor)(node)
+	return schema.EmbeddedOptionStructField(EmbeddedOptionExtractor)(node)
 }

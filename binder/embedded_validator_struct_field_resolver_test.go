@@ -10,8 +10,7 @@ import (
 	"github.com/alumigo/http_binder/binder/addressable"
 	"github.com/alumigo/schema"
 	"github.com/alumigo/sonic/data"
-	errors2 "github.com/alumigo/validator/errors"
-	"github.com/alumigo/validator/validator"
+	"github.com/alumigo/validator"
 	"github.com/stretchr/testify/assert"
 )
 
@@ -93,13 +92,13 @@ func TestValidatorStructField(t *testing.T) {
 			},
 			error: errors.Map{
 				"primitive": errors.Errors{
-					errors2.NewValidator(validator.NewStringsLength(validator.NewMinimum(5, true)), "abcd", nil,
-						errors2.NewValidator(validator.NewMinimum(5, true), 4, nil, nil),
+					validator.NewErrorValidator(validator.NewStringsLength(validator.NewMinimum(5, true)), "abcd", nil,
+						validator.NewErrorValidator(validator.NewMinimum(5, true), 4, nil, nil),
 					),
 				},
 				"slice": errors.Errors{
-					errors2.NewValidator(validator.NewSliceLength[[]int](validator.NewMaximum(5, true)), []int{1, 2, 3, 4, 5, 6}, nil,
-						errors2.NewValidator(validator.NewMaximum(5, true), 6, nil, nil),
+					validator.NewErrorValidator(validator.NewSliceLength[[]int](validator.NewMaximum(5, true)), []int{1, 2, 3, 4, 5, 6}, nil,
+						validator.NewErrorValidator(validator.NewMaximum(5, true), 6, nil, nil),
 					),
 				},
 			},

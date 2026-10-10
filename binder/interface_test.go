@@ -14,7 +14,7 @@ import (
 	"github.com/alumigo/function"
 	"github.com/alumigo/schema"
 	"github.com/alumigo/sonic/data"
-	"github.com/alumigo/validator/validator"
+	"github.com/alumigo/validator"
 	"github.com/stretchr/testify/assert"
 )
 

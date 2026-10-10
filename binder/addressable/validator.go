@@ -2,7 +2,7 @@ package addressable
 
 import (
 	"github.com/alumigo/schema/addressable"
-	"github.com/alumigo/validator/validator"
+	"github.com/alumigo/validator"
 )
 
 type Validator interface {

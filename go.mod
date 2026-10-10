@@ -8,18 +8,18 @@ replace (
 	github.com/alumigo/content_type => ../content_type
 	github.com/alumigo/conversion => ../conversion
 	github.com/alumigo/errors => ../errors
-	github.com/alumigo/factory => ../factory
+
 	github.com/alumigo/function => ../function
 	github.com/alumigo/http_server => ../http_server
 	github.com/alumigo/i18n => ../i18n
 	github.com/alumigo/number => ../number
 	github.com/alumigo/openapi => ../openapi
-	github.com/alumigo/reflection => ../reflection
+
 	github.com/alumigo/schema => ../schema
 	github.com/alumigo/sonic => ../sonic
 	github.com/alumigo/types => ../types
 	github.com/alumigo/validator => ../validator
-	github.com/alumigo/value => ../value
+
 	github.com/alumigo/wrapper => ../wrapper
 )
 
@@ -43,7 +43,6 @@ require (
 require (
 	github.com/alumigo/content_type v1.0.0 // indirect
 	github.com/alumigo/number v1.0.0 // indirect
-	github.com/alumigo/value v1.0.0 // indirect
 	github.com/bytedance/gopkg v0.1.4 // indirect
 	github.com/bytedance/sonic v1.15.4 // indirect
 	github.com/bytedance/sonic/loader v0.5.2 // indirect
@@ -52,7 +51,7 @@ require (
 	github.com/klauspost/cpuid/v2 v2.4.0 // indirect
 	github.com/twitchyliquid64/golang-asm v0.15.1 // indirect
 	go.yaml.in/yaml/v3 v3.0.5 // indirect
-	golang.org/x/arch v0.31.0 // indirect
-	golang.org/x/sys v0.48.0 // indirect
-	golang.org/x/text v0.42.0 // indirect
+	golang.org/x/arch v0.32.0 // indirect
+	golang.org/x/sys v0.49.0 // indirect
+	golang.org/x/text v0.43.0 // indirect
 )

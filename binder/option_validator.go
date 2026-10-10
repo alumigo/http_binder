@@ -3,7 +3,7 @@ package binder
 import (
 	"github.com/alumigo/schema"
 	"github.com/alumigo/schema/option"
-	"github.com/alumigo/validator/validator"
+	"github.com/alumigo/validator"
 )
 
 func OptionValidator(validators ...validator.Validator) schema.Option {

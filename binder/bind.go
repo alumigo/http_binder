@@ -6,7 +6,7 @@ import (
 	"github.com/alumigo/container"
 	"github.com/alumigo/conversion"
 	"github.com/alumigo/schema"
-	"github.com/alumigo/validator/validator"
+	"github.com/alumigo/validator"
 )
 
 type nodeField = schema.Field
