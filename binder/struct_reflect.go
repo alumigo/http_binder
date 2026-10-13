@@ -153,7 +153,7 @@ func (this *StructReflect) SetIterator(target reflect.Value, value container.Get
 
 	sourceKeyValue, ok := value.(container.MapGet)
 	if !ok {
-		return false, errors2.NewTypeFromValue(sourceKeyValue, value, nil)
+		return false, errors2.NewTypeFromValue(sourceKeyValue, value)
 	}
 
 	var oks bool
@@ -183,7 +183,7 @@ func (this *StructReflect) SetIterator(target reflect.Value, value container.Get
 			if ok {
 				result, ok = item.(container.Get)
 				if !ok {
-					return false, errors2.NewTypeFromValue(sourceKeyValue, value, nil)
+					return false, errors2.NewTypeFromValue(sourceKeyValue, value)
 				}
 				break
 			}

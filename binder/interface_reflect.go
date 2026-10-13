@@ -81,7 +81,7 @@ func (this *InterfaceReflect) Set(rv any, value container.Get) (bool, error) {
 
 		resultType := reflect.TypeOf(result)
 		if !this.Interface.Implement(resultType) {
-			return false, errors.NewType(this.Interface.Type(), resultType, nil)
+			return false, errors.NewType(this.Interface.Type(), resultType)
 		}
 	}
 

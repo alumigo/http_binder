@@ -115,7 +115,7 @@ func (this *Map[M, K, V]) SetIterator(target *M, source container.Get) (bool, er
 
 	sourceKeyValue, ok1 := source.(container.MapGet)
 	if !ok1 {
-		return false, errors.NewTypeFromValue(sourceKeyValue, source, nil)
+		return false, errors.NewTypeFromValue(sourceKeyValue, source)
 	}
 
 	closureArg := struct {
@@ -151,7 +151,7 @@ func (this *Map[M, K, V]) SetIterator(target *M, source container.Get) (bool, er
 		var value container.Get
 		value, ok = v.(container.Get)
 		if !ok {
-			closureArg.errs[k] = errors.NewTypeFromValue(value, v, nil)
+			closureArg.errs[k] = errors.NewTypeFromValue(value, v)
 			return true
 		}
 

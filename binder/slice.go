@@ -101,7 +101,7 @@ func (this *Slice[S, E]) SetIterator(target *[]E, source container.Get) (bool, e
 
 	sourceKeyValue, srcOk := source.(container.MapGet)
 	if !srcOk {
-		return false, errors.NewTypeFromValue(sourceKeyValue, source, nil)
+		return false, errors.NewTypeFromValue(sourceKeyValue, source)
 	}
 
 	closureArg := struct {
@@ -120,14 +120,14 @@ func (this *Slice[S, E]) SetIterator(target *[]E, source container.Get) (bool, e
 		i, ok := k.(int)
 		if !ok {
 
-			closureArg.errs[k] = errors.NewKey(k, errors.NewTypeFromValue(i, k, nil))
+			closureArg.errs[k] = errors.NewKey(k, errors.NewTypeFromValue(i, k))
 			return true
 		}
 
 		var item container.Get
 		item, ok = v.(container.Get)
 		if !ok {
-			closureArg.errs[k] = errors.NewValue(k, errors.NewTypeFromValue(item, v, nil))
+			closureArg.errs[k] = errors.NewValue(k, errors.NewTypeFromValue(item, v))
 			return true
 		}
 

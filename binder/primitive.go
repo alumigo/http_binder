@@ -53,7 +53,7 @@ func (this *Primitive[T]) SetT(rv *T, value container.Get) (bool, error) {
 
 	if !ok {
 		var zero T
-		return false, errors.NewTypeFromValue(zero, raw, nil)
+		return false, errors.NewTypeFromValue(zero, raw)
 	}
 
 	*rv = result

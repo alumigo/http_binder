@@ -94,7 +94,7 @@ func (this *MapReflect) SetIteratorReflect(dest reflect.Value, source container.
 
 	sourceKeyValue, ok := source.(container.MapGet)
 	if !ok {
-		return false, errors.NewTypeFromValue(sourceKeyValue, source, nil)
+		return false, errors.NewTypeFromValue(sourceKeyValue, source)
 	}
 
 	closureArg := struct {
@@ -130,7 +130,7 @@ func (this *MapReflect) SetIteratorReflect(dest reflect.Value, source container.
 			var value container.Get
 			value, ok = v.(container.Get)
 			if !ok {
-				closureArg.errs[k] = errors.NewTypeFromValue(value, v, nil)
+				closureArg.errs[k] = errors.NewTypeFromValue(value, v)
 				return true
 			}
 

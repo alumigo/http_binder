@@ -76,7 +76,7 @@ func (this *SliceReflect) SetIterator(dest reflect.Value, value container.Get) (
 
 	sourceKeyValue, srcOk := value.(container.MapGet)
 	if !srcOk {
-		return false, errors.NewTypeFromValue(sourceKeyValue, value, nil)
+		return false, errors.NewTypeFromValue(sourceKeyValue, value)
 	}
 
 	destElement := dest.Elem()
@@ -95,14 +95,14 @@ func (this *SliceReflect) SetIterator(dest reflect.Value, value container.Get) (
 		i, ok := k.(int)
 		if !ok {
 
-			closureArg.errs[k] = errors.NewTypeFromValue(i, k, nil)
+			closureArg.errs[k] = errors.NewTypeFromValue(i, k)
 			return true
 		}
 
 		var item container.Get
 		item, ok = v.(container.Get)
 		if !ok {
-			closureArg.errs[k] = errors.NewTypeFromValue(item, v, nil)
+			closureArg.errs[k] = errors.NewTypeFromValue(item, v)
 			return true
 		}
 

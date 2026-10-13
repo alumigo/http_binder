@@ -8,18 +8,17 @@ replace (
 	github.com/alumigo/content_type => ../content_type
 	github.com/alumigo/conversion => ../conversion
 	github.com/alumigo/errors => ../errors
-
 	github.com/alumigo/function => ../function
+	github.com/alumigo/http_binder => ../http_binder
 	github.com/alumigo/http_server => ../http_server
 	github.com/alumigo/i18n => ../i18n
 	github.com/alumigo/number => ../number
 	github.com/alumigo/openapi => ../openapi
-
 	github.com/alumigo/schema => ../schema
 	github.com/alumigo/sonic => ../sonic
+	github.com/alumigo/strings => ../strings
 	github.com/alumigo/types => ../types
 	github.com/alumigo/validator => ../validator
-
 	github.com/alumigo/wrapper => ../wrapper
 )
 
