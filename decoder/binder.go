@@ -15,6 +15,7 @@ import (
 type Binder[T any] struct {
 	decoder.DecoderT[func(accessor.MapGetValue) error]
 	binder binder.Bind
+	decoder.ComposeFilter[T]
 }
 
 func NewBinderDefault[T any](
@@ -52,8 +53,25 @@ func NewBinder[T any](
 		binder:   b,
 		DecoderT: decoder,
 	}
+	result.ComposeFilter.DecoderT = result
+
 	return result, err
 
+}
+
+func (this Binder[T]) Filter(
+	fn func(decoder.Decoder) (bool, error),
+) (decoder.Decoder, bool, error) {
+
+	return this.ComposeFilter.Filter(fn)
+
+}
+
+func (this Binder[T]) FilterT(
+	fn func(decoder.DecoderT[T]) (bool, error),
+) (decoder.DecoderT[T], bool, error) {
+
+	return this.ComposeFilter.FilterT(fn)
 }
 
 func (this *Binder[T]) Unwrap() any {
