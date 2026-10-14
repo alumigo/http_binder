@@ -18,7 +18,10 @@ type Binder[T any] struct {
 	binder binder.Bind
 	node   schema.Node
 	isPtr  bool
-	encoder.WrapEncoder[T]
+	encoder.ComposeFromTyped[T]
+	encoder.ComposeIterateSelf[T]
+	encoder.ComposeIterateFromTyped[T]
+
 	encoder   encoder.EncoderT[any]
 	component component.Component
 }
@@ -66,9 +69,9 @@ func NewBinder[T any](
 		encoder:   Encoder,
 		component: component,
 	}
-	result.WrapEncoder = encoder.WrapEncoder[T]{
-		ComposeEncoderT: result,
-	}
+	result.ComposeFromTyped.EncoderT = result
+	result.ComposeIterateSelf.EncoderT = result
+	result.ComposeIterateFromTyped.EncoderT = result
 	return result, err
 }
 
@@ -83,10 +86,9 @@ func (this *Binder[T]) ContentTypes() []contenttype.MediaType {
 
 }
 
-func (this *Binder[T]) Component() component.Component {
+func (this *Binder[T]) Components() []component.Component {
 
-	return this.component
-
+	return []component.Component{this.component}
 }
 
 func (this *Binder[T]) EncodeT(p encoder.Parameter[T]) error {
