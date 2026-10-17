@@ -28,7 +28,7 @@ func (this *TestValidatorStructFieldStruct) EmbeddedValidator() []addressable.Va
 		),
 
 		addressable.NewValidator(&this.Slice,
-			validator.NewSliceItem[[]int](validator.NewMinimum(0, true)),
+			validator.NewSlice[[]int](validator.NewMinimum(0, true)),
 			validator.NewSliceLength[[]int](validator.NewMaximum(5, true)),
 		),
 	}

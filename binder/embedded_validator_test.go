@@ -31,7 +31,7 @@ func (this *TestValidatorStruct) EmbeddedValidator() []addressable.Validator {
 					return errors.NewMap(map[any]error{
 						"primitive": validator.NewStringsLength(validator.NewMinimum(5, true)).Validate(data.Primitive),
 						"slice": validator.Validators{
-							validator.NewSliceItem[[]int](validator.NewMinimum(0, true)),
+							validator.NewSlice[[]int](validator.NewMinimum(0, true)),
 							validator.NewSliceLength[[]int](validator.NewMaximum(5, true)),
 						}.Validate(data.Slice),
 					})
