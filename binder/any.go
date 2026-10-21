@@ -12,8 +12,10 @@ type Any struct {
 	*schema.Any
 
 	validators
-	conversions
 
+	conversions conversion.ConversionsAny
+	//conversions
+	ComposeConversionAny
 	ComposeIsSettableType[any]
 	ComposeExecution
 }
@@ -53,9 +55,9 @@ func (this *Any) Validate(target any) error {
 	return this.validators.Validate(target)
 }
 
-func (this *Any) AddConversions(conversions []conversion.Conversion) {
+func (this *Any) AddConversions(conversions []conversion.ConversionAny) {
 
-	this.conversions.AddConversions(conversions)
+	this.conversions.AddAny(conversions)
 	this.conversions = slices.Clip(conversion.FilterResult(this.conversions, this.Any.Create()))
 }
 
@@ -63,7 +65,7 @@ func (this *Any) SetT(rv *any, value container.Get) (bool, error) {
 
 	result := value.Get()
 
-	converted, ok, err := this.conversions.Convert(result)
+	converted, ok, err := this.Conversion.ConvertAny(result)
 	if err != nil {
 		return false, err
 	}

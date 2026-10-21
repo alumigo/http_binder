@@ -12,9 +12,11 @@ import (
 type nodeField = schema.Field
 
 type validators = validator.Validators
-type conversions = conversion.Conversions
+
+// type conversions = conversion.ConversionsAny
 type validatorsT[T any] = validator.ValidatorsT[T]
-type conversionsT[T any] = conversion.ConversionsTyped[T]
+
+//type conversionsT[T any] = conversion.Conversions[any, T]
 
 type Bind interface {
 	schema.Node
@@ -44,7 +46,8 @@ type Field interface {
 
 type ComposeBind interface {
 	AddValidators([]validator.Validator)
-	AddConversions([]conversion.Conversion)
+	AddConversions([]conversion.ConversionAny)
+	//Conversions() conversion.ListAny
 
 	Validate(any) error
 	Set(any, container.Get) (bool, error)

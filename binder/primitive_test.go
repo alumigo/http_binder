@@ -155,7 +155,7 @@ func TestPrimitive(t *testing.T) {
 
 				return binder
 			},
-			error: errors2.NewTypeFromValue("", []any{}, nil),
+			error: errors2.NewTypeFromValue("", []any{}),
 			source: func() container.Get {
 
 				bytes, err := json.Marshal([]any{
@@ -255,11 +255,10 @@ func TestPrimitive(t *testing.T) {
 				validator.NewErrorValidator(
 					validator.NewStringsLength(validator.NewMinimum[int](5, false)),
 					"abc",
-					nil,
+
 					validator.NewErrorValidator(
 						validator.NewMinimum[int](5, false),
 						3,
-						nil,
 						nil,
 					),
 				),
@@ -287,8 +286,8 @@ func TestPrimitive(t *testing.T) {
 				)
 				assert.NoError(t, err)
 
-				binder.AddConversions([]conversion.Conversion{
-					conversion.NewCallback[string](
+				binder.AddConversions([]conversion.ConversionAny{
+					conversion.NewCallback[any, string](
 						func(value any) bool {
 							values, ok := value.([]any)
 							if !ok {

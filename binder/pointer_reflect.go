@@ -14,7 +14,9 @@ type PointerReflect struct {
 	item Bind
 
 	validators
-	conversions
+	//conversions
+	conversions conversion.ConversionsAny
+
 	ComposeExecution
 }
 
@@ -73,9 +75,9 @@ func (this *PointerReflect) OptionRecursive(options ...schema.Option) error {
 	return this.item.OptionRecursive(options...)
 }
 
-func (this *PointerReflect) AddConversions(conversions []conversion.Conversion) {
+func (this *PointerReflect) AddConversions(conversions []conversion.ConversionAny) {
 
-	this.conversions.AddConversions(conversions)
+	this.conversions.AddAny(conversions)
 	this.conversions = slices.Clip(conversion.FilterResult(this.conversions, this.Create()))
 }
 
@@ -92,7 +94,7 @@ func (this *PointerReflect) extractNonNil(target reflect.Value) reflect.Value {
 
 func (this *PointerReflect) SetConverted(target reflect.Value, value container.Get) (bool, error) {
 
-	result, ok, err := this.conversions.Convert(value.Get())
+	result, ok, err := this.conversions.ConvertAny(value.Get())
 	if err != nil {
 		return false, err
 	}

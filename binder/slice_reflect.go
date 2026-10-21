@@ -15,7 +15,9 @@ type SliceReflect struct {
 	item Bind
 
 	validators
-	conversions
+	//conversions
+	conversion conversion.ConversionsAny
+	//ComposeConversionAny
 
 	ComposeExecution
 }
@@ -41,10 +43,10 @@ func NewSliceReflect(n schema.Node) (Bind, bool, error) {
 
 }
 
-func (this *SliceReflect) AddConversions(conversions []conversion.Conversion) {
+func (this *SliceReflect) AddConversions(conversions []conversion.ConversionAny) {
 
-	this.conversions.AddConversions(conversions)
-	this.conversions = slices.Clip(conversion.FilterResult(this.conversions, this.Create()))
+	this.conversion.AddAny(conversions)
+	this.conversion = slices.Clip(conversion.FilterResult(this.conversion, this.Create()))
 }
 
 func (this *SliceReflect) Option(options ...schema.Option) error {
@@ -155,7 +157,7 @@ func (this *SliceReflect) SetIterator(dest reflect.Value, value container.Get) (
 
 func (this *SliceReflect) SetConverted(rv reflect.Value, value container.Get) (bool, error) {
 
-	result, ok, err := this.Convert(value.Get())
+	result, ok, err := this.conversion.ConvertAny(value.Get())
 	if err != nil {
 		return false, err
 	}
@@ -176,7 +178,7 @@ func (this *SliceReflect) Set(target any, value container.Get) (bool, error) {
 
 	rv := reflect.ValueOf(target)
 
-	if len(this.conversions) > 0 {
+	if len(this.conversion) > 0 {
 
 		return this.SetConverted(rv, value)
 	}

@@ -11,10 +11,11 @@ type Interface[T any] struct {
 	*schema.Interface
 
 	validatorsT[T]
-	conversionsT[T]
+	//conversionsT[T]
 
 	ComposeIsSettableType[T]
 	ComposeExecution
+	ComposeConversion[T]
 }
 
 func NewInterface[T any](n schema.Node) (Bind, bool, error) {
@@ -53,7 +54,7 @@ func (this *Interface[T]) ConcreteNode() schema.Node {
 
 func (this *Interface[T]) SetT(rv *T, value container.Get) (bool, error) {
 
-	result, ok, err := this.ConvertT(value.Get())
+	result, ok, err := this.Conversion.Convert(value.Get())
 	if err != nil {
 		return false, err
 	}

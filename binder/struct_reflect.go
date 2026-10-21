@@ -16,7 +16,8 @@ type StructReflect struct {
 	schema.StructNode
 
 	validators
-	conversions
+	//conversions
+	conversions conversion.ConversionsAny
 
 	fields       []Field
 	publicFields []Field
@@ -137,9 +138,9 @@ func (this *StructReflect) FieldBinder(index int) Field {
 	return this.fields[index]
 }
 
-func (this *StructReflect) AddConversions(conversions []conversion.Conversion) {
+func (this *StructReflect) AddConversions(conversions []conversion.ConversionAny) {
 
-	this.conversions.AddConversions(conversions)
+	this.conversions.AddAny(conversions)
 	this.conversions = slices.Clip(conversion.FilterResult(this.conversions, this.Create()))
 }
 
@@ -223,7 +224,7 @@ func (this *StructReflect) SetIterator(target reflect.Value, value container.Get
 
 func (this *StructReflect) SetConverted(rv reflect.Value, value container.Get) (bool, error) {
 
-	result, ok, err := this.conversions.Convert(value.Get())
+	result, ok, err := this.conversions.ConvertAny(value.Get())
 	if err != nil {
 		return false, err
 	}

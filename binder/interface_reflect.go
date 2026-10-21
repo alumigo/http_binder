@@ -15,7 +15,8 @@ type InterfaceReflect struct {
 	*schema.Interface
 
 	validators
-	conversions
+	//conversions
+	conversions conversion.ConversionsAny
 
 	ComposeExecution
 }
@@ -54,15 +55,15 @@ func (this *InterfaceReflect) Validate(target any) error {
 	return this.validators.Validate(target)
 }
 
-func (this *InterfaceReflect) AddConversions(conversions []conversion.Conversion) {
+func (this *InterfaceReflect) AddConversions(conversions []conversion.ConversionAny) {
 
-	this.conversions.AddConversions(conversions)
-	this.conversions = slices.Clip(arrutil.Filter(this.conversions, func(v conversion.Conversion) bool {
+	this.conversions.AddAny(conversions)
+	this.conversions = slices.Clip(arrutil.Filter(this.conversions, func(v conversion.ConversionAny) bool {
 
-		Type := reflect.TypeOf(v.Result())
+		Type := reflect.TypeOf(v.ZeroTargetAny())
 
 		if Type == nil {
-			Type = reflect.TypeOf(new(v.Result()))
+			Type = reflect.TypeOf(new(v.ZeroTargetAny()))
 		}
 
 		return this.Interface.Implement(Type)
@@ -71,7 +72,7 @@ func (this *InterfaceReflect) AddConversions(conversions []conversion.Conversion
 
 func (this *InterfaceReflect) Set(rv any, value container.Get) (bool, error) {
 
-	result, ok, err := this.conversions.Convert(value.Get())
+	result, ok, err := this.conversions.ConvertAny(value.Get())
 	if err != nil {
 		return false, err
 	}

@@ -10,7 +10,8 @@ type Pointer[T any] struct {
 	item BindT[T]
 
 	validatorsT[*T]
-	conversionsT[*T]
+	//conversionsT[*T]
+	ComposeConversion[*T]
 
 	ComposeIsSettableType[*T]
 	ComposeExecution
@@ -70,7 +71,7 @@ func (this *Pointer[T]) OptionRecursive(options ...schema.Option) error {
 
 func (this *Pointer[T]) SetConversion(target **T, value container.Get) (bool, error) {
 
-	result, ok, err := this.ConvertT(value.Get())
+	result, ok, err := this.Conversion.Convert(value.Get())
 	if err != nil {
 		return false, err
 	}
@@ -106,7 +107,7 @@ func (this *Pointer[T]) SetElement(target **T, value container.Get) (bool, error
 
 func (this *Pointer[T]) SetT(target **T, value container.Get) (bool, error) {
 
-	if len(this.conversionsT) > 0 {
+	if len(this.Conversion) > 0 {
 
 		return this.SetConversion(target, value)
 	}

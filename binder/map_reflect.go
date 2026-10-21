@@ -16,7 +16,8 @@ type MapReflect struct {
 	item Bind
 
 	validators
-	conversions
+	//conversions
+	conversions conversion.ConversionsAny
 
 	ComposeExecution
 }
@@ -48,9 +49,9 @@ func NewMapReflect(n schema.Node) (Bind, bool, error) {
 
 }
 
-func (this *MapReflect) AddConversions(conversions []conversion.Conversion) {
+func (this *MapReflect) AddConversions(conversions []conversion.ConversionAny) {
 
-	this.conversions.AddConversions(conversions)
+	this.conversions.AddAny(conversions)
 	value := this.Create()
 	this.conversions = slices.Clip(conversion.FilterResult(this.conversions, value))
 }
@@ -171,7 +172,7 @@ func (this *MapReflect) ConcreteNode() schema.Node {
 
 func (this *MapReflect) SetConvertedReflect(rv reflect.Value, value container.Get) (bool, error) {
 
-	result, ok, err := this.conversions.Convert(value.Get())
+	result, ok, err := this.conversions.ConvertAny(value.Get())
 	if err != nil {
 		return false, err
 	}

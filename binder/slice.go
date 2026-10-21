@@ -13,7 +13,8 @@ type Slice[S ~[]E, E any] struct {
 	item BindT[E]
 
 	validatorsT[[]E]
-	conversionsT[[]E]
+	//conversionsT[[]E]
+	ComposeConversion[[]E]
 
 	ComposeExecution
 }
@@ -89,7 +90,7 @@ func (this *Slice[S, E]) Set(rv any, value container.Get) (bool, error) {
 
 func (this *Slice[S, E]) SetT(slice *[]E, value container.Get) (bool, error) {
 
-	if len(this.conversionsT) > 0 {
+	if len(this.Conversion) > 0 {
 
 		return this.SetConverted(slice, value)
 	}
@@ -182,7 +183,7 @@ func (this *Slice[S, E]) SetConverted(target *[]E, v container.Get) (ok bool, er
 
 	var result S
 
-	result, ok, err = this.ConvertT(v.Get())
+	result, ok, err = this.Conversion.Convert(v.Get())
 	if err != nil {
 		return false, err
 	}

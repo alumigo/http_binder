@@ -12,7 +12,8 @@ type Map[M ~map[K]V, K comparable, V any] struct {
 	item BindT[V]
 
 	validatorsT[map[K]V]
-	conversionsT[map[K]V]
+	//conversionsT[map[K]V]
+	ComposeConversion[map[K]V]
 
 	ComposeExecution
 }
@@ -96,7 +97,7 @@ func (this *Map[M, K, V]) SetConverted(target *M, v container.Get) (ok bool, err
 
 	var result M
 
-	result, ok, err = this.ConvertT(v.Get())
+	result, ok, err = this.Conversion.Convert(v.Get())
 	if err != nil {
 		return false, err
 	}
@@ -194,7 +195,7 @@ func (this *Map[M, K, V]) Set(target any, value container.Get) (bool, error) {
 
 func (this *Map[M, K, V]) SetT(target *M, value container.Get) (bool, error) {
 
-	if len(this.conversionsT) > 0 {
+	if len(this.Conversion) > 0 {
 
 		return this.SetConverted(target, value)
 	}

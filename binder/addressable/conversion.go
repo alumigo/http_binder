@@ -10,19 +10,19 @@ import (
 // To be used by embedded.Conversion, or embedded.StructFieldConversion
 type Conversion interface {
 	addressable.Addressable
-	Conversions() []conversion.Conversion
+	Conversions() []conversion.ConversionAny
 }
 
 type ConversionStd[T any] struct {
 	addressable.Addressable
-	conversion.ConversionsTyped[T]
+	conversion.Conversion[any, T]
 }
 
-func NewConversion[T any](field *T, conversions ...conversion.ConversionT[T]) *ConversionStd[T] {
+func NewConversion[T any](field *T, conversions ...conversion.Conversion[any, T]) *ConversionStd[T] {
 
 	result := &ConversionStd[T]{
-		Addressable:      addressable.NewPointer(field),
-		ConversionsTyped: conversions,
+		Addressable: addressable.NewPointer(field),
+		Conversion:  conversion.Conversions[any, T](conversions),
 	}
 
 	return result
