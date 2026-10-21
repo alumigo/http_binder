@@ -68,15 +68,3 @@ func (this *FieldReflect) ConcreteNode() schema.Schema {
 
 	return this
 }
-
-//func (this *FieldReflect) PreExecute(dest any) (err error) {
-//
-//	return this.ComposeBind.PreExecute(reflect.ValueOf(dest))
-//
-//}
-//
-//func (this *FieldReflect) PostExecute(dest any) (err error) {
-//
-//	return this.ComposeBind.PostExecute(reflect.ValueOf(dest))
-//
-//}

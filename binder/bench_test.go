@@ -11,6 +11,7 @@ import (
 	"github.com/alumigo/conversion"
 	"github.com/alumigo/schema"
 	"github.com/alumigo/sonic/data"
+	"github.com/bytedance/sonic"
 )
 
 var (
@@ -94,6 +95,21 @@ func BenchmarkNative(b *testing.B) {
 
 		instance := &StructRegisteredTest{}
 		_ = json.Unmarshal(testBasic, instance)
+
+	}
+	b.StopTimer()
+	b.ReportMetric(float64(b.N)/(float64(b.Elapsed())/float64(time.Second)), "iter/sec")
+}
+
+func BenchmarkSonic(b *testing.B) {
+
+	runtime.GC()
+	b.ReportAllocs()
+	b.ResetTimer()
+	for i := 0; i < b.N; i++ {
+
+		instance := &StructRegisteredTest{}
+		_ = sonic.Unmarshal(testBasic, instance)
 
 	}
 	b.StopTimer()
