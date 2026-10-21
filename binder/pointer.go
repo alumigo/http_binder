@@ -69,9 +69,9 @@ func (this *Pointer[T]) OptionRecursive(options ...schema.Option) error {
 	return this.item.OptionRecursive(options...)
 }
 
-func (this *Pointer[T]) SetConversion(target **T, value container.Get) (bool, error) {
+func (this *Pointer[T]) SetConversion(target **T, value container.GetAny) (bool, error) {
 
-	result, ok, err := this.Conversion.Convert(value.Get())
+	result, ok, err := this.Conversion.Convert(value.GetAny())
 	if err != nil {
 		return false, err
 	}
@@ -91,7 +91,7 @@ func (this *Pointer[T]) SetConversion(target **T, value container.Get) (bool, er
 	return true, nil
 }
 
-func (this *Pointer[T]) SetElement(target **T, value container.Get) (bool, error) {
+func (this *Pointer[T]) SetElement(target **T, value container.GetAny) (bool, error) {
 
 	data := this.extractNonNil(target)
 
@@ -105,7 +105,7 @@ func (this *Pointer[T]) SetElement(target **T, value container.Get) (bool, error
 
 }
 
-func (this *Pointer[T]) SetT(target **T, value container.Get) (bool, error) {
+func (this *Pointer[T]) SetT(target **T, value container.GetAny) (bool, error) {
 
 	if len(this.Conversion) > 0 {
 
@@ -126,7 +126,7 @@ func (this *Pointer[T]) Element() schema.Node {
 	return this.item
 }
 
-func (this *Pointer[T]) Set(rv any, value container.Get) (bool, error) {
+func (this *Pointer[T]) Set(rv any, value container.GetAny) (bool, error) {
 
 	return this.SetT(rv.(**T), value)
 }

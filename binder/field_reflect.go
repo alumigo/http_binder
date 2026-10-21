@@ -28,7 +28,7 @@ func NewFieldReflect(field schema.Field) (*FieldReflect, bool, error) {
 	return result, true, nil
 }
 
-func (this *FieldReflect) SetReflect(dest reflect.Value, value container.Get) (ok bool, err error) {
+func (this *FieldReflect) SetReflect(dest reflect.Value, value container.GetAny) (ok bool, err error) {
 
 	ptr := this.nodeField.StructField(dest.Elem()).Addr().Interface()
 	return this.ComposeBind.Set(ptr, value)
@@ -54,11 +54,11 @@ func (this *FieldReflect) ValidateReflect(dest reflect.Value) (err error) {
 	ptr := this.nodeField.StructField(dest.Elem()).Addr().Interface()
 	_ = ptr
 	val := this.nodeField.StructField(dest.Elem()).Interface()
-	return this.ComposeBind.Validate(val)
+	return this.ComposeBind.ValidateAny(val)
 
 }
 
-func (this *FieldReflect) Set(dest any, value container.Get) (ok bool, err error) {
+func (this *FieldReflect) Set(dest any, value container.GetAny) (ok bool, err error) {
 
 	return this.SetReflect(reflect.ValueOf(dest), value)
 

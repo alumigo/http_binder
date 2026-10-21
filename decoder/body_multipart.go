@@ -8,7 +8,7 @@ import (
 	"github.com/alumigo/http_server/decoder"
 )
 
-func BodyMultipart[T any]() decoder.DecoderT[T] {
+func BodyMultipart[T any]() decoder.Decoder[T] {
 
 	return function.ReturnOrPanic(NewBinderDefault[T](
 		parameter.Body,

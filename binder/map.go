@@ -93,11 +93,11 @@ func (this *Map[M, K, V]) OptionRecursive(options ...schema.Option) error {
 	return this.item.OptionRecursive(options...)
 }
 
-func (this *Map[M, K, V]) SetConverted(target *M, v container.Get) (ok bool, err error) {
+func (this *Map[M, K, V]) SetConverted(target *M, v container.GetAny) (ok bool, err error) {
 
 	var result M
 
-	result, ok, err = this.Conversion.Convert(v.Get())
+	result, ok, err = this.Conversion.Convert(v.GetAny())
 	if err != nil {
 		return false, err
 	}
@@ -112,9 +112,9 @@ func (this *Map[M, K, V]) SetConverted(target *M, v container.Get) (ok bool, err
 	return this.SetIterator(target, v)
 }
 
-func (this *Map[M, K, V]) SetIterator(target *M, source container.Get) (bool, error) {
+func (this *Map[M, K, V]) SetIterator(target *M, source container.GetAny) (bool, error) {
 
-	sourceKeyValue, ok1 := source.(container.MapGet)
+	sourceKeyValue, ok1 := source.(container.MapGetAny)
 	if !ok1 {
 		return false, errors.NewTypeFromValue(sourceKeyValue, source)
 	}
@@ -134,7 +134,7 @@ func (this *Map[M, K, V]) SetIterator(target *M, source container.Get) (bool, er
 
 	currentLength := len(closureArg.values)
 
-	sourceKeyValue.Iterate(func(k any, v any) bool {
+	sourceKeyValue.IterateAny(func(k any, v any) bool {
 
 		var key K
 
@@ -149,8 +149,8 @@ func (this *Map[M, K, V]) SetIterator(target *M, source container.Get) (bool, er
 
 		val, _ := closureArg.values[key]
 
-		var value container.Get
-		value, ok = v.(container.Get)
+		var value container.GetAny
+		value, ok = v.(container.GetAny)
 		if !ok {
 			closureArg.errs[k] = errors.NewTypeFromValue(value, v)
 			return true
@@ -188,12 +188,12 @@ func (this *Map[M, K, V]) SetIterator(target *M, source container.Get) (bool, er
 	return false, nil
 }
 
-func (this *Map[M, K, V]) Set(target any, value container.Get) (bool, error) {
+func (this *Map[M, K, V]) Set(target any, value container.GetAny) (bool, error) {
 
 	return this.SetT(target.(*M), value)
 }
 
-func (this *Map[M, K, V]) SetT(target *M, value container.Get) (bool, error) {
+func (this *Map[M, K, V]) SetT(target *M, value container.GetAny) (bool, error) {
 
 	if len(this.Conversion) > 0 {
 

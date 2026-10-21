@@ -32,8 +32,8 @@ type StructBind interface {
 
 type BindT[T any] interface {
 	Bind
-	SetT(*T, container.Get) (bool, error)
-	ValidateT(T) error
+	SetT(*T, container.GetAny) (bool, error)
+	Validate(T) error
 }
 
 type Field interface {
@@ -41,16 +41,16 @@ type Field interface {
 	ComposeBind
 
 	ValidateReflect(reflect.Value) error
-	SetReflect(reflect.Value, container.Get) (bool, error)
+	SetReflect(reflect.Value, container.GetAny) (bool, error)
 }
 
 type ComposeBind interface {
-	AddValidators([]validator.Validator)
+	AddValidators([]validator.ValidatorAny)
 	AddConversions([]conversion.ConversionAny)
 	//Conversions() conversion.ListAny
 
-	Validate(any) error
-	Set(any, container.Get) (bool, error)
+	ValidateAny(any) error
+	Set(any, container.GetAny) (bool, error)
 
 	IsSettable(any) bool
 

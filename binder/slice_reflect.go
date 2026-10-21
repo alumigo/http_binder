@@ -74,9 +74,9 @@ func (this *SliceReflect) OptionRecursive(options ...schema.Option) error {
 	return this.item.OptionRecursive(options...)
 }
 
-func (this *SliceReflect) SetIterator(dest reflect.Value, value container.Get) (bool, error) {
+func (this *SliceReflect) SetIterator(dest reflect.Value, value container.GetAny) (bool, error) {
 
-	sourceKeyValue, srcOk := value.(container.MapGet)
+	sourceKeyValue, srcOk := value.(container.MapGetAny)
 	if !srcOk {
 		return false, errors.NewTypeFromValue(sourceKeyValue, value)
 	}
@@ -92,7 +92,7 @@ func (this *SliceReflect) SetIterator(dest reflect.Value, value container.Get) (
 		errs: errors.Map{},
 	}
 
-	sourceKeyValue.Iterate(func(k any, v any) bool {
+	sourceKeyValue.IterateAny(func(k any, v any) bool {
 
 		i, ok := k.(int)
 		if !ok {
@@ -101,8 +101,8 @@ func (this *SliceReflect) SetIterator(dest reflect.Value, value container.Get) (
 			return true
 		}
 
-		var item container.Get
-		item, ok = v.(container.Get)
+		var item container.GetAny
+		item, ok = v.(container.GetAny)
 		if !ok {
 			closureArg.errs[k] = errors.NewTypeFromValue(item, v)
 			return true
@@ -155,9 +155,9 @@ func (this *SliceReflect) SetIterator(dest reflect.Value, value container.Get) (
 	return closureArg.isSet, nil
 }
 
-func (this *SliceReflect) SetConverted(rv reflect.Value, value container.Get) (bool, error) {
+func (this *SliceReflect) SetConverted(rv reflect.Value, value container.GetAny) (bool, error) {
 
-	result, ok, err := this.conversion.ConvertAny(value.Get())
+	result, ok, err := this.conversion.ConvertAny(value.GetAny())
 	if err != nil {
 		return false, err
 	}
@@ -174,7 +174,7 @@ func (this *SliceReflect) SetConverted(rv reflect.Value, value container.Get) (b
 	return true, nil
 }
 
-func (this *SliceReflect) Set(target any, value container.Get) (bool, error) {
+func (this *SliceReflect) Set(target any, value container.GetAny) (bool, error) {
 
 	rv := reflect.ValueOf(target)
 
@@ -191,7 +191,7 @@ func (this *SliceReflect) IsSettable(value any) bool {
 	return PointerTo(this.Type(), value)
 }
 
-func (this *SliceReflect) Validate(target any) error {
+func (this *SliceReflect) ValidateAny(target any) error {
 
 	if len(this.validators) == 0 {
 		return nil

@@ -52,9 +52,9 @@ func (this *Interface[T]) ConcreteNode() schema.Node {
 	return this
 }
 
-func (this *Interface[T]) SetT(rv *T, value container.Get) (bool, error) {
+func (this *Interface[T]) SetT(rv *T, value container.GetAny) (bool, error) {
 
-	result, ok, err := this.Conversion.Convert(value.Get())
+	result, ok, err := this.Conversion.Convert(value.GetAny())
 	if err != nil {
 		return false, err
 	}
@@ -74,7 +74,7 @@ func (this *Interface[T]) SetT(rv *T, value container.Get) (bool, error) {
 	return false, nil
 }
 
-func (this *Interface[T]) Set(rv any, value container.Get) (bool, error) {
+func (this *Interface[T]) Set(rv any, value container.GetAny) (bool, error) {
 
 	return this.SetT(rv.(*T), value)
 }

@@ -46,7 +46,7 @@ func (this *Any) OptionRecursive(options ...schema.Option) error {
 
 }
 
-func (this *Any) Validate(target any) error {
+func (this *Any) ValidateAny(target any) error {
 
 	if len(this.validators) == 0 {
 		return nil
@@ -61,9 +61,9 @@ func (this *Any) AddConversions(conversions []conversion.ConversionAny) {
 	this.conversions = slices.Clip(conversion.FilterResult(this.conversions, this.Any.Create()))
 }
 
-func (this *Any) SetT(rv *any, value container.Get) (bool, error) {
+func (this *Any) SetT(rv *any, value container.GetAny) (bool, error) {
 
-	result := value.Get()
+	result := value.GetAny()
 
 	converted, ok, err := this.Conversion.ConvertAny(result)
 	if err != nil {
@@ -83,7 +83,7 @@ func (this *Any) SetT(rv *any, value container.Get) (bool, error) {
 
 }
 
-func (this *Any) Set(rv any, value container.Get) (bool, error) {
+func (this *Any) Set(rv any, value container.GetAny) (bool, error) {
 
 	return this.SetT(rv.(*any), value)
 }

@@ -9,7 +9,7 @@ import (
 	sonicDecoder "github.com/alumigo/sonic/decoder"
 )
 
-func BodyJson[T any]() decoder.DecoderT[T] {
+func BodyJson[T any]() decoder.Decoder[T] {
 
 	return function.ReturnOrPanic(NewBinderDefault[T](
 		parameter.Body,

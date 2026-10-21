@@ -51,7 +51,7 @@ func (this *PointerReflect) Element() schema.Node {
 	return this.item
 }
 
-func (this *PointerReflect) Validate(target any) error {
+func (this *PointerReflect) ValidateAny(target any) error {
 
 	if len(this.validators) > 0 {
 		return nil
@@ -92,9 +92,9 @@ func (this *PointerReflect) extractNonNil(target reflect.Value) reflect.Value {
 	return data
 }
 
-func (this *PointerReflect) SetConverted(target reflect.Value, value container.Get) (bool, error) {
+func (this *PointerReflect) SetConverted(target reflect.Value, value container.GetAny) (bool, error) {
 
-	result, ok, err := this.conversions.ConvertAny(value.Get())
+	result, ok, err := this.conversions.ConvertAny(value.GetAny())
 	if err != nil {
 		return false, err
 	}
@@ -117,7 +117,7 @@ func (this *PointerReflect) ConcreteNode() schema.Node {
 	return this.item
 }
 
-func (this *PointerReflect) SetItem(targetRv reflect.Value, value container.Get) (bool, error) {
+func (this *PointerReflect) SetItem(targetRv reflect.Value, value container.GetAny) (bool, error) {
 
 	rv := this.extractNonNil(targetRv)
 
@@ -135,7 +135,7 @@ func (this *PointerReflect) SetItem(targetRv reflect.Value, value container.Get)
 
 }
 
-func (this *PointerReflect) Set(dest any, value container.Get) (bool, error) {
+func (this *PointerReflect) Set(dest any, value container.GetAny) (bool, error) {
 
 	rv := reflect.ValueOf(dest)
 	if len(this.conversions) > 0 {

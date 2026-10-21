@@ -212,7 +212,7 @@ func TestAllVsNativeJson(t *testing.T) {
 		error    error
 		bind     Bind
 		instance func() any
-		source   container.Get
+		source   container.GetAny
 		isSet    bool
 	}{
 		{
@@ -241,7 +241,7 @@ func TestAllVsNativeJson(t *testing.T) {
 				return str
 
 			}(),
-			source: func() container.Get {
+			source: func() container.GetAny {
 				result, err := data.NewJson(testBasic)
 				assert.NoError(t, err)
 				return result
@@ -274,7 +274,7 @@ func TestAllVsNativeJson(t *testing.T) {
 				return str
 
 			}(),
-			source: func() container.Get {
+			source: func() container.GetAny {
 				result, err := data.NewJson(testBasic)
 				assert.NoError(t, err)
 				return result

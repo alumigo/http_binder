@@ -22,14 +22,14 @@ type Binder[T any] struct {
 	encoder.ComposeIterateSelf[T]
 	encoder.ComposeIterateFromTyped[T]
 
-	encoder   encoder.EncoderT[any]
+	encoder   encoder.Encoder[any]
 	component component.Component
 }
 
 func NewBinder[T any](
 	component component.Component,
 	tags map[string]string,
-	Encoder encoder.EncoderT[any],
+	Encoder encoder.Encoder[any],
 	options ...schema.Option,
 ) (*Binder[T], error) {
 
@@ -69,7 +69,7 @@ func NewBinder[T any](
 		encoder:   Encoder,
 		component: component,
 	}
-	result.ComposeFromTyped.EncoderT = result
+	result.ComposeFromTyped.Encoder = result
 	result.ComposeIterateSelf.EncoderT = result
 	result.ComposeIterateFromTyped.EncoderT = result
 	return result, err
@@ -91,7 +91,7 @@ func (this *Binder[T]) Components() []component.Component {
 	return []component.Component{this.component}
 }
 
-func (this *Binder[T]) EncodeT(p encoder.Parameter[T]) error {
+func (this *Binder[T]) Encode(p encoder.Parameter[T]) error {
 
 	p.Writer.Header().Set("Content-Type", p.ContentType.String())
 
@@ -102,7 +102,7 @@ func (this *Binder[T]) EncodeT(p encoder.Parameter[T]) error {
 		converted := reflect.NewAt(this.node.Type(), us).Interface()
 
 		param := encoder.ParameterWithData[T, any](p, converted)
-		err := this.encoder.EncodeT(param)
+		err := this.encoder.Encode(param)
 		if err != nil {
 			return err
 		}

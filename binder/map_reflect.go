@@ -85,7 +85,7 @@ func (this *MapReflect) OptionRecursive(options ...schema.Option) error {
 	return this.key.OptionRecursive(options...)
 }
 
-func (this *MapReflect) SetIteratorReflect(dest reflect.Value, source container.Get) (bool, error) {
+func (this *MapReflect) SetIteratorReflect(dest reflect.Value, source container.GetAny) (bool, error) {
 
 	values := dest.Elem()
 
@@ -93,7 +93,7 @@ func (this *MapReflect) SetIteratorReflect(dest reflect.Value, source container.
 		values = reflect.MakeMap(this.Map.Type())
 	}
 
-	sourceKeyValue, ok := source.(container.MapGet)
+	sourceKeyValue, ok := source.(container.MapGetAny)
 	if !ok {
 		return false, errors.NewTypeFromValue(sourceKeyValue, source)
 	}
@@ -105,7 +105,7 @@ func (this *MapReflect) SetIteratorReflect(dest reflect.Value, source container.
 		errs: errors.Map{},
 	}
 
-	sourceKeyValue.Iterate(func(k any, v any) bool {
+	sourceKeyValue.IterateAny(func(k any, v any) bool {
 
 		var err error
 		key := reflect.New(this.key.Type())
@@ -128,8 +128,8 @@ func (this *MapReflect) SetIteratorReflect(dest reflect.Value, source container.
 		}
 
 		{
-			var value container.Get
-			value, ok = v.(container.Get)
+			var value container.GetAny
+			value, ok = v.(container.GetAny)
 			if !ok {
 				closureArg.errs[k] = errors.NewTypeFromValue(value, v)
 				return true
@@ -170,9 +170,9 @@ func (this *MapReflect) ConcreteNode() schema.Node {
 	return this
 }
 
-func (this *MapReflect) SetConvertedReflect(rv reflect.Value, value container.Get) (bool, error) {
+func (this *MapReflect) SetConvertedReflect(rv reflect.Value, value container.GetAny) (bool, error) {
 
-	result, ok, err := this.conversions.ConvertAny(value.Get())
+	result, ok, err := this.conversions.ConvertAny(value.GetAny())
 	if err != nil {
 		return false, err
 	}
@@ -189,7 +189,7 @@ func (this *MapReflect) SetConvertedReflect(rv reflect.Value, value container.Ge
 	return true, nil
 }
 
-func (this *MapReflect) Set(target any, value container.Get) (bool, error) {
+func (this *MapReflect) Set(target any, value container.GetAny) (bool, error) {
 
 	rv := reflect.ValueOf(target)
 
@@ -202,7 +202,7 @@ func (this *MapReflect) Set(target any, value container.Get) (bool, error) {
 
 }
 
-func (this *MapReflect) Validate(target any) error {
+func (this *MapReflect) ValidateAny(target any) error {
 
 	if len(this.validators) == 0 {
 		return nil

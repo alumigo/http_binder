@@ -55,9 +55,9 @@ func (this *Primitive[T]) OptionRecursive(options ...schema.Option) error {
 	return this.Option(options...)
 }
 
-func (this *Primitive[T]) SetT(rv *T, value container.Get) (bool, error) {
+func (this *Primitive[T]) SetT(rv *T, value container.GetAny) (bool, error) {
 
-	raw := value.Get()
+	raw := value.GetAny()
 	result, ok, err := this.Conversion.Convert(raw)
 	if err != nil {
 		return false, err
@@ -70,7 +70,7 @@ func (this *Primitive[T]) SetT(rv *T, value container.Get) (bool, error) {
 
 	*rv = result
 
-	err = this.ValidateT(result)
+	err = this.Validate(result)
 	if err != nil {
 		return false, err
 	}
@@ -78,7 +78,7 @@ func (this *Primitive[T]) SetT(rv *T, value container.Get) (bool, error) {
 	return true, nil
 }
 
-func (this *Primitive[T]) Set(rv any, value container.Get) (bool, error) {
+func (this *Primitive[T]) Set(rv any, value container.GetAny) (bool, error) {
 
 	return this.SetT(rv.(*T), value)
 }

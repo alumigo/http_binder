@@ -6,7 +6,7 @@ import (
 	"github.com/alumigo/validator"
 )
 
-func OptionValidator(validators ...validator.Validator) schema.Option {
+func OptionValidator(validators ...validator.ValidatorAny) schema.Option {
 
 	return option.NodeOf(func(bind Bind) error {
 

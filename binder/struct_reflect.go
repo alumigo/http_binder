@@ -150,9 +150,9 @@ func (this *StructReflect) IsSettable(value any) bool {
 
 }
 
-func (this *StructReflect) SetIterator(target reflect.Value, value container.Get) (bool, error) {
+func (this *StructReflect) SetIterator(target reflect.Value, value container.GetAny) (bool, error) {
 
-	sourceKeyValue, ok := value.(container.MapGet)
+	sourceKeyValue, ok := value.(container.MapGetAny)
 	if !ok {
 		return false, errors2.NewTypeFromValue(sourceKeyValue, value)
 	}
@@ -168,21 +168,21 @@ func (this *StructReflect) SetIterator(target reflect.Value, value container.Get
 			continue
 		}
 
-		var result container.Get
+		var result container.GetAny
 
 		var tag string
 		var err error
 
 		for _, tag = range keys {
 			var item any
-			item, ok, err = sourceKeyValue.GetItem(tag)
+			item, ok, err = sourceKeyValue.GetItemAny(tag)
 			if err != nil {
 
 				errs[tag] = err
 				break
 			}
 			if ok {
-				result, ok = item.(container.Get)
+				result, ok = item.(container.GetAny)
 				if !ok {
 					return false, errors2.NewTypeFromValue(sourceKeyValue, value)
 				}
@@ -222,9 +222,9 @@ func (this *StructReflect) SetIterator(target reflect.Value, value container.Get
 	return oks && err == nil, err
 }
 
-func (this *StructReflect) SetConverted(rv reflect.Value, value container.Get) (bool, error) {
+func (this *StructReflect) SetConverted(rv reflect.Value, value container.GetAny) (bool, error) {
 
-	result, ok, err := this.conversions.ConvertAny(value.Get())
+	result, ok, err := this.conversions.ConvertAny(value.GetAny())
 	if err != nil {
 		return false, err
 	}
@@ -241,13 +241,13 @@ func (this *StructReflect) SetConverted(rv reflect.Value, value container.Get) (
 	return true, nil
 }
 
-func (this *StructReflect) Set(target any, value container.Get) (bool, error) {
+func (this *StructReflect) Set(target any, value container.GetAny) (bool, error) {
 
 	return this.SetReflect(reflect.ValueOf(target), value)
 
 }
 
-func (this *StructReflect) SetReflect(rv reflect.Value, value container.Get) (bool, error) {
+func (this *StructReflect) SetReflect(rv reflect.Value, value container.GetAny) (bool, error) {
 
 	if len(this.conversions) > 0 {
 
@@ -258,7 +258,7 @@ func (this *StructReflect) SetReflect(rv reflect.Value, value container.Get) (bo
 
 }
 
-func (this *StructReflect) Validate(target any) error {
+func (this *StructReflect) ValidateAny(target any) error {
 
 	return this.validators.Validate(target)
 }

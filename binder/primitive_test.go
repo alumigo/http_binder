@@ -42,7 +42,7 @@ func TestPrimitive(t *testing.T) {
 		bindFn   func() Bind
 		instance any
 		expect   any
-		source   container.Get
+		source   container.GetAny
 		isSet    bool
 		settable bool
 	}{
@@ -66,7 +66,7 @@ func TestPrimitive(t *testing.T) {
 				return binder
 
 			},
-			source: func() container.Get {
+			source: func() container.GetAny {
 
 				bytes, err := json.Marshal("a")
 				assert.NoError(t, err)
@@ -96,7 +96,7 @@ func TestPrimitive(t *testing.T) {
 				return binder
 
 			},
-			source: func() container.Get {
+			source: func() container.GetAny {
 
 				bytes, err := json.Marshal(8)
 				assert.NoError(t, err)
@@ -126,7 +126,7 @@ func TestPrimitive(t *testing.T) {
 				return binder
 
 			},
-			source: func() container.Get {
+			source: func() container.GetAny {
 
 				bytes, err := json.Marshal(10.25)
 				assert.NoError(t, err)
@@ -156,7 +156,7 @@ func TestPrimitive(t *testing.T) {
 				return binder
 			},
 			error: errors2.NewTypeFromValue("", []any{}),
-			source: func() container.Get {
+			source: func() container.GetAny {
 
 				bytes, err := json.Marshal([]any{
 					1, 2,
@@ -203,14 +203,14 @@ func TestPrimitive(t *testing.T) {
 					OptionTagKey([]string{"json"}),
 					OptionConversion(conversion.Json()...),
 				)
-				binder.AddValidators([]validator.Validator{
+				binder.AddValidators([]validator.ValidatorAny{
 					validator.NewStringsLength(validator.NewMinimum[int](5, false)),
 				})
 
 				return binder
 			},
 
-			source: func() container.Get {
+			source: func() container.GetAny {
 
 				bytes, err := json.Marshal("abcde")
 				assert.NoError(t, err)
@@ -236,13 +236,13 @@ func TestPrimitive(t *testing.T) {
 					OptionTagKey([]string{"json"}),
 					OptionConversion(conversion.Json()...),
 				)
-				binder.AddValidators([]validator.Validator{
+				binder.AddValidators([]validator.ValidatorAny{
 					validator.NewStringsLength(validator.NewMinimum[int](5, false)),
 				})
 
 				return binder
 			},
-			source: func() container.Get {
+			source: func() container.GetAny {
 
 				bytes, err := json.Marshal("abc")
 				assert.NoError(t, err)
@@ -325,7 +325,7 @@ func TestPrimitive(t *testing.T) {
 
 				return binder
 			},
-			source: func() container.Get {
+			source: func() container.GetAny {
 
 				bytes, err := json.Marshal([]any{
 					"1", "2",

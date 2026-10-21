@@ -8,7 +8,7 @@ import (
 	"github.com/alumigo/http_server/decoder"
 )
 
-func Query[T any]() decoder.DecoderT[T] {
+func Query[T any]() decoder.Decoder[T] {
 
 	return function.ReturnOrPanic(
 		NewBinderDefault[T](

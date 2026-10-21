@@ -46,7 +46,7 @@ func (this *InterfaceReflect) OptionRecursive(options ...schema.Option) error {
 
 }
 
-func (this *InterfaceReflect) Validate(target any) error {
+func (this *InterfaceReflect) ValidateAny(target any) error {
 
 	if len(this.validators) == 0 {
 		return nil
@@ -70,15 +70,15 @@ func (this *InterfaceReflect) AddConversions(conversions []conversion.Conversion
 	}))
 }
 
-func (this *InterfaceReflect) Set(rv any, value container.Get) (bool, error) {
+func (this *InterfaceReflect) Set(rv any, value container.GetAny) (bool, error) {
 
-	result, ok, err := this.conversions.ConvertAny(value.Get())
+	result, ok, err := this.conversions.ConvertAny(value.GetAny())
 	if err != nil {
 		return false, err
 	}
 
 	if !ok {
-		result = value.Get()
+		result = value.GetAny()
 
 		resultType := reflect.TypeOf(result)
 		if !this.Interface.Implement(resultType) {

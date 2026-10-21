@@ -7,7 +7,7 @@ import (
 
 type Validator interface {
 	addressable.Addressable
-	Validators() []validator.Validator
+	Validators() []validator.ValidatorAny
 }
 
 type ValidatorStd[T any] struct {
@@ -17,7 +17,7 @@ type ValidatorStd[T any] struct {
 
 func NewValidator[T any](
 	field *T,
-	validators ...validator.ValidatorT[T],
+	validators ...validator.Validator[T],
 ) *ValidatorStd[T] {
 
 	result := &ValidatorStd[T]{

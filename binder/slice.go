@@ -75,7 +75,7 @@ func (this *Slice[S, E]) IsSettable(value any) bool {
 	return PointerTo(this.Type(), value)
 }
 
-func (this *Slice[S, E]) Set(rv any, value container.Get) (bool, error) {
+func (this *Slice[S, E]) Set(rv any, value container.GetAny) (bool, error) {
 
 	mainType, ok := rv.(*S)
 	if ok {
@@ -88,7 +88,7 @@ func (this *Slice[S, E]) Set(rv any, value container.Get) (bool, error) {
 
 }
 
-func (this *Slice[S, E]) SetT(slice *[]E, value container.Get) (bool, error) {
+func (this *Slice[S, E]) SetT(slice *[]E, value container.GetAny) (bool, error) {
 
 	if len(this.Conversion) > 0 {
 
@@ -98,9 +98,9 @@ func (this *Slice[S, E]) SetT(slice *[]E, value container.Get) (bool, error) {
 	return this.SetIterator(slice, value)
 }
 
-func (this *Slice[S, E]) SetIterator(target *[]E, source container.Get) (bool, error) {
+func (this *Slice[S, E]) SetIterator(target *[]E, source container.GetAny) (bool, error) {
 
-	sourceKeyValue, srcOk := source.(container.MapGet)
+	sourceKeyValue, srcOk := source.(container.MapGetAny)
 	if !srcOk {
 		return false, errors.NewTypeFromValue(sourceKeyValue, source)
 	}
@@ -116,7 +116,7 @@ func (this *Slice[S, E]) SetIterator(target *[]E, source container.Get) (bool, e
 
 	currentLength := len(closureArg.values)
 
-	sourceKeyValue.Iterate(func(k any, v any) bool {
+	sourceKeyValue.IterateAny(func(k any, v any) bool {
 
 		i, ok := k.(int)
 		if !ok {
@@ -125,8 +125,8 @@ func (this *Slice[S, E]) SetIterator(target *[]E, source container.Get) (bool, e
 			return true
 		}
 
-		var item container.Get
-		item, ok = v.(container.Get)
+		var item container.GetAny
+		item, ok = v.(container.GetAny)
 		if !ok {
 			closureArg.errs[k] = errors.NewValue(k, errors.NewTypeFromValue(item, v))
 			return true
@@ -167,7 +167,7 @@ func (this *Slice[S, E]) SetIterator(target *[]E, source container.Get) (bool, e
 		return false, closureArg.errs
 	}
 
-	err := this.ValidateT(closureArg.values)
+	err := this.Validate(closureArg.values)
 	if err != nil {
 		return false, err
 	}
@@ -179,11 +179,11 @@ func (this *Slice[S, E]) SetIterator(target *[]E, source container.Get) (bool, e
 
 }
 
-func (this *Slice[S, E]) SetConverted(target *[]E, v container.Get) (ok bool, err error) {
+func (this *Slice[S, E]) SetConverted(target *[]E, v container.GetAny) (ok bool, err error) {
 
 	var result S
 
-	result, ok, err = this.Conversion.Convert(v.Get())
+	result, ok, err = this.Conversion.Convert(v.GetAny())
 	if err != nil {
 		return false, err
 	}
