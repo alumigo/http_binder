@@ -10,15 +10,16 @@ import (
 type Interface[T any] struct {
 	*schema.Interface
 
-	validatorsT[T]
+	//validatorsT[T]
 	//conversionsT[T]
 
 	ComposeIsSettableType[T]
 	ComposeExecution
 	ComposeConversion[T]
+	ComposeValidator[T]
 }
 
-func NewInterface[T any](n schema.Node) (Bind, bool, error) {
+func NewInterface[T any](n schema.Schema) (Bind, bool, error) {
 
 	asserted, ok := n.(*schema.Interface)
 	if !ok {
@@ -47,12 +48,12 @@ func (this *Interface[T]) OptionRecursive(options ...schema.Option) error {
 
 }
 
-func (this *Interface[T]) ConcreteNode() schema.Node {
+func (this *Interface[T]) ConcreteNode() schema.Schema {
 
 	return this
 }
 
-func (this *Interface[T]) SetT(rv *T, value container.GetAny) (bool, error) {
+func (this *Interface[T]) Set(rv *T, value container.GetAny) (bool, error) {
 
 	result, ok, err := this.Conversion.Convert(value.GetAny())
 	if err != nil {
@@ -62,7 +63,7 @@ func (this *Interface[T]) SetT(rv *T, value container.GetAny) (bool, error) {
 	if ok {
 		*rv = result
 
-		err = this.Validate(result)
+		err = this.Validator.Validate(result)
 		if err != nil {
 			return false, err
 		}
@@ -74,7 +75,7 @@ func (this *Interface[T]) SetT(rv *T, value container.GetAny) (bool, error) {
 	return false, nil
 }
 
-func (this *Interface[T]) Set(rv any, value container.GetAny) (bool, error) {
+func (this *Interface[T]) SetAny(rv any, value container.GetAny) (bool, error) {
 
-	return this.SetT(rv.(*T), value)
+	return this.Set(rv.(*T), value)
 }

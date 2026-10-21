@@ -11,16 +11,16 @@ import (
 type Any struct {
 	*schema.Any
 
-	validators
-
+	//validators  validator.ValidatorsAny
 	conversions conversion.ConversionsAny
 	//conversions
-	ComposeConversionAny
+	//ComposeConversionAny
+	ComposeValidatorAny
 	ComposeIsSettableType[any]
 	ComposeExecution
 }
 
-func NewAny(n schema.Node) (Bind, bool, error) {
+func NewAny(n schema.Schema) (Bind, bool, error) {
 
 	asserted, ok := n.(*schema.Any)
 	if !ok {
@@ -48,11 +48,11 @@ func (this *Any) OptionRecursive(options ...schema.Option) error {
 
 func (this *Any) ValidateAny(target any) error {
 
-	if len(this.validators) == 0 {
+	if len(this.Validator) == 0 {
 		return nil
 	}
 
-	return this.validators.Validate(target)
+	return this.Validator.ValidateAny(target)
 }
 
 func (this *Any) AddConversions(conversions []conversion.ConversionAny) {
@@ -61,11 +61,11 @@ func (this *Any) AddConversions(conversions []conversion.ConversionAny) {
 	this.conversions = slices.Clip(conversion.FilterResult(this.conversions, this.Any.Create()))
 }
 
-func (this *Any) SetT(rv *any, value container.GetAny) (bool, error) {
+func (this *Any) Set(rv *any, value container.GetAny) (bool, error) {
 
 	result := value.GetAny()
 
-	converted, ok, err := this.Conversion.ConvertAny(result)
+	converted, ok, err := this.conversions.ConvertAny(result)
 	if err != nil {
 		return false, err
 	}
@@ -73,7 +73,7 @@ func (this *Any) SetT(rv *any, value container.GetAny) (bool, error) {
 		result = converted
 	}
 
-	err = this.Validate(result)
+	err = this.ValidateAny(result)
 	if err != nil {
 		return false, err
 	}
@@ -83,12 +83,12 @@ func (this *Any) SetT(rv *any, value container.GetAny) (bool, error) {
 
 }
 
-func (this *Any) Set(rv any, value container.GetAny) (bool, error) {
+func (this *Any) SetAny(rv any, value container.GetAny) (bool, error) {
 
-	return this.SetT(rv.(*any), value)
+	return this.Set(rv.(*any), value)
 }
 
-func (this *Any) ConcreteNode() schema.Node {
+func (this *Any) ConcreteNode() schema.Schema {
 
 	return this
 }

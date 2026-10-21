@@ -353,7 +353,7 @@ func TestPrimitive(t *testing.T) {
 				return
 			}
 
-			ok, err := binder.Set(testCase.instance, testCase.source)
+			ok, err := binder.SetAny(testCase.instance, testCase.source)
 
 			if testCase.error != nil {
 

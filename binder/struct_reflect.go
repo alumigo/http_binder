@@ -13,27 +13,27 @@ import (
 )
 
 type StructReflect struct {
-	schema.StructNode
+	schema.StructSchema
 
-	validators
+	//validators
 	//conversions
 	conversions conversion.ConversionsAny
-
+	ComposeValidatorAny
 	fields       []Field
 	publicFields []Field
 
 	ComposeExecution
 }
 
-func NewStructReflect(n schema.Node) (Bind, bool, error) {
+func NewStructReflect(n schema.Schema) (Bind, bool, error) {
 
-	structNode, ok := n.(schema.StructNode)
+	structNode, ok := n.(schema.StructSchema)
 	if !ok {
 		return nil, false, nil
 	}
 
 	result := &StructReflect{
-		StructNode: structNode,
+		StructSchema: structNode,
 	}
 
 	for _, nodeF := range structNode.Fields(true) {
@@ -91,7 +91,7 @@ func (this *StructReflect) OptionRecursive(options ...schema.Option) error {
 	return err
 }
 
-func (this *StructReflect) ConcreteNode() schema.Node {
+func (this *StructReflect) ConcreteNode() schema.Schema {
 
 	return this
 }
@@ -232,7 +232,7 @@ func (this *StructReflect) SetConverted(rv reflect.Value, value container.GetAny
 		return this.SetIterator(rv, value)
 	}
 
-	err = this.Validate(result)
+	err = this.Validator.ValidateAny(result)
 	if err != nil {
 		return false, err
 	}
@@ -241,7 +241,7 @@ func (this *StructReflect) SetConverted(rv reflect.Value, value container.GetAny
 	return true, nil
 }
 
-func (this *StructReflect) Set(target any, value container.GetAny) (bool, error) {
+func (this *StructReflect) SetAny(target any, value container.GetAny) (bool, error) {
 
 	return this.SetReflect(reflect.ValueOf(target), value)
 
@@ -258,16 +258,12 @@ func (this *StructReflect) SetReflect(rv reflect.Value, value container.GetAny) 
 
 }
 
-func (this *StructReflect) ValidateAny(target any) error {
-
-	return this.validators.Validate(target)
-}
+//func (this *StructReflect) ValidateAny(target any) error {
+//
+//	return this.Validator.ValidateAny(target)
+//}
 
 func (this *StructReflect) ValidateReflectValue(rv reflect.Value) error {
 
-	if len(this.validators) == 0 {
-		return nil
-	}
-
-	return this.validators.Validate(rv.Interface())
+	return this.Validator.ValidateAny(rv.Interface())
 }

@@ -38,7 +38,7 @@ func BindFactoryBenchmark() Bind {
 			panic(err)
 		}
 
-		_ = str.OptionRecursive(func(n schema.Node) error {
+		_ = str.OptionRecursive(func(n schema.Schema) error {
 			bind, ok := n.(Bind)
 			if ok {
 				bind.AddConversions(conversion.Json())
@@ -62,7 +62,7 @@ func BenchmarkBind(b *testing.B) {
 
 		instance := &StructRegisteredTest{}
 		src, _ := data.NewJson(testBasic)
-		_, _ = benchStr.Set(instance, src)
+		_, _ = benchStr.SetAny(instance, src)
 	}
 	b.StopTimer()
 	b.ReportMetric(float64(b.N)/(float64(b.Elapsed())/float64(time.Second)), "iter/sec")
@@ -79,7 +79,7 @@ func BenchmarkBindStaticJson(b *testing.B) {
 	for i := 0; i < b.N; i++ {
 
 		instance := &StructRegisteredTest{}
-		_, _ = benchStr.Set(instance, src)
+		_, _ = benchStr.SetAny(instance, src)
 	}
 	b.StopTimer()
 	b.ReportMetric(float64(b.N)/(float64(b.Elapsed())/float64(time.Second)), "iter/sec")

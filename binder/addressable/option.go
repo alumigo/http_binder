@@ -7,7 +7,7 @@ import (
 
 type Option interface {
 	addressable.Addressable
-	Apply(bind schema.Node) error
+	Apply(bind schema.Schema) error
 }
 
 type OptionStd[T any] struct {
@@ -25,7 +25,7 @@ func NewOption[T any](field *T, options ...schema.Option) *OptionStd[T] {
 	return result
 }
 
-func (this *OptionStd[T]) Apply(n schema.Node) error {
+func (this *OptionStd[T]) Apply(n schema.Schema) error {
 
 	return schema.Observers(this.options).Observe(n)
 }

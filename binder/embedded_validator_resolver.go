@@ -20,9 +20,9 @@ func EmbeddedValidatorExtractor(a any) ([]addressable.Validator, bool) {
 	return nil, false
 }
 
-func OptionEmbeddedValidator(n schema.Node) error {
+func OptionEmbeddedValidator(n schema.Schema) error {
 
-	return schema.EmbeddedTypeExtractor(EmbeddedValidatorExtractor, func(field schema.Node, t addressable.Validator) error {
+	return schema.EmbeddedTypeExtractor(EmbeddedValidatorExtractor, func(field schema.Schema, t addressable.Validator) error {
 
 		return option.NodeOf(func(n Bind) error {
 
@@ -35,9 +35,9 @@ func OptionEmbeddedValidator(n schema.Node) error {
 
 }
 
-func OptionEmbeddedValidatorStructField(n schema.Node) error {
+func OptionEmbeddedValidatorStructField(n schema.Schema) error {
 
-	return schema.EmbeddedStructFieldTypeExtractor(EmbeddedValidatorExtractor, func(field schema.Node, t addressable.Validator) error {
+	return schema.EmbeddedStructFieldTypeExtractor(EmbeddedValidatorExtractor, func(field schema.Schema, t addressable.Validator) error {
 
 		return option.NodeOf(func(n Bind) error {
 

@@ -15,14 +15,14 @@ type MapReflect struct {
 	key  Bind
 	item Bind
 
-	validators
+	//validators
 	//conversions
 	conversions conversion.ConversionsAny
-
+	ComposeValidatorAny
 	ComposeExecution
 }
 
-func NewMapReflect(n schema.Node) (Bind, bool, error) {
+func NewMapReflect(n schema.Schema) (Bind, bool, error) {
 
 	asserted, ok := n.(*schema.Map)
 	if !ok {
@@ -56,12 +56,12 @@ func (this *MapReflect) AddConversions(conversions []conversion.ConversionAny) {
 	this.conversions = slices.Clip(conversion.FilterResult(this.conversions, value))
 }
 
-func (this *MapReflect) Element() schema.Node {
+func (this *MapReflect) Element() schema.Schema {
 
 	return this.item
 }
 
-func (this *MapReflect) Key() schema.Node {
+func (this *MapReflect) Key() schema.Schema {
 
 	return this.key
 }
@@ -111,7 +111,7 @@ func (this *MapReflect) SetIteratorReflect(dest reflect.Value, source container.
 		key := reflect.New(this.key.Type())
 
 		{
-			ok, err = this.key.Set(key.Interface(), container.NewValue(k))
+			ok, err = this.key.SetAny(key.Interface(), container.NewValue(k))
 			if err != nil {
 				closureArg.errs[key] = err
 				return true
@@ -135,7 +135,7 @@ func (this *MapReflect) SetIteratorReflect(dest reflect.Value, source container.
 				return true
 			}
 
-			ok, err = this.item.Set(ptrValue.Interface(), value)
+			ok, err = this.item.SetAny(ptrValue.Interface(), value)
 			if err != nil {
 
 				closureArg.errs[key] = err
@@ -155,7 +155,7 @@ func (this *MapReflect) SetIteratorReflect(dest reflect.Value, source container.
 		return false, closureArg.errs
 	}
 
-	err := this.validators.Validate(values.Interface())
+	err := this.Validator.ValidateAny(values.Interface())
 	if err != nil {
 		return false, err
 	}
@@ -165,7 +165,7 @@ func (this *MapReflect) SetIteratorReflect(dest reflect.Value, source container.
 	return closureArg.isSet, nil
 }
 
-func (this *MapReflect) ConcreteNode() schema.Node {
+func (this *MapReflect) ConcreteNode() schema.Schema {
 
 	return this
 }
@@ -180,7 +180,7 @@ func (this *MapReflect) SetConvertedReflect(rv reflect.Value, value container.Ge
 		return this.SetIteratorReflect(rv, value)
 	}
 
-	err = this.validators.Validate(result)
+	err = this.Validator.ValidateAny(result)
 	if err != nil {
 		return false, err
 	}
@@ -189,7 +189,7 @@ func (this *MapReflect) SetConvertedReflect(rv reflect.Value, value container.Ge
 	return true, nil
 }
 
-func (this *MapReflect) Set(target any, value container.GetAny) (bool, error) {
+func (this *MapReflect) SetAny(target any, value container.GetAny) (bool, error) {
 
 	rv := reflect.ValueOf(target)
 
@@ -202,14 +202,14 @@ func (this *MapReflect) Set(target any, value container.GetAny) (bool, error) {
 
 }
 
-func (this *MapReflect) ValidateAny(target any) error {
-
-	if len(this.validators) == 0 {
-		return nil
-	}
-
-	return this.validators.Validate(target)
-}
+//func (this *MapReflect) ValidateAny(target any) error {
+//
+//	if len(this.Validator) == 0 {
+//		return nil
+//	}
+//
+//	return this.Validator.ValidateAny(target)
+//}
 
 func (this *MapReflect) IsSettable(value any) bool {
 

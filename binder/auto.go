@@ -8,7 +8,7 @@ import (
 
 var factories []AutoFactory
 
-type AutoFactory func(schema.Node) (Bind, bool, error)
+type AutoFactory func(schema.Schema) (Bind, bool, error)
 
 func init() {
 
@@ -321,7 +321,7 @@ func RegisterFactory(factory ...AutoFactory) {
 	factories = append(factory, factories...)
 }
 
-func Auto(n schema.Node) (result Bind, ok bool, err error) {
+func Auto(n schema.Schema) (result Bind, ok bool, err error) {
 
 	for _, val := range factories {
 
@@ -340,7 +340,7 @@ func Auto(n schema.Node) (result Bind, ok bool, err error) {
 
 func AutoFromReflectType(rt reflect.Type) (result Bind, ok bool, err error) {
 
-	var n schema.Node
+	var n schema.Schema
 	n, ok = schema.NewAuto(rt)
 	if !ok {
 		return nil, false, nil
@@ -350,7 +350,7 @@ func AutoFromReflectType(rt reflect.Type) (result Bind, ok bool, err error) {
 
 }
 
-func AutoWithOption(n schema.Node, options ...schema.Option) (result Bind, ok bool, err error) {
+func AutoWithOption(n schema.Schema, options ...schema.Option) (result Bind, ok bool, err error) {
 
 	result, ok, err = Auto(n)
 	if !ok || err != nil {
@@ -362,7 +362,7 @@ func AutoWithOption(n schema.Node, options ...schema.Option) (result Bind, ok bo
 
 }
 
-func AutoWithOptionRecursive(n schema.Node, options ...schema.Option) (result Bind, ok bool, err error) {
+func AutoWithOptionRecursive(n schema.Schema, options ...schema.Option) (result Bind, ok bool, err error) {
 
 	result, ok, err = Auto(n)
 	if !ok || err != nil {
@@ -379,7 +379,7 @@ func AutoWithOptionRecursive(n schema.Node, options ...schema.Option) (result Bi
 
 func AutoWithOptionFromReflection(rt reflect.Type, options ...schema.Option) (result Bind, ok bool, err error) {
 
-	var n schema.Node
+	var n schema.Schema
 	n, ok = schema.NewAuto(rt)
 	if !ok {
 		return nil, false, nil
@@ -397,7 +397,7 @@ func AutoWithOptionFromReflection(rt reflect.Type, options ...schema.Option) (re
 
 func AutoWithOptionRecursiveFromReflection(rt reflect.Type, options ...schema.Option) (result Bind, ok bool, err error) {
 
-	var n schema.Node
+	var n schema.Schema
 	n, ok = schema.NewAuto(rt)
 	if !ok {
 		return nil, false, nil

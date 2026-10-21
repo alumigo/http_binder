@@ -13,15 +13,16 @@ import (
 type Primitive[T types.Primitive] struct {
 	*schema.Primitive[T]
 
-	validatorsT[T]
+	//validatorsT[T]
 	//conversionsT[T]
 	ComposeConversion[T]
+	ComposeValidator[T]
 
 	ComposeIsSettableType[T]
 	ComposeExecution
 }
 
-func NewPrimitive[T types.Primitive](n schema.Node /*, options []Option*/) (Bind, bool, error) {
+func NewPrimitive[T types.Primitive](n schema.Schema /*, options []Option*/) (Bind, bool, error) {
 
 	if reflect.TypeFor[T]() != n.Type() {
 		return nil, false, nil
@@ -55,7 +56,7 @@ func (this *Primitive[T]) OptionRecursive(options ...schema.Option) error {
 	return this.Option(options...)
 }
 
-func (this *Primitive[T]) SetT(rv *T, value container.GetAny) (bool, error) {
+func (this *Primitive[T]) Set(rv *T, value container.GetAny) (bool, error) {
 
 	raw := value.GetAny()
 	result, ok, err := this.Conversion.Convert(raw)
@@ -70,7 +71,7 @@ func (this *Primitive[T]) SetT(rv *T, value container.GetAny) (bool, error) {
 
 	*rv = result
 
-	err = this.Validate(result)
+	err = this.Validator.Validate(result)
 	if err != nil {
 		return false, err
 	}
@@ -78,12 +79,12 @@ func (this *Primitive[T]) SetT(rv *T, value container.GetAny) (bool, error) {
 	return true, nil
 }
 
-func (this *Primitive[T]) Set(rv any, value container.GetAny) (bool, error) {
+func (this *Primitive[T]) SetAny(rv any, value container.GetAny) (bool, error) {
 
-	return this.SetT(rv.(*T), value)
+	return this.Set(rv.(*T), value)
 }
 
-func (this *Primitive[T]) ConcreteNode() schema.Node {
+func (this *Primitive[T]) ConcreteNode() schema.Schema {
 
 	return this
 }

@@ -11,14 +11,15 @@ type Map[M ~map[K]V, K comparable, V any] struct {
 	key  BindT[K]
 	item BindT[V]
 
-	validatorsT[map[K]V]
+	//validatorsT[map[K]V]
 	//conversionsT[map[K]V]
 	ComposeConversion[map[K]V]
+	ComposeValidator[map[K]V]
 
 	ComposeExecution
 }
 
-func NewMap[M ~map[K]V, K comparable, V any](n schema.Node) (Bind, bool, error) {
+func NewMap[M ~map[K]V, K comparable, V any](n schema.Schema) (Bind, bool, error) {
 
 	asserted, ok := n.(*schema.Map)
 	if !ok {
@@ -63,12 +64,12 @@ func (this *Map[M, K, V]) AddPreExecution(fn ...OptionExecutionEvent) {
 	panic("implement me")
 }
 
-func (this *Map[M, K, V]) Element() schema.Node {
+func (this *Map[M, K, V]) Element() schema.Schema {
 
 	return this.item
 }
 
-func (this *Map[M, K, V]) Key() schema.Node {
+func (this *Map[M, K, V]) Key() schema.Schema {
 
 	return this.key
 }
@@ -138,7 +139,7 @@ func (this *Map[M, K, V]) SetIterator(target *M, source container.GetAny) (bool,
 
 		var key K
 
-		ok, err := this.key.Set(&key, container.NewValue(k))
+		ok, err := this.key.SetAny(&key, container.NewValue(k))
 		if err != nil {
 			closureArg.errs[key] = err
 			return true
@@ -156,7 +157,7 @@ func (this *Map[M, K, V]) SetIterator(target *M, source container.GetAny) (bool,
 			return true
 		}
 
-		ok, err = this.item.Set(&val, value)
+		ok, err = this.item.SetAny(&val, value)
 		if err != nil {
 			closureArg.errs[key] = err
 			return true
@@ -174,7 +175,7 @@ func (this *Map[M, K, V]) SetIterator(target *M, source container.GetAny) (bool,
 		return false, closureArg.errs
 	}
 
-	err := this.Validate(closureArg.values)
+	err := this.Validator.Validate(closureArg.values)
 	if err != nil {
 		return false, err
 	}
@@ -188,12 +189,12 @@ func (this *Map[M, K, V]) SetIterator(target *M, source container.GetAny) (bool,
 	return false, nil
 }
 
-func (this *Map[M, K, V]) Set(target any, value container.GetAny) (bool, error) {
+func (this *Map[M, K, V]) SetAny(target any, value container.GetAny) (bool, error) {
 
-	return this.SetT(target.(*M), value)
+	return this.Set(target.(*M), value)
 }
 
-func (this *Map[M, K, V]) SetT(target *M, value container.GetAny) (bool, error) {
+func (this *Map[M, K, V]) Set(target *M, value container.GetAny) (bool, error) {
 
 	if len(this.Conversion) > 0 {
 
@@ -203,7 +204,7 @@ func (this *Map[M, K, V]) SetT(target *M, value container.GetAny) (bool, error) 
 	return this.SetIterator(target, value)
 }
 
-func (this *Map[M, K, V]) ConcreteNode() schema.Node {
+func (this *Map[M, K, V]) ConcreteNode() schema.Schema {
 
 	return this
 }

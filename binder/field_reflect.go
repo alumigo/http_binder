@@ -31,7 +31,7 @@ func NewFieldReflect(field schema.Field) (*FieldReflect, bool, error) {
 func (this *FieldReflect) SetReflect(dest reflect.Value, value container.GetAny) (ok bool, err error) {
 
 	ptr := this.nodeField.StructField(dest.Elem()).Addr().Interface()
-	return this.ComposeBind.Set(ptr, value)
+	return this.ComposeBind.SetAny(ptr, value)
 }
 
 func (this *FieldReflect) Option(options ...schema.Option) error {
@@ -39,9 +39,9 @@ func (this *FieldReflect) Option(options ...schema.Option) error {
 	return this.ComposeBind.Option(options...)
 }
 
-func (this *FieldReflect) Element() schema.Node {
+func (this *FieldReflect) Element() schema.Schema {
 
-	return this.ComposeBind.(schema.Node)
+	return this.ComposeBind.(schema.Schema)
 }
 
 func (this *FieldReflect) OptionRecursive(options ...schema.Option) error {
@@ -58,25 +58,25 @@ func (this *FieldReflect) ValidateReflect(dest reflect.Value) (err error) {
 
 }
 
-func (this *FieldReflect) Set(dest any, value container.GetAny) (ok bool, err error) {
+func (this *FieldReflect) SetAny(dest any, value container.GetAny) (ok bool, err error) {
 
 	return this.SetReflect(reflect.ValueOf(dest), value)
 
 }
 
-func (this *FieldReflect) ConcreteNode() schema.Node {
+func (this *FieldReflect) ConcreteNode() schema.Schema {
 
 	return this
 }
 
-func (this *FieldReflect) PreExecute(dest any) (err error) {
-
-	return this.ComposeBind.PreExecute(reflect.ValueOf(dest))
-
-}
-
-func (this *FieldReflect) PostExecute(dest any) (err error) {
-
-	return this.ComposeBind.PostExecute(reflect.ValueOf(dest))
-
-}
+//func (this *FieldReflect) PreExecute(dest any) (err error) {
+//
+//	return this.ComposeBind.PreExecute(reflect.ValueOf(dest))
+//
+//}
+//
+//func (this *FieldReflect) PostExecute(dest any) (err error) {
+//
+//	return this.ComposeBind.PostExecute(reflect.ValueOf(dest))
+//
+//}

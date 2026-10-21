@@ -22,9 +22,9 @@ func EmbeddedConversionExtractor(a any) ([]addressable.Conversion, bool) {
 	return nil, false
 }
 
-func OptionEmbeddedConversion(n schema.Node) error {
+func OptionEmbeddedConversion(n schema.Schema) error {
 
-	return schema.EmbeddedTypeExtractor(EmbeddedConversionExtractor, func(field schema.Node, conversion addressable.Conversion) error {
+	return schema.EmbeddedTypeExtractor(EmbeddedConversionExtractor, func(field schema.Schema, conversion addressable.Conversion) error {
 
 		return option.NodeOf(func(n Bind) error {
 
@@ -38,9 +38,9 @@ func OptionEmbeddedConversion(n schema.Node) error {
 
 }
 
-func OptionEmbeddedConversionStructField(n schema.Node) error {
+func OptionEmbeddedConversionStructField(n schema.Schema) error {
 
-	return schema.EmbeddedStructFieldTypeExtractor(EmbeddedConversionExtractor, func(field schema.Node, t addressable.Conversion) error {
+	return schema.EmbeddedStructFieldTypeExtractor(EmbeddedConversionExtractor, func(field schema.Schema, t addressable.Conversion) error {
 
 		return option.NodeOf(func(n Bind) error {
 

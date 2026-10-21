@@ -19,12 +19,12 @@ func EmbeddedOptionExtractor(a any) ([]addressable.Option, bool) {
 	return nil, false
 }
 
-func OptionEmbedded(node schema.Node) error {
+func OptionEmbedded(node schema.Schema) error {
 
 	return schema.EmbeddedOptionType(EmbeddedOptionExtractor)(node)
 }
 
-func OptionEmbeddedStructField(node schema.Node) error {
+func OptionEmbeddedStructField(node schema.Schema) error {
 
 	return schema.EmbeddedOptionStructField(EmbeddedOptionExtractor)(node)
 }

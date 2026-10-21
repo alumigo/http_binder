@@ -77,7 +77,7 @@ func (this *Binder[T]) Unwrap() any {
 	return this.Decoder
 }
 
-func (this *Binder[T]) Schema() schema.Node {
+func (this *Binder[T]) Schema() schema.Schema {
 
 	return this.binder
 }
@@ -90,7 +90,7 @@ func (this *Binder[T]) Decode(req *http.Request, in T) (out T, err error) {
 
 	_, err = this.Decoder.Decode(req, func(value accessor.MapGetValue) error {
 
-		_, err = this.binder.Set(&in, value)
+		_, err = this.binder.SetAny(&in, value)
 
 		return errors2.NewInput(err)
 	})

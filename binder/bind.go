@@ -11,19 +11,19 @@ import (
 
 type nodeField = schema.Field
 
-type validators = validator.Validators
+//type validators = validator.ValidatorsAny
 
 // type conversions = conversion.ConversionsAny
-type validatorsT[T any] = validator.ValidatorsT[T]
+type validatorsT[T any] = validator.Validators[T]
 
 //type conversionsT[T any] = conversion.Conversions[any, T]
 
 type Bind interface {
-	schema.Node
+	schema.Schema
 	ComposeBind
 }
 type StructBind interface {
-	schema.StructNode
+	schema.StructSchema
 	ComposeBind
 
 	FieldsBinder(onlyExported bool) []Field
@@ -32,7 +32,7 @@ type StructBind interface {
 
 type BindT[T any] interface {
 	Bind
-	SetT(*T, container.GetAny) (bool, error)
+	Set(*T, container.GetAny) (bool, error)
 	Validate(T) error
 }
 
@@ -50,15 +50,15 @@ type ComposeBind interface {
 	//Conversions() conversion.ListAny
 
 	ValidateAny(any) error
-	Set(any, container.GetAny) (bool, error)
+	SetAny(any, container.GetAny) (bool, error)
 
 	IsSettable(any) bool
 
-	AddPreExecution(fn ...OptionExecutionEvent)
-	AddPostExecution(fn ...OptionExecutionEvent)
-
-	PreExecute(any any) error
-	PostExecute(any any) error
+	//AddPreExecution(fn ...OptionExecutionEvent)
+	//AddPostExecution(fn ...OptionExecutionEvent)
+	//
+	//PreExecute(any any) error
+	//PostExecute(any any) error
 
 	Option(...schema.Option) error
 	OptionRecursive(...schema.Option) error

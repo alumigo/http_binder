@@ -16,7 +16,7 @@ import (
 
 type Binder[T any] struct {
 	binder binder.Bind
-	node   schema.Node
+	node   schema.Schema
 	isPtr  bool
 	encoder.ComposeFromTyped[T]
 	encoder.ComposeIterateSelf[T]
@@ -75,7 +75,7 @@ func NewBinder[T any](
 	return result, err
 }
 
-func (this *Binder[T]) Schema() schema.Node {
+func (this *Binder[T]) Schema() schema.Schema {
 
 	return this.binder
 }

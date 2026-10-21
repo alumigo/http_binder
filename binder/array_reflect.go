@@ -14,16 +14,16 @@ type ArrayReflect struct {
 	*schema.Array
 	item Bind
 
-	validators
+	//validators
 	conversions conversion.ConversionsAny
-
+	ComposeValidatorAny
 	//conversions
-	ComposeConversionAny
+	//ComposeConversionAny
 
 	ComposeExecution
 }
 
-func NewArrayReflect(n schema.Node) (Bind, bool, error) {
+func NewArrayReflect(n schema.Schema) (Bind, bool, error) {
 
 	asserted, ok := n.(*schema.Array)
 	if !ok {
@@ -64,12 +64,12 @@ func (this *ArrayReflect) OptionRecursive(options ...schema.Option) error {
 	return this.item.OptionRecursive(options...)
 }
 
-func (this *ArrayReflect) Element() schema.Node {
+func (this *ArrayReflect) Element() schema.Schema {
 
 	return this.item
 }
 
-func (this *ArrayReflect) ConcreteNode() schema.Node {
+func (this *ArrayReflect) ConcreteNode() schema.Schema {
 
 	return this
 }
@@ -114,7 +114,7 @@ func (this *ArrayReflect) SetIterator(dest reflect.Value, value container.GetAny
 
 		var err error
 		rValues := destElement.Index(i)
-		ok, err = this.item.Set(rValues.Addr().Interface(), item)
+		ok, err = this.item.SetAny(rValues.Addr().Interface(), item)
 		closureArg.values = append(closureArg.values, rValues)
 
 		if err != nil {
@@ -134,7 +134,7 @@ func (this *ArrayReflect) SetIterator(dest reflect.Value, value container.GetAny
 		return false, closureArg.errs
 	}
 
-	err := this.Validate(dest.Interface())
+	err := this.ValidateAny(dest.Interface())
 	if err != nil {
 		return false, err
 	}
@@ -158,7 +158,7 @@ func (this *ArrayReflect) SetConverted(rv reflect.Value, value container.GetAny)
 		return this.SetIterator(rv, value)
 	}
 
-	err = this.Validate(result)
+	err = this.ValidateAny(result)
 	if err != nil {
 		return false, err
 	}
@@ -167,7 +167,7 @@ func (this *ArrayReflect) SetConverted(rv reflect.Value, value container.GetAny)
 	return true, nil
 }
 
-func (this *ArrayReflect) Set(target any, value container.GetAny) (bool, error) {
+func (this *ArrayReflect) SetAny(target any, value container.GetAny) (bool, error) {
 
 	rv := reflect.ValueOf(target)
 
@@ -186,10 +186,10 @@ func (this *ArrayReflect) IsSettable(value any) bool {
 
 func (this *ArrayReflect) ValidateAny(target any) error {
 
-	if len(this.validators) == 0 {
+	if len(this.Validator) == 0 {
 		return nil
 	}
 
 	rv := reflect.ValueOf(target)
-	return this.validators.Validate(rv.Elem().Interface())
+	return this.Validator.ValidateAny(rv.Elem().Interface())
 }

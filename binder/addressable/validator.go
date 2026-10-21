@@ -12,7 +12,7 @@ type Validator interface {
 
 type ValidatorStd[T any] struct {
 	addressable.Addressable
-	validator.ValidatorsT[T]
+	Validator validator.Validators[T]
 }
 
 func NewValidator[T any](
@@ -22,8 +22,13 @@ func NewValidator[T any](
 
 	result := &ValidatorStd[T]{
 		Addressable: addressable.NewPointer(field),
-		ValidatorsT: validators,
+		Validator:   validators,
 	}
 
 	return result
+}
+
+func (v *ValidatorStd[T]) Validators() []validator.ValidatorAny {
+
+	return v.Validator.Validators()
 }

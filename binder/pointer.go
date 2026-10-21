@@ -9,15 +9,15 @@ type Pointer[T any] struct {
 	*schema.Pointer
 	item BindT[T]
 
-	validatorsT[*T]
+	//validatorsT[*T]
 	//conversionsT[*T]
 	ComposeConversion[*T]
-
+	ComposeValidator[*T]
 	ComposeIsSettableType[*T]
 	ComposeExecution
 }
 
-func NewPointer[T any](n schema.Node) (Bind, bool, error) {
+func NewPointer[T any](n schema.Schema) (Bind, bool, error) {
 
 	pointer, ok := n.(*schema.Pointer)
 	if !ok {
@@ -81,7 +81,7 @@ func (this *Pointer[T]) SetConversion(target **T, value container.GetAny) (bool,
 		return this.SetElement(target, value)
 	}
 
-	err = this.Validate(result)
+	err = this.Validator.Validate(result)
 	if err != nil {
 		return false, err
 	}
@@ -95,7 +95,7 @@ func (this *Pointer[T]) SetElement(target **T, value container.GetAny) (bool, er
 
 	data := this.extractNonNil(target)
 
-	ok, err := this.item.SetT(data, value)
+	ok, err := this.item.Set(data, value)
 	if !ok || err != nil {
 		return ok, err
 	}
@@ -105,7 +105,7 @@ func (this *Pointer[T]) SetElement(target **T, value container.GetAny) (bool, er
 
 }
 
-func (this *Pointer[T]) SetT(target **T, value container.GetAny) (bool, error) {
+func (this *Pointer[T]) Set(target **T, value container.GetAny) (bool, error) {
 
 	if len(this.Conversion) > 0 {
 
@@ -116,17 +116,17 @@ func (this *Pointer[T]) SetT(target **T, value container.GetAny) (bool, error) {
 
 }
 
-func (this *Pointer[T]) ConcreteNode() schema.Node {
+func (this *Pointer[T]) ConcreteNode() schema.Schema {
 
 	return this.item
 }
 
-func (this *Pointer[T]) Element() schema.Node {
+func (this *Pointer[T]) Element() schema.Schema {
 
 	return this.item
 }
 
-func (this *Pointer[T]) Set(rv any, value container.GetAny) (bool, error) {
+func (this *Pointer[T]) SetAny(rv any, value container.GetAny) (bool, error) {
 
-	return this.SetT(rv.(**T), value)
+	return this.Set(rv.(**T), value)
 }

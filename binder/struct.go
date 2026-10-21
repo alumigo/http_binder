@@ -12,7 +12,7 @@ type Struct[T any] struct {
 }
 
 func NewStruct[T any](
-	n schema.Node,
+	n schema.Schema,
 ) (Bind, bool, error) {
 
 	str, ok, err := NewStructReflect(n)
@@ -31,7 +31,7 @@ func NewStruct[T any](
 	return result, true, nil
 }
 
-func (this *Struct[T]) SetT(target *T, value container.GetAny) (bool, error) {
+func (this *Struct[T]) Set(target *T, value container.GetAny) (bool, error) {
 
 	return this.SetReflect(reflect.ValueOf(target), value)
 

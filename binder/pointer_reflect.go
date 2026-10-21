@@ -13,10 +13,10 @@ type PointerReflect struct {
 	*schema.Pointer
 	item Bind
 
-	validators
+	//validators
 	//conversions
 	conversions conversion.ConversionsAny
-
+	ComposeValidatorAny
 	ComposeExecution
 }
 
@@ -25,7 +25,7 @@ func (this *PointerReflect) AddPreExecution(fn ...OptionExecutionEvent) {
 	panic("implement me")
 }
 
-func NewPointerReflect(n schema.Node) (Bind, bool, error) {
+func NewPointerReflect(n schema.Schema) (Bind, bool, error) {
 
 	asserted, ok := n.(*schema.Pointer)
 	if !ok {
@@ -46,19 +46,19 @@ func NewPointerReflect(n schema.Node) (Bind, bool, error) {
 
 }
 
-func (this *PointerReflect) Element() schema.Node {
+func (this *PointerReflect) Element() schema.Schema {
 
 	return this.item
 }
 
-func (this *PointerReflect) ValidateAny(target any) error {
-
-	if len(this.validators) > 0 {
-		return nil
-	}
-
-	return this.validators.Validate(target)
-}
+//func (this *PointerReflect) ValidateAny(target any) error {
+//
+//	if len(this.Validator) > 0 {
+//		return nil
+//	}
+//
+//	return this.Validator.ValidateAny(target)
+//}
 
 func (this *PointerReflect) Option(options ...schema.Option) error {
 
@@ -102,7 +102,7 @@ func (this *PointerReflect) SetConverted(target reflect.Value, value container.G
 		return this.SetItem(target, value)
 	}
 
-	err = this.Validate(result)
+	err = this.Validator.ValidateAny(result)
 	if err != nil {
 		return false, err
 	}
@@ -112,7 +112,7 @@ func (this *PointerReflect) SetConverted(target reflect.Value, value container.G
 	return true, nil
 }
 
-func (this *PointerReflect) ConcreteNode() schema.Node {
+func (this *PointerReflect) ConcreteNode() schema.Schema {
 
 	return this.item
 }
@@ -121,12 +121,12 @@ func (this *PointerReflect) SetItem(targetRv reflect.Value, value container.GetA
 
 	rv := this.extractNonNil(targetRv)
 
-	ok, err := this.item.Set(rv.Interface(), value)
+	ok, err := this.item.SetAny(rv.Interface(), value)
 	if err != nil {
 		return false, err
 	}
 
-	err = this.Validate(rv.Interface())
+	err = this.Validator.ValidateAny(rv.Interface())
 	if ok {
 		targetRv.Elem().Set(rv)
 	}
@@ -135,7 +135,7 @@ func (this *PointerReflect) SetItem(targetRv reflect.Value, value container.GetA
 
 }
 
-func (this *PointerReflect) Set(dest any, value container.GetAny) (bool, error) {
+func (this *PointerReflect) SetAny(dest any, value container.GetAny) (bool, error) {
 
 	rv := reflect.ValueOf(dest)
 	if len(this.conversions) > 0 {

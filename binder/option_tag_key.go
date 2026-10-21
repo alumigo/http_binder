@@ -8,9 +8,9 @@ import (
 
 func OptionTagKey(tags []string) schema.Option {
 
-	return func(b schema.Node) error {
+	return func(b schema.Schema) error {
 
-		Str, ok := b.(schema.StructNode)
+		Str, ok := b.(schema.StructSchema)
 		if !ok {
 			return nil
 		}

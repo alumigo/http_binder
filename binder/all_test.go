@@ -230,7 +230,7 @@ func TestAllVsNativeJson(t *testing.T) {
 				assert.NoError(t, err)
 				assert.Equal(t, ok, true)
 
-				err = str.OptionRecursive(func(node schema.Node) error {
+				err = str.OptionRecursive(func(node schema.Schema) error {
 					bind, ok := node.(Bind)
 					if ok {
 						bind.AddConversions(conversion.Json())
@@ -262,7 +262,7 @@ func TestAllVsNativeJson(t *testing.T) {
 				assert.NoError(t, err)
 				assert.Equal(t, ok, true)
 
-				err = str.OptionRecursive(func(n schema.Node) error {
+				err = str.OptionRecursive(func(n schema.Schema) error {
 					bind, ok := n.(Bind)
 					if ok {
 						bind.AddConversions(conversion.Json())
@@ -290,7 +290,7 @@ func TestAllVsNativeJson(t *testing.T) {
 
 			target := testCase.instance()
 			N := testCase.bind
-			ok, err := N.Set(target, testCase.source)
+			ok, err := N.SetAny(target, testCase.source)
 
 			if testCase.error != nil {
 

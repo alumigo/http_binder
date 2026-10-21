@@ -12,14 +12,15 @@ type Slice[S ~[]E, E any] struct {
 	*schema.Slice
 	item BindT[E]
 
-	validatorsT[[]E]
+	//validatorsT[[]E]
 	//conversionsT[[]E]
 	ComposeConversion[[]E]
+	ComposeValidator[[]E]
 
 	ComposeExecution
 }
 
-func NewSlice[S ~[]E, E any](n schema.Node) (Bind, bool, error) {
+func NewSlice[S ~[]E, E any](n schema.Schema) (Bind, bool, error) {
 
 	slice, ok := n.(*schema.Slice)
 	if !ok {
@@ -45,7 +46,7 @@ func NewSlice[S ~[]E, E any](n schema.Node) (Bind, bool, error) {
 
 }
 
-func (this *Slice[S, E]) Element() schema.Node {
+func (this *Slice[S, E]) Element() schema.Schema {
 
 	return this.item
 }
@@ -65,7 +66,7 @@ func (this *Slice[S, E]) OptionRecursive(options ...schema.Option) error {
 	return this.item.OptionRecursive(options...)
 }
 
-func (this *Slice[S, E]) ConcreteNode() schema.Node {
+func (this *Slice[S, E]) ConcreteNode() schema.Schema {
 
 	return this
 }
@@ -75,20 +76,20 @@ func (this *Slice[S, E]) IsSettable(value any) bool {
 	return PointerTo(this.Type(), value)
 }
 
-func (this *Slice[S, E]) Set(rv any, value container.GetAny) (bool, error) {
+func (this *Slice[S, E]) SetAny(rv any, value container.GetAny) (bool, error) {
 
 	mainType, ok := rv.(*S)
 	if ok {
 
 		ptr := unsafe.Pointer(mainType)
-		return this.SetT((*[]E)(ptr), value)
+		return this.Set((*[]E)(ptr), value)
 	}
 
-	return this.SetT(rv.(*[]E), value)
+	return this.Set(rv.(*[]E), value)
 
 }
 
-func (this *Slice[S, E]) SetT(slice *[]E, value container.GetAny) (bool, error) {
+func (this *Slice[S, E]) Set(slice *[]E, value container.GetAny) (bool, error) {
 
 	if len(this.Conversion) > 0 {
 
@@ -140,7 +141,7 @@ func (this *Slice[S, E]) SetIterator(target *[]E, source container.GetAny) (bool
 		}
 
 		var err error
-		ok, err = this.item.SetT(&val, item)
+		ok, err = this.item.Set(&val, item)
 		if err != nil {
 
 			closureArg.errs[k] = err
@@ -167,7 +168,7 @@ func (this *Slice[S, E]) SetIterator(target *[]E, source container.GetAny) (bool
 		return false, closureArg.errs
 	}
 
-	err := this.Validate(closureArg.values)
+	err := this.Validator.Validate(closureArg.values)
 	if err != nil {
 		return false, err
 	}
@@ -194,7 +195,7 @@ func (this *Slice[S, E]) SetConverted(target *[]E, v container.GetAny) (ok bool,
 		return this.SetIterator(target, v)
 	}
 
-	err = this.Validate(result)
+	err = this.Validator.Validate(result)
 	if err != nil {
 		return false, err
 	}

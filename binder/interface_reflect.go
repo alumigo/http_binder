@@ -14,14 +14,14 @@ import (
 type InterfaceReflect struct {
 	*schema.Interface
 
-	validators
+	//validators
 	//conversions
 	conversions conversion.ConversionsAny
-
+	ComposeValidatorAny
 	ComposeExecution
 }
 
-func NewInterfaceReflect(n schema.Node) (Bind, bool, error) {
+func NewInterfaceReflect(n schema.Schema) (Bind, bool, error) {
 
 	asserted, ok := n.(*schema.Interface)
 	if !ok {
@@ -46,14 +46,14 @@ func (this *InterfaceReflect) OptionRecursive(options ...schema.Option) error {
 
 }
 
-func (this *InterfaceReflect) ValidateAny(target any) error {
-
-	if len(this.validators) == 0 {
-		return nil
-	}
-
-	return this.validators.Validate(target)
-}
+//func (this *InterfaceReflect) ValidateAny(target any) error {
+//
+//	if len(this.Validator) == 0 {
+//		return nil
+//	}
+//
+//	return this.Validator.ValidateAny(target)
+//}
 
 func (this *InterfaceReflect) AddConversions(conversions []conversion.ConversionAny) {
 
@@ -70,7 +70,7 @@ func (this *InterfaceReflect) AddConversions(conversions []conversion.Conversion
 	}))
 }
 
-func (this *InterfaceReflect) Set(rv any, value container.GetAny) (bool, error) {
+func (this *InterfaceReflect) SetAny(rv any, value container.GetAny) (bool, error) {
 
 	result, ok, err := this.conversions.ConvertAny(value.GetAny())
 	if err != nil {
@@ -86,7 +86,7 @@ func (this *InterfaceReflect) Set(rv any, value container.GetAny) (bool, error) 
 		}
 	}
 
-	err = this.Validate(result)
+	err = this.ValidateAny(result)
 	if err != nil {
 		return false, err
 	}
@@ -102,7 +102,7 @@ func (this *InterfaceReflect) IsSettable(value any) (ok bool) {
 
 }
 
-func (this *InterfaceReflect) ConcreteNode() schema.Node {
+func (this *InterfaceReflect) ConcreteNode() schema.Schema {
 
 	return this
 }
