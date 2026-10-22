@@ -8,9 +8,11 @@ import (
 
 	"github.com/alumigo/container"
 	"github.com/alumigo/conversion"
+	errors2 "github.com/alumigo/errors"
 	"github.com/alumigo/function"
 	"github.com/alumigo/schema"
 	"github.com/alumigo/sonic/data"
+	"github.com/alumigo/validator"
 	"github.com/stretchr/testify/assert"
 )
 
@@ -42,7 +44,7 @@ func TestAny(t *testing.T) {
 				_ = binder.OptionRecursive(func(node schema.Schema) error {
 					b := node.(Bind)
 					b.AddConversions([]conversion.ConversionAny{
-						conversion.NewPointerDereference[time.Time](
+						conversion.NewPointerDereference[any, time.Time](
 							conversion.NewJsonUnmarshaler[*time.Time](function.New[time.Time], json.Marshal),
 						),
 						conversion.NewJsonUnmarshaler[*time.Time](function.New[time.Time], json.Marshal),
@@ -55,137 +57,137 @@ func TestAny(t *testing.T) {
 				assert.NoError(t, err)
 				return result
 			}(),
-			//},
-			//{
-			//	name:  "not settable",
-			//	isSet: true,
-			//	instance: func() any {
-			//		var a any
-			//		return a
-			//	}(),
-			//	settable: false,
-			//},
-			//{
-			//	name:  "validator valid",
-			//	isSet: true,
-			//	instance: func() any {
-			//		var a any
-			//		return &a
-			//	}(),
-			//	expect: []any{
-			//		"a", "b", "c",
-			//	},
-			//	settable: true,
-			//	bindFn: func(binder *Any) {
-			//
-			//		_ = binder.OptionRecursive(func(node schema.Schema) error {
-			//			b := node.(Bind)
-			//			b.AddConversions([]conversion.ConversionAny{
-			//				conversion.NewPointerDereference[time.Time](conversion.NewJsonUnmarshaler[*time.Time](function.New[time.Time], json.Marshal)),
-			//				conversion.NewJsonUnmarshaler[*time.Time](function.New[time.Time], json.Marshal),
-			//			})
-			//			return nil
-			//		})
-			//
-			//		binder.AddValidators([]validator.Validator{
-			//			validator.NewSliceLength[[]any](validator.NewMinimum[int](1, false)),
-			//		})
-			//
-			//		assert.Equal(t, 1, len(binder.Validators()))
-			//	},
-			//	source: func() container.Get {
-			//
-			//		result, err := data.NewJsonFromValue([]any{
-			//			"a", "b", "c",
-			//		})
-			//		assert.NoError(t, err)
-			//		return result
-			//	}(),
-			//},
-			//{
-			//	name:  "validator invalid",
-			//	isSet: false,
-			//	instance: func() any {
-			//		var a any
-			//		return &a
-			//	}(),
-			//	expect: []any{
-			//		"a", "b", "c",
-			//	},
-			//	settable: true,
-			//	bindFn: func(binder *Any) {
-			//
-			//		_ = binder.OptionRecursive(func(node schema.Schema) error {
-			//			b := node.(Bind)
-			//			b.AddConversions([]conversion.ConversionAny{
-			//				conversion.NewPointerDereference[time.Time](conversion.NewJsonUnmarshaler[*time.Time](function.New[time.Time], json.Marshal)),
-			//				conversion.NewJsonUnmarshaler[*time.Time](function.New[time.Time], json.Marshal),
-			//			})
-			//			return nil
-			//		})
-			//
-			//		binder.AddValidators([]validator.Validator{
-			//			validator.NewSliceLength[[]any](validator.NewMinimum[int](4, false)),
-			//		})
-			//
-			//		assert.Equal(t, 1, len(binder.Validators()))
-			//
-			//	},
-			//	error: errors2.Errors{
-			//		validator.NewErrorValidator(
-			//			validator.NewSliceLength[[]any](validator.NewMinimum[int](4, false)),
-			//			[]any{
-			//				"a", "b", "c",
-			//			},
-			//			nil,
-			//			validator.NewErrorValidator(
-			//				validator.NewMinimum[int](4, false),
-			//				3,
-			//				nil,
-			//				nil,
-			//			),
-			//		),
-			//	},
-			//	source: func() container.Get {
-			//
-			//		result, err := data.NewJsonFromValue([]string{
-			//			"a", "b", "c",
-			//		})
-			//		assert.NoError(t, err)
-			//		return result
-			//	}(),
-			//},
-			//{
-			//	name:  "converted",
-			//	isSet: true,
-			//	instance: func() any {
-			//		var a any
-			//		return &a
-			//	}(),
-			//	expect: []string{
-			//		"a", "b", "c",
-			//	},
-			//	settable: true,
-			//	bindFn: func(binder *Any) {
-			//
-			//		_ = binder.OptionRecursive(func(node schema.Schema) error {
-			//			b := node.(Bind)
-			//			b.AddConversions([]conversion.ConversionAny{
-			//				conversion.NewPointerDereference[time.Time](conversion.NewJsonUnmarshaler[*time.Time](function.New[time.Time], json.Marshal)),
-			//				conversion.NewJsonUnmarshaler[*time.Time](function.New[time.Time], json.Marshal),
-			//			})
-			//			b.AddConversions([]conversion.ConversionAny{
-			//				conversion.NewToAny(conversion.NewSliceFromString[[]string](",")),
-			//			})
-			//			return nil
-			//		})
-			//	},
-			//	source: func() container.Get {
-			//
-			//		result, err := data.NewJsonFromValue("a,b,c")
-			//		assert.NoError(t, err)
-			//		return result
-			//	}(),
+		},
+		{
+			name:  "not settable",
+			isSet: true,
+			instance: func() any {
+				var a any
+				return a
+			}(),
+			settable: false,
+		},
+		{
+			name:  "validator valid",
+			isSet: true,
+			instance: func() any {
+				var a any
+				return &a
+			}(),
+			expect: []any{
+				"a", "b", "c",
+			},
+			settable: true,
+			bindFn: func(binder *Any) {
+
+				_ = binder.OptionRecursive(func(node schema.Schema) error {
+					b := node.(Bind)
+					b.AddConversions([]conversion.ConversionAny{
+						conversion.NewPointerDereference[any, time.Time](conversion.NewJsonUnmarshaler[*time.Time](function.New[time.Time], json.Marshal)),
+						conversion.NewJsonUnmarshaler[*time.Time](function.New[time.Time], json.Marshal),
+					})
+					return nil
+				})
+
+				binder.AddValidators([]validator.ValidatorAny{
+					validator.NewSliceLength[[]any](validator.NewMinimum[int](1, false)),
+				})
+
+				assert.Equal(t, 1, len(binder.Validator))
+			},
+			source: func() container.GetAny {
+
+				result, err := data.NewJsonFromValue([]any{
+					"a", "b", "c",
+				})
+				assert.NoError(t, err)
+				return result
+			}(),
+		},
+		{
+			name:  "validator invalid",
+			isSet: false,
+			instance: func() any {
+				var a any
+				return &a
+			}(),
+			expect: []any{
+				"a", "b", "c",
+			},
+			settable: true,
+			bindFn: func(binder *Any) {
+
+				_ = binder.OptionRecursive(func(node schema.Schema) error {
+					b := node.(Bind)
+					b.AddConversions([]conversion.ConversionAny{
+						conversion.NewPointerDereference[any, time.Time](conversion.NewJsonUnmarshaler[*time.Time](function.New[time.Time], json.Marshal)),
+						conversion.NewJsonUnmarshaler[*time.Time](function.New[time.Time], json.Marshal),
+					})
+					return nil
+				})
+
+				binder.AddValidators([]validator.ValidatorAny{
+					validator.NewSliceLength[[]any](validator.NewMinimum[int](4, false)),
+				})
+
+				assert.Equal(t, 1, len(binder.Validator))
+
+			},
+			error: errors2.Errors{
+				validator.NewErrorValidator(
+					validator.NewSliceLength[[]any](validator.NewMinimum[int](4, false)),
+					[]any{
+						"a", "b", "c",
+					},
+					validator.NewErrorValidator(
+						validator.NewMinimum[int](4, false),
+						3,
+						nil,
+					),
+				),
+			},
+			source: func() container.GetAny {
+
+				result, err := data.NewJsonFromValue([]string{
+					"a", "b", "c",
+				})
+				assert.NoError(t, err)
+				return result
+			}(),
+		},
+		{
+			name:  "converted",
+			isSet: true,
+			instance: func() any {
+				var a any
+				return &a
+			}(),
+			expect: []string{
+				"a", "b", "c",
+			},
+			settable: true,
+			bindFn: func(binder *Any) {
+
+				_ = binder.OptionRecursive(func(node schema.Schema) error {
+					b := node.(Bind)
+					b.AddConversions([]conversion.ConversionAny{
+						conversion.NewPointerDereference[any, time.Time](conversion.NewJsonUnmarshaler[*time.Time](function.New[time.Time], json.Marshal)),
+						conversion.NewJsonUnmarshaler[*time.Time](function.New[time.Time], json.Marshal),
+					})
+					b.AddConversions([]conversion.ConversionAny{
+						conversion.NewWrapAnyResult[any, []string](
+							conversion.NewWrapAnySource[string, []string](conversion.NewSliceFromString[[]string](",")),
+						),
+					})
+					return nil
+				})
+			},
+			source: func() container.GetAny {
+
+				result, err := data.NewJsonFromValue("a,b,c")
+				assert.NoError(t, err)
+				return result
+			}(),
 		},
 	}
 

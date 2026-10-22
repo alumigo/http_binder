@@ -14,13 +14,8 @@ type ArrayReflect struct {
 	*schema.Array
 	item Bind
 
-	//validators
 	conversions conversion.ConversionsAny
 	ComposeValidatorAny
-	//conversions
-	//ComposeConversionAny
-
-	ComposeExecution
 }
 
 func NewArrayReflect(n schema.Schema) (Bind, bool, error) {
@@ -47,7 +42,7 @@ func NewArrayReflect(n schema.Schema) (Bind, bool, error) {
 func (this *ArrayReflect) AddConversions(conversions []conversion.ConversionAny) {
 
 	this.conversions.AddAny(conversions)
-	this.conversions = slices.Clip(conversion.FilterResult(this.conversions, this.Create()))
+	this.conversions = slices.Clip(conversion.FilterResultFromValue(this.conversions, this.Create(), nil))
 }
 
 func (this *ArrayReflect) Option(options ...schema.Option) error {

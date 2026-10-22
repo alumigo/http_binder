@@ -14,7 +14,6 @@ type Any struct {
 	conversions conversion.ConversionsAny
 	ComposeValidatorAny
 	ComposeIsSettableType[any]
-	ComposeExecution
 }
 
 func NewAny(n schema.Schema) (Bind, bool, error) {
@@ -55,7 +54,10 @@ func (this *Any) ValidateAny(target any) error {
 func (this *Any) AddConversions(conversions []conversion.ConversionAny) {
 
 	this.conversions.AddAny(conversions)
-	this.conversions = slices.Clip(conversion.FilterResult(this.conversions, this.Any.Create()))
+	this.conversions = slices.Clip(conversion.FilterResultFromValue(this.conversions, this.Any.Create(), func(conversionAny conversion.ConversionAny, a any) bool {
+		_, ok := conversionAny.(conversion.Conversion[any, any])
+		return ok
+	}))
 }
 
 func (this *Any) Set(rv *any, value container.GetAny) (bool, error) {

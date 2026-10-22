@@ -14,11 +14,8 @@ import (
 type InterfaceReflect struct {
 	*schema.Interface
 
-	//validators
-	//conversions
 	conversions conversion.ConversionsAny
 	ComposeValidatorAny
-	ComposeExecution
 }
 
 func NewInterfaceReflect(n schema.Schema) (Bind, bool, error) {
@@ -45,15 +42,6 @@ func (this *InterfaceReflect) OptionRecursive(options ...schema.Option) error {
 	return this.Option(options...)
 
 }
-
-//func (this *InterfaceReflect) ValidateAny(target any) error {
-//
-//	if len(this.Validator) == 0 {
-//		return nil
-//	}
-//
-//	return this.Validator.ValidateAny(target)
-//}
 
 func (this *InterfaceReflect) AddConversions(conversions []conversion.ConversionAny) {
 

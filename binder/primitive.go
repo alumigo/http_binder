@@ -4,7 +4,6 @@ import (
 	"reflect"
 
 	"github.com/alumigo/container"
-	"github.com/alumigo/conversion"
 	"github.com/alumigo/errors"
 	"github.com/alumigo/schema"
 	"github.com/alumigo/types"
@@ -13,16 +12,13 @@ import (
 type Primitive[T types.Primitive] struct {
 	*schema.Primitive[T]
 
-	//validatorsT[T]
-	//conversionsT[T]
 	ComposeConversion[T]
 	ComposeValidator[T]
 
 	ComposeIsSettableType[T]
-	ComposeExecution
 }
 
-func NewPrimitive[T types.Primitive](n schema.Schema /*, options []Option*/) (Bind, bool, error) {
+func NewPrimitive[T types.Primitive](n schema.Schema) (Bind, bool, error) {
 
 	if reflect.TypeFor[T]() != n.Type() {
 		return nil, false, nil
@@ -34,16 +30,6 @@ func NewPrimitive[T types.Primitive](n schema.Schema /*, options []Option*/) (Bi
 
 	return result, true, nil
 
-}
-
-func (this *Primitive[T]) AddConversions(values []conversion.ConversionAny) {
-
-	_, ok := any(*new(T)).(int)
-
-	this.Conversion.AddAny(values)
-
-	_ = ok
-	return
 }
 
 func (this *Primitive[T]) Option(options ...schema.Option) error {

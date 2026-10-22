@@ -10,10 +10,16 @@ import (
 
 func BodyMultipart[T any]() decoder.Decoder[T] {
 
-	return function.ReturnOrPanic(NewBinderDefault[T](
-		parameter.Body,
-		decoder.NewMultipart(decoder.MultipartOptionMaxMemory(32<<20)),
-		binder.OptionConversion(conversion.Http()...)),
+	return function.ReturnOrPanic(
+		NewBinderDefault[T](
+			parameter.Body,
+			decoder.NewMultipart(decoder.MultipartOptionMaxMemory(32<<20)),
+			binder.OptionConversion(conversion.Http()...),
+			binder.OptionEmbeddedValidator,
+			binder.OptionEmbeddedValidatorStructField,
+			binder.OptionEmbeddedConversion,
+			binder.OptionEmbeddedConversionStructField,
+		),
 	)
 
 }

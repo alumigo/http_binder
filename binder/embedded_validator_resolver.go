@@ -41,7 +41,8 @@ func OptionEmbeddedValidatorStructField(n schema.Schema) error {
 
 		return option.NodeOf(func(n Bind) error {
 
-			n.AddValidators(t.Validators())
+			vs := t.Validators()
+			n.AddValidators(vs)
 			return nil
 
 		})(field)

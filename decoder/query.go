@@ -15,6 +15,10 @@ func Query[T any]() decoder.Decoder[T] {
 			parameter.Query,
 			decoder.NewQueryDefault(),
 			binder.OptionConversion(conversion.Http()...),
+			binder.OptionEmbeddedValidator,
+			binder.OptionEmbeddedValidatorStructField,
+			binder.OptionEmbeddedConversion,
+			binder.OptionEmbeddedConversionStructField,
 		),
 	)
 

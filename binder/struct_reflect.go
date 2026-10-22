@@ -15,14 +15,10 @@ import (
 type StructReflect struct {
 	schema.StructSchema
 
-	//validators
-	//conversions
 	conversions conversion.ConversionsAny
 	ComposeValidatorAny
 	fields       []Field
 	publicFields []Field
-
-	ComposeExecution
 }
 
 func NewStructReflect(n schema.Schema) (Bind, bool, error) {
@@ -141,7 +137,7 @@ func (this *StructReflect) FieldBinder(index int) Field {
 func (this *StructReflect) AddConversions(conversions []conversion.ConversionAny) {
 
 	this.conversions.AddAny(conversions)
-	this.conversions = slices.Clip(conversion.FilterResult(this.conversions, this.Create()))
+	this.conversions = slices.Clip(conversion.FilterResultFromValue(this.conversions, this.Create(), nil))
 }
 
 func (this *StructReflect) IsSettable(value any) bool {
@@ -184,31 +180,33 @@ func (this *StructReflect) SetIterator(target reflect.Value, value container.Get
 			if ok {
 				result, ok = item.(container.GetAny)
 				if !ok {
-					return false, errors2.NewTypeFromValue(sourceKeyValue, value)
+					result = container.NewValue(item)
+					//return false, errors2.NewTypeFromValue(result, value)
 				}
 				break
 			}
 		}
 
 		field := this.publicFields[i]
+		if result != nil {
 
-		if !ok {
-
-			err = field.ValidateReflect(target)
+			ok, err = field.SetReflect(target, result)
 			if err != nil {
 
 				errs[tag] = err
+				continue
 			}
-
-			continue
 		}
+		//if ok {
 
-		ok, err = field.SetReflect(target, result)
+		err = field.ValidateReflect(target)
 		if err != nil {
 
 			errs[tag] = err
-			continue
 		}
+
+		//continue
+		//}
 
 		oks = oks || ok
 	}
@@ -257,11 +255,6 @@ func (this *StructReflect) SetReflect(rv reflect.Value, value container.GetAny) 
 	return this.SetIterator(rv, value)
 
 }
-
-//func (this *StructReflect) ValidateAny(target any) error {
-//
-//	return this.Validator.ValidateAny(target)
-//}
 
 func (this *StructReflect) ValidateReflectValue(rv reflect.Value) error {
 

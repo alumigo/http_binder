@@ -10,11 +10,7 @@ import (
 type Interface[T any] struct {
 	*schema.Interface
 
-	//validatorsT[T]
-	//conversionsT[T]
-
 	ComposeIsSettableType[T]
-	ComposeExecution
 	ComposeConversion[T]
 	ComposeValidator[T]
 }

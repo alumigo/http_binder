@@ -3,34 +3,17 @@ package binder
 import (
 	"encoding/json"
 	"reflect"
-	"strings"
 	"testing"
 
 	"github.com/alumigo/container"
 	"github.com/alumigo/conversion"
 	errors2 "github.com/alumigo/errors"
+	"github.com/alumigo/function"
 	"github.com/alumigo/sonic/data"
 	"github.com/alumigo/validator"
 	"github.com/samber/lo"
 	"github.com/stretchr/testify/assert"
 )
-
-type TestPrimitiveStruct struct {
-	String  string  `json:"string"`
-	Bool    bool    `json:"bool"`
-	Int     int     `json:"int"`
-	Int8    int8    `json:"int8"`
-	Int16   int16   `json:"int16"`
-	Int32   int32   `json:"int32"`
-	Int64   int64   `json:"int64"`
-	Uint    uint    `json:"uint"`
-	Uint8   uint8   `json:"uint8"`
-	Uint16  uint16  `json:"uint16"`
-	Uint32  uint32  `json:"uint32"`
-	Uint64  uint64  `json:"uint64"`
-	Float32 float32 `json:"float32"`
-	Float64 float64 `json:"float64"`
-}
 
 func TestPrimitive(t *testing.T) {
 
@@ -204,24 +187,20 @@ func TestPrimitive(t *testing.T) {
 					OptionConversion(conversion.Json()...),
 				)
 				binder.AddValidators([]validator.ValidatorAny{
-					validator.NewStringsLength(validator.NewMinimum[int](5, false)),
+					validator.NewStringsLength(validator.NewMinimum[int](5, true)),
 				})
 
 				return binder
 			},
 
 			source: func() container.GetAny {
-
-				bytes, err := json.Marshal("abcde")
-				assert.NoError(t, err)
-
-				result, err := data.NewJson(bytes)
-				assert.NoError(t, err)
+				bytes := function.ReturnOrPanic(json.Marshal("abcde"))
+				result := function.ReturnOrPanic(data.NewJson(bytes))
 				return result
 			}(),
 		},
 		{
-			name:     "validator valid",
+			name:     "validator invalid",
 			isSet:    false,
 			instance: lo.ToPtr(""),
 			expect:   lo.ToPtr("abc"),
@@ -268,7 +247,7 @@ func TestPrimitive(t *testing.T) {
 			name:     "converted",
 			isSet:    true,
 			instance: lo.ToPtr(""),
-			expect:   lo.ToPtr("1,2"),
+			expect:   lo.ToPtr("100"),
 			settable: true,
 			bindFn: func() (binder Bind) {
 
@@ -287,53 +266,14 @@ func TestPrimitive(t *testing.T) {
 				assert.NoError(t, err)
 
 				binder.AddConversions([]conversion.ConversionAny{
-					conversion.NewCallback[any, string](
-						func(value any) bool {
-							values, ok := value.([]any)
-							if !ok {
-								return false
-							}
-							for _, v := range values {
-								_, ok = v.(string)
-								if !ok {
-									return false
-								}
-							}
-
-							return true
-						},
-						nil,
-						func(value any, c conversion.CallbackCanConvert) (string, bool, error) {
-							values, ok := value.([]any)
-							if !ok {
-								return "", false, nil
-							}
-							data := []string{}
-							for _, v := range values {
-								d, ok := v.(string)
-								if !ok {
-									return "", false, nil
-								}
-								data = append(data, d)
-							}
-
-							return strings.Join(data, ","), true, nil
-
-						},
-					),
+					conversion.NewStringFromFloatAll(),
 				})
 
 				return binder
 			},
 			source: func() container.GetAny {
-
-				bytes, err := json.Marshal([]any{
-					"1", "2",
-				})
-				assert.NoError(t, err)
-
-				result, err := data.NewJson(bytes)
-				assert.NoError(t, err)
+				bytes := function.ReturnOrPanic(json.Marshal(100))
+				result := function.ReturnOrPanic(data.NewJson(bytes))
 				return result
 			}(),
 		},

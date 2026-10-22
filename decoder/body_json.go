@@ -14,7 +14,11 @@ func BodyJson[T any]() decoder.Decoder[T] {
 	return function.ReturnOrPanic(NewBinderDefault[T](
 		parameter.Body,
 		sonicDecoder.NewJsonSonic(),
-		binder.OptionConversion(conversion.Json()...)),
-	)
+		binder.OptionConversion(conversion.Json()...),
+		binder.OptionEmbeddedValidator,
+		binder.OptionEmbeddedValidatorStructField,
+		binder.OptionEmbeddedConversion,
+		binder.OptionEmbeddedConversionStructField,
+	))
 
 }

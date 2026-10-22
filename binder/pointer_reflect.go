@@ -13,16 +13,8 @@ type PointerReflect struct {
 	*schema.Pointer
 	item Bind
 
-	//validators
-	//conversions
 	conversions conversion.ConversionsAny
 	ComposeValidatorAny
-	ComposeExecution
-}
-
-func (this *PointerReflect) AddPreExecution(fn ...OptionExecutionEvent) {
-	//TODO implement me
-	panic("implement me")
 }
 
 func NewPointerReflect(n schema.Schema) (Bind, bool, error) {
@@ -51,15 +43,6 @@ func (this *PointerReflect) Element() schema.Schema {
 	return this.item
 }
 
-//func (this *PointerReflect) ValidateAny(target any) error {
-//
-//	if len(this.Validator) > 0 {
-//		return nil
-//	}
-//
-//	return this.Validator.ValidateAny(target)
-//}
-
 func (this *PointerReflect) Option(options ...schema.Option) error {
 
 	return schema.Observers(options).Observe(this)
@@ -78,7 +61,7 @@ func (this *PointerReflect) OptionRecursive(options ...schema.Option) error {
 func (this *PointerReflect) AddConversions(conversions []conversion.ConversionAny) {
 
 	this.conversions.AddAny(conversions)
-	this.conversions = slices.Clip(conversion.FilterResult(this.conversions, this.Create()))
+	this.conversions = slices.Clip(conversion.FilterResultFromValue(this.conversions, this.Create(), nil))
 }
 
 func (this *PointerReflect) extractNonNil(target reflect.Value) reflect.Value {

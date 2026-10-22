@@ -11,12 +11,8 @@ type Map[M ~map[K]V, K comparable, V any] struct {
 	key  BindT[K]
 	item BindT[V]
 
-	//validatorsT[map[K]V]
-	//conversionsT[map[K]V]
 	ComposeConversion[map[K]V]
 	ComposeValidator[map[K]V]
-
-	ComposeExecution
 }
 
 func NewMap[M ~map[K]V, K comparable, V any](n schema.Schema) (Bind, bool, error) {
@@ -57,11 +53,6 @@ func NewMap[M ~map[K]V, K comparable, V any](n schema.Schema) (Bind, bool, error
 
 	return m, true, nil
 
-}
-
-func (this *Map[M, K, V]) AddPreExecution(fn ...OptionExecutionEvent) {
-	//TODO implement me
-	panic("implement me")
 }
 
 func (this *Map[M, K, V]) Element() schema.Schema {

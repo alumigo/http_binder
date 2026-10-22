@@ -15,6 +15,10 @@ func BodyFormData[T any]() decoder.Decoder[T] {
 			parameter.Body,
 			decoder.NewUrlEncodedDefault(),
 			binder.OptionConversion(conversion.Http()...),
+			binder.OptionEmbeddedValidator,
+			binder.OptionEmbeddedValidatorStructField,
+			binder.OptionEmbeddedConversion,
+			binder.OptionEmbeddedConversionStructField,
 		),
 	)
 

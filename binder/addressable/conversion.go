@@ -15,15 +15,20 @@ type Conversion interface {
 
 type ConversionStd[T any] struct {
 	addressable.Addressable
-	conversion.Conversion[any, T]
+	conversions conversion.Conversions[any, T]
 }
 
 func NewConversion[T any](field *T, conversions ...conversion.Conversion[any, T]) *ConversionStd[T] {
 
 	result := &ConversionStd[T]{
 		Addressable: addressable.NewPointer(field),
-		Conversion:  conversion.Conversions[any, T](conversions),
+		conversions: conversion.Conversions[any, T](conversions),
 	}
 
 	return result
+}
+
+func (this *ConversionStd[T]) Conversions() []conversion.ConversionAny {
+
+	return this.conversions.ToAnys()
 }

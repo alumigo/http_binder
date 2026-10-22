@@ -12,12 +12,8 @@ type Slice[S ~[]E, E any] struct {
 	*schema.Slice
 	item BindT[E]
 
-	//validatorsT[[]E]
-	//conversionsT[[]E]
 	ComposeConversion[[]E]
 	ComposeValidator[[]E]
-
-	ComposeExecution
 }
 
 func NewSlice[S ~[]E, E any](n schema.Schema) (Bind, bool, error) {
@@ -32,8 +28,8 @@ func NewSlice[S ~[]E, E any](n schema.Schema) (Bind, bool, error) {
 		return nil, ok1, err
 	}
 
-	assert, ok := element.(BindT[E])
-	if !ok {
+	assert, ok2 := element.(BindT[E])
+	if !ok2 {
 		return nil, false, nil
 	}
 

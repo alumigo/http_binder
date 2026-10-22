@@ -15,11 +15,8 @@ type MapReflect struct {
 	key  Bind
 	item Bind
 
-	//validators
-	//conversions
 	conversions conversion.ConversionsAny
 	ComposeValidatorAny
-	ComposeExecution
 }
 
 func NewMapReflect(n schema.Schema) (Bind, bool, error) {
@@ -53,7 +50,7 @@ func (this *MapReflect) AddConversions(conversions []conversion.ConversionAny) {
 
 	this.conversions.AddAny(conversions)
 	value := this.Create()
-	this.conversions = slices.Clip(conversion.FilterResult(this.conversions, value))
+	this.conversions = slices.Clip(conversion.FilterResultFromValue(this.conversions, value, nil))
 }
 
 func (this *MapReflect) Element() schema.Schema {
@@ -201,15 +198,6 @@ func (this *MapReflect) SetAny(target any, value container.GetAny) (bool, error)
 	return this.SetIteratorReflect(rv, value)
 
 }
-
-//func (this *MapReflect) ValidateAny(target any) error {
-//
-//	if len(this.Validator) == 0 {
-//		return nil
-//	}
-//
-//	return this.Validator.ValidateAny(target)
-//}
 
 func (this *MapReflect) IsSettable(value any) bool {
 

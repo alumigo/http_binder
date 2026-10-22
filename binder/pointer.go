@@ -9,12 +9,9 @@ type Pointer[T any] struct {
 	*schema.Pointer
 	item BindT[T]
 
-	//validatorsT[*T]
-	//conversionsT[*T]
 	ComposeConversion[*T]
 	ComposeValidator[*T]
 	ComposeIsSettableType[*T]
-	ComposeExecution
 }
 
 func NewPointer[T any](n schema.Schema) (Bind, bool, error) {

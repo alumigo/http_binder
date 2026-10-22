@@ -14,12 +14,8 @@ type SliceReflect struct {
 	*schema.Slice
 	item Bind
 
-	//validators
-	//conversions
 	conversion conversion.ConversionsAny
-	//ComposeConversionAny
 	ComposeValidatorAny
-	ComposeExecution
 }
 
 func NewSliceReflect(n schema.Schema) (Bind, bool, error) {
@@ -46,7 +42,7 @@ func NewSliceReflect(n schema.Schema) (Bind, bool, error) {
 func (this *SliceReflect) AddConversions(conversions []conversion.ConversionAny) {
 
 	this.conversion.AddAny(conversions)
-	this.conversion = slices.Clip(conversion.FilterResult(this.conversion, this.Create()))
+	this.conversion = slices.Clip(conversion.FilterResultFromValue(this.conversion, this.Create(), nil))
 }
 
 func (this *SliceReflect) Option(options ...schema.Option) error {
@@ -190,12 +186,3 @@ func (this *SliceReflect) IsSettable(value any) bool {
 
 	return PointerTo(this.Type(), value)
 }
-
-//func (this *SliceReflect) ValidateAny(target any) error {
-//
-//	if len(this.Validator) == 0 {
-//		return nil
-//	}
-//
-//	return this.Validator.Validate(target)
-//}
