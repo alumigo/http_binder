@@ -100,23 +100,19 @@ func TestValidator(t *testing.T) {
 				"primitive": "abcd",
 				"slice":     []int{1, 2, 3, 4, 5, 6},
 			},
-			error: errors.Errors{
-				errors.Map{
-					"primitive": validator.NewErrorValidator(validator.NewStringsLength(validator.NewMinimum(5, true)), "abcd",
-						validator.NewErrorValidator(validator.NewMinimum(5, true), 4, nil),
+			error: errors.Map{
+				"primitive": validator.NewErrorValidator(validator.NewStringsLength(validator.NewMinimum(5, true)), "abcd",
+					validator.NewErrorValidator(validator.NewMinimum(5, true), 4, nil),
+				),
+				"slice": validator.NewErrorValidator(
+					validator.NewSliceLength[[]int](
+						validator.NewMaximum(5, true),
 					),
-					"slice": errors.Errors{
-						validator.NewErrorValidator(
-							validator.NewSliceLength[[]int](
-								validator.NewMaximum(5, true),
-							),
-							[]int{1, 2, 3, 4, 5, 6},
-							validator.NewErrorValidator(
-								validator.NewMaximum(5, true), 6, nil,
-							),
-						),
-					},
-				},
+					[]int{1, 2, 3, 4, 5, 6},
+					validator.NewErrorValidator(
+						validator.NewMaximum(5, true), 6, nil,
+					),
+				),
 			},
 		},
 	}

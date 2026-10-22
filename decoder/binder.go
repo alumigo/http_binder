@@ -15,8 +15,6 @@ import (
 type Binder[T any] struct {
 	decoder.Decoder[func(accessor.MapGetValue) error]
 	binder binder.Bind
-	//decoder.ComposeIterateSelf[T]
-	//decoder.ComposeIterateFromTyped[T]
 }
 
 func NewBinderDefault[T any](
@@ -54,9 +52,6 @@ func NewBinder[T any](
 		binder:  b,
 		Decoder: decoder,
 	}
-	//result.ComposeFilter.DecoderT = result
-	//result.ComposeIterateSelf.DecoderT = result
-	//result.ComposeIterateFromTyped.DecoderT = result
 
 	return result, err
 

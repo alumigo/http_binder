@@ -9,7 +9,6 @@ import (
 
 	"github.com/alumigo/container"
 	"github.com/alumigo/conversion"
-	errors2 "github.com/alumigo/errors"
 	"github.com/alumigo/function"
 	"github.com/alumigo/schema"
 	"github.com/alumigo/sonic/data"
@@ -188,19 +187,18 @@ func TestSliceReflect(t *testing.T) {
 				assert.Equal(t, 1, len(binder.Validator))
 
 			},
-			error: errors2.Errors{
+			error: validator.NewErrorValidator(
+				validator.NewSliceLength[TestSliceReflectStruct](validator.NewMinimum[int](2, false)),
+				TestSliceReflectStruct{
+					&frozenTime,
+				},
 				validator.NewErrorValidator(
-					validator.NewSliceLength[TestSliceReflectStruct](validator.NewMinimum[int](2, false)),
-					TestSliceReflectStruct{
-						&frozenTime,
-					},
-					validator.NewErrorValidator(
-						validator.NewMinimum[int](2, false),
-						1,
-						nil,
-					),
+					validator.NewMinimum[int](2, false),
+					1,
+					nil,
 				),
-			},
+			),
+
 			source: func() container.GetAny {
 
 				bytes, err := json.Marshal([]any{

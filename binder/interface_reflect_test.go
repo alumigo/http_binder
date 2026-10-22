@@ -9,7 +9,6 @@ import (
 
 	"github.com/alumigo/container"
 	"github.com/alumigo/conversion"
-	errors2 "github.com/alumigo/errors"
 	"github.com/alumigo/function"
 	"github.com/alumigo/schema"
 	"github.com/alumigo/sonic/data"
@@ -197,9 +196,8 @@ func TestInterfaceReflect(t *testing.T) {
 				})
 				return
 			},
-			error: errors2.Errors{
-				errors.New("intentional error"),
-			},
+			error: errors.New("intentional error"),
+
 			source: func() container.GetAny {
 
 				bytes, err := json.Marshal(frozenTime.Format(time.RFC3339))

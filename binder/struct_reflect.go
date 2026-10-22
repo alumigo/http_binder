@@ -181,7 +181,6 @@ func (this *StructReflect) SetIterator(target reflect.Value, value container.Get
 				result, ok = item.(container.GetAny)
 				if !ok {
 					result = container.NewValue(item)
-					//return false, errors2.NewTypeFromValue(result, value)
 				}
 				break
 			}
@@ -197,16 +196,12 @@ func (this *StructReflect) SetIterator(target reflect.Value, value container.Get
 				continue
 			}
 		}
-		//if ok {
 
 		err = field.ValidateReflect(target)
 		if err != nil {
 
 			errs[tag] = err
 		}
-
-		//continue
-		//}
 
 		oks = oks || ok
 	}

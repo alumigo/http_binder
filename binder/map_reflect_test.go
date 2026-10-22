@@ -9,7 +9,6 @@ import (
 
 	"github.com/alumigo/container"
 	"github.com/alumigo/conversion"
-	errors2 "github.com/alumigo/errors"
 	"github.com/alumigo/function"
 	"github.com/alumigo/schema"
 	"github.com/alumigo/sonic/data"
@@ -185,21 +184,20 @@ func TestMapReflect(t *testing.T) {
 					validator.NewMapLength[TestMapReflectType, string, json.Unmarshaler](validator.NewMinimum[int](2, false)),
 				})
 			},
-			error: errors2.Errors{
+			error: validator.NewErrorValidator(
+				validator.NewMapLength[TestMapReflectType, string, json.Unmarshaler](validator.NewMinimum[int](2, false)),
+				TestMapReflectType{
+					"time": &frozenTime,
+				},
+				//nil,
 				validator.NewErrorValidator(
-					validator.NewMapLength[TestMapReflectType, string, json.Unmarshaler](validator.NewMinimum[int](2, false)),
-					TestMapReflectType{
-						"time": &frozenTime,
-					},
+					validator.NewMinimum[int](2, false),
+					1,
+					nil,
 					//nil,
-					validator.NewErrorValidator(
-						validator.NewMinimum[int](2, false),
-						1,
-						nil,
-						//nil,
-					),
 				),
-			},
+			),
+
 			source: func() container.GetAny {
 
 				bytes, err := json.Marshal(map[string]any{

@@ -8,7 +8,6 @@ import (
 
 	"github.com/alumigo/container"
 	"github.com/alumigo/conversion"
-	errors2 "github.com/alumigo/errors"
 	"github.com/alumigo/function"
 	"github.com/alumigo/schema"
 	"github.com/alumigo/sonic/data"
@@ -133,19 +132,18 @@ func TestAny(t *testing.T) {
 				assert.Equal(t, 1, len(binder.Validator))
 
 			},
-			error: errors2.Errors{
+			error: validator.NewErrorValidator(
+				validator.NewSliceLength[[]any](validator.NewMinimum[int](4, false)),
+				[]any{
+					"a", "b", "c",
+				},
 				validator.NewErrorValidator(
-					validator.NewSliceLength[[]any](validator.NewMinimum[int](4, false)),
-					[]any{
-						"a", "b", "c",
-					},
-					validator.NewErrorValidator(
-						validator.NewMinimum[int](4, false),
-						3,
-						nil,
-					),
+					validator.NewMinimum[int](4, false),
+					3,
+					nil,
 				),
-			},
+			),
+
 			source: func() container.GetAny {
 
 				result, err := data.NewJsonFromValue([]string{
