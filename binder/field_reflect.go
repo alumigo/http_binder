@@ -51,8 +51,6 @@ func (this *FieldReflect) OptionRecursive(options ...schema.Option) error {
 
 func (this *FieldReflect) ValidateReflect(dest reflect.Value) (err error) {
 
-	ptr := this.nodeField.StructField(dest.Elem()).Addr().Interface()
-	_ = ptr
 	val := this.nodeField.StructField(dest.Elem()).Interface()
 	return this.ComposeBind.ValidateAny(val)
 

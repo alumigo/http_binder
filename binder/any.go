@@ -33,7 +33,7 @@ func NewAny(n schema.Schema) (Bind, bool, error) {
 
 func (this *Any) Option(options ...schema.Option) error {
 
-	return schema.Observers(options).Observe(this /*, nil*/)
+	return schema.Observers(options).Observe(this)
 }
 
 func (this *Any) OptionRecursive(options ...schema.Option) error {

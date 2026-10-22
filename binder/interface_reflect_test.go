@@ -189,7 +189,7 @@ func TestInterfaceReflect(t *testing.T) {
 				})
 
 				binder.AddValidators([]validator.ValidatorAny{
-					validator.NewCallback[json.Unmarshaler]( /*"Time", */ func(t json.Unmarshaler) error {
+					validator.NewCallback[json.Unmarshaler](func(t json.Unmarshaler) error {
 
 						return errors.New("intentional error")
 					}),

@@ -12,5 +12,6 @@ func HttpDefault[Data any]() decoder.DecodersT[Data] {
 		BodyJson[Data](),
 		Query[Data](),
 		Header[Data](),
+		Path[Data](),
 	}
 }

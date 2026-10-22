@@ -70,8 +70,8 @@ func NewBinder[T any](
 		component: component,
 	}
 	result.ComposeFromTyped.Encoder = result
-	result.ComposeIterateSelf.EncoderT = result
-	result.ComposeIterateFromTyped.EncoderT = result
+	result.ComposeIterateSelf.Encoder = result
+	result.ComposeIterateFromTyped.Encoder = result
 	return result, err
 }
 

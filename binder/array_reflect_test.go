@@ -185,7 +185,7 @@ func TestArrayReflect(t *testing.T) {
 				})
 
 				binder.AddValidators([]validator.ValidatorAny{
-					validator.NewCallback[TestArrayReflectStruct]( /*"validator",*/ func(validator TestArrayReflectStruct) error {
+					validator.NewCallback[TestArrayReflectStruct](func(validator TestArrayReflectStruct) error {
 						return errors.New("intentional error")
 
 					}),

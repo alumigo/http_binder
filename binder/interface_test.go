@@ -206,7 +206,7 @@ func TestInterface(t *testing.T) {
 
 				binder.AddValidators([]validator.ValidatorAny{
 
-					validator.NewCallback[encoding.TextUnmarshaler]( /*"Time", */ func(t encoding.TextUnmarshaler) error {
+					validator.NewCallback[encoding.TextUnmarshaler](func(t encoding.TextUnmarshaler) error {
 
 						return errors.New("intentional error")
 					}),
