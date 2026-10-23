@@ -3,7 +3,6 @@ module github.com/alumigo/http_binder
 go 1.27
 
 replace (
-	github.com/alumigo/chi => ../chi
 	github.com/alumigo/container => ../container
 	github.com/alumigo/content_type => ../content_type
 	github.com/alumigo/conversion => ../conversion
