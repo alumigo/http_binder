@@ -7,7 +7,7 @@ import (
 
 type Pointer[T any] struct {
 	*schema.Pointer
-	item BindT[T]
+	item BindType[T]
 
 	ComposeConversion[*T]
 	ComposeValidator[*T]
@@ -26,7 +26,7 @@ func NewPointer[T any](n schema.Schema) (Bind, bool, error) {
 		return nil, ok1, err
 	}
 
-	assert, ok := bind.(BindT[T])
+	assert, ok := bind.(BindType[T])
 	if !ok {
 		return nil, false, nil
 	}

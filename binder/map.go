@@ -8,8 +8,8 @@ import (
 
 type Map[M ~map[K]V, K comparable, V any] struct {
 	*schema.Map
-	key  BindT[K]
-	item BindT[V]
+	key  BindType[K]
+	item BindType[V]
 
 	ComposeConversion[map[K]V]
 	ComposeValidator[map[K]V]
@@ -34,7 +34,7 @@ func NewMap[M ~map[K]V, K comparable, V any](n schema.Schema) (Bind, bool, error
 		if !ok || err != nil {
 			return nil, ok, err
 		}
-		m.key, ok = bind.(BindT[K])
+		m.key, ok = bind.(BindType[K])
 		if !ok {
 			return nil, false, nil
 		}
@@ -45,7 +45,7 @@ func NewMap[M ~map[K]V, K comparable, V any](n schema.Schema) (Bind, bool, error
 		if !ok || err != nil {
 			return nil, ok, err
 		}
-		m.item, ok = bind.(BindT[V])
+		m.item, ok = bind.(BindType[V])
 		if !ok {
 			return nil, false, nil
 		}

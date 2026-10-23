@@ -10,7 +10,7 @@ import (
 
 type Slice[S ~[]E, E any] struct {
 	*schema.Slice
-	item BindT[E]
+	item BindType[E]
 
 	ComposeConversion[[]E]
 	ComposeValidator[[]E]
@@ -28,7 +28,7 @@ func NewSlice[S ~[]E, E any](n schema.Schema) (Bind, bool, error) {
 		return nil, ok1, err
 	}
 
-	assert, ok2 := element.(BindT[E])
+	assert, ok2 := element.(BindType[E])
 	if !ok2 {
 		return nil, false, nil
 	}

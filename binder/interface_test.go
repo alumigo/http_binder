@@ -22,7 +22,7 @@ import (
 
 func TestInterfaceCompatibility(t *testing.T) {
 
-	var _ BindT[encoding.TextUnmarshaler] = &Interface[encoding.TextUnmarshaler]{}
+	var _ BindType[encoding.TextUnmarshaler] = &Interface[encoding.TextUnmarshaler]{}
 
 }
 

@@ -23,7 +23,7 @@ type StructBind interface {
 	FieldBinder(int) Field
 }
 
-type BindT[T any] interface {
+type BindType[T any] interface {
 	Bind
 	Set(*T, container.GetAny) (bool, error)
 	Validate(T) error
