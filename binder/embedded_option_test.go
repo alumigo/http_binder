@@ -45,7 +45,7 @@ func (this *TestOptionStruct) EmbeddedOption() []addressable.Option {
 	}
 }
 
-func TestOptionZ(t *testing.T) {
+func TestOption(t *testing.T) {
 
 	t.Parallel()
 

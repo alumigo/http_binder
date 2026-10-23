@@ -39,6 +39,7 @@ require (
 	github.com/gookit/goutil v0.8.3
 	github.com/samber/lo v1.53.0
 	github.com/stretchr/testify v1.12.1
+	github.com/zolstein/sync-map v0.1.0
 )
 
 require (
