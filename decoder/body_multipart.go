@@ -1,9 +1,9 @@
 package decoder
 
 import (
+	"github.com/alumigo/binder"
 	"github.com/alumigo/conversion"
 	"github.com/alumigo/function"
-	"github.com/alumigo/http_binder/binder"
 	"github.com/alumigo/http_binder/parameter"
 	"github.com/alumigo/http_server/decoder"
 )

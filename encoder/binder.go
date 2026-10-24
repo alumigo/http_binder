@@ -6,7 +6,7 @@ import (
 	"time"
 	"unsafe"
 
-	"github.com/alumigo/http_binder/binder"
+	"github.com/alumigo/binder"
 	"github.com/alumigo/http_server/component"
 	"github.com/alumigo/http_server/encoder"
 	"github.com/alumigo/schema"
@@ -34,7 +34,7 @@ func NewBinder[T any](
 ) (*Binder[T], error) {
 
 	var t T
-	b, ok, err := binder.AutoWithOptionRecursiveFromReflection(reflect.TypeOf(t), options...)
+	b, ok, err := binder.AutoFromReflectionOptionRecursive(reflect.TypeOf(t), options...)
 	if err != nil {
 		return nil, err
 	}
