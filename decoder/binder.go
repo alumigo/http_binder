@@ -40,7 +40,7 @@ func NewBinder[T any](
 ) (*Binder[T], error) {
 
 	var t T
-	b, ok, err := binder.AutoFromReflection(reflect.TypeOf(t), schema.TraverseRecursive(schema.Traverses(options...)))
+	b, ok, err := binder.AutoFromReflection(reflect.TypeOf(t), binder.OptionRecursive(binder.Options(options...)))
 	if err != nil {
 		return nil, err
 	}
