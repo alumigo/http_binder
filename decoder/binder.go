@@ -20,7 +20,7 @@ type Binder[T any] struct {
 func NewBinderDefault[T any](
 	types string,
 	decoder decoder.Decoder[func(accessor.MapGetValue) error],
-	options ...schema.Option,
+	options ...schema.Traverser,
 ) (*Binder[T], error) {
 
 	options = append(options, binder.OptionTagKey([]string{types}))
@@ -36,11 +36,11 @@ func NewBinderDefault[T any](
 
 func NewBinder[T any](
 	decoder decoder.Decoder[func(accessor.MapGetValue) error],
-	options []schema.Option,
+	options []schema.Traverser,
 ) (*Binder[T], error) {
 
 	var t T
-	b, ok, err := binder.AutoFromReflectionOptionRecursive(reflect.TypeOf(t), options...)
+	b, ok, err := binder.AutoFromReflection(reflect.TypeOf(t), schema.TraverseRecursive(schema.Traverses(options...)))
 	if err != nil {
 		return nil, err
 	}

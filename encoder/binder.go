@@ -30,11 +30,11 @@ func NewBinder[T any](
 	component component.Component,
 	tags map[string]string,
 	Encoder encoder.Encoder[any],
-	options ...schema.Option,
+	options ...schema.Traverser,
 ) (*Binder[T], error) {
 
 	var t T
-	b, ok, err := binder.AutoFromReflectionOptionRecursive(reflect.TypeOf(t), options...)
+	b, ok, err := binder.AutoFromReflection(reflect.TypeOf(t), schema.TraverseRecursive(schema.Traverses(options...)))
 	if err != nil {
 		return nil, err
 	}
@@ -57,7 +57,7 @@ func NewBinder[T any](
 		}
 	}
 
-	err = n.OptionRecursive(options...)
+	err = n.Traverse(schema.Traverses(options...))
 	if err != nil {
 		return nil, err
 	}
