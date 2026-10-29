@@ -14,6 +14,7 @@ import (
 	"github.com/elnormous/contenttype"
 )
 
+// TODO ADD EXTENSIVE ALL TYPE TEST, ESP *[]NamedConstant, []NamedConstant
 type Binder[T any] struct {
 	binder binder.Bind
 	node   schema.Schema
@@ -93,24 +94,38 @@ func (this *Binder[T]) Components() []component.Component {
 
 func (this *Binder[T]) Encode(p encoder.Parameter[T]) error {
 
-	p.Writer.Header().Set("Content-Type", p.ContentType.String())
-
+	var unsafePointer unsafe.Pointer
 	if this.isPtr {
 
-		us := unsafe.Pointer(reflect.ValueOf(p.Data).Pointer())
+		unsafePointer = unsafe.Pointer(reflect.ValueOf(p.Data).Pointer())
 
-		converted := reflect.NewAt(this.node.Type(), us).Interface()
-
-		param := encoder.ParameterWithData[T, any](p, converted)
-		err := this.encoder.Encode(param)
-		if err != nil {
-			return err
-		}
-		return nil
+		//converted := reflect.NewAt(this.node.Type(), us).Interface()
+		//
+		//param := encoder.ParameterWithData[T, any](p, converted)
+		//err := this.encoder.Encode(param)
+		//if err != nil {
+		//	return err
+		//}
+		//return nil
 
 	} else {
-		// TODO FIX
-		return errors2.New("only pointer types are supported")
+
+		rv := reflect.ValueOf(p.Data)
+
+		pointer := reflect.New(rv.Type())
+		pointer.Elem().Set(rv)
+
+		unsafePointer = unsafe.Pointer(pointer.Pointer())
+
 	}
+
+	converted := reflect.NewAt(this.node.Type(), unsafePointer).Interface()
+
+	param := encoder.ParameterWithData[T, any](p, converted)
+	err := this.encoder.Encode(param)
+	if err != nil {
+		return err
+	}
+	return nil
 
 }
