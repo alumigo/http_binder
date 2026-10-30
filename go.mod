@@ -32,6 +32,7 @@ require (
 	github.com/alumigo/schema v0.0.0-00010101000000-000000000000
 	github.com/alumigo/sonic v0.0.0-00010101000000-000000000000
 	github.com/elnormous/contenttype v1.0.4
+	golang.org/x/text v0.43.0
 )
 
 require (
@@ -46,12 +47,12 @@ require (
 	github.com/cloudwego/base64x v0.1.7 // indirect
 	github.com/fatih/structtag v1.2.0 // indirect
 	github.com/goccy/go-json v0.11.2 // indirect
-	github.com/gookit/goutil v0.8.3 // indirect
+	github.com/gookit/goutil v0.8.6 // indirect
 	github.com/klauspost/cpuid/v2 v2.4.0 // indirect
 	github.com/samber/lo v1.53.0 // indirect
 	github.com/twitchyliquid64/golang-asm v0.15.1 // indirect
+	github.com/xhit/go-str2duration/v2 v2.2.0 // indirect
 	github.com/zolstein/sync-map v0.1.0 // indirect
 	golang.org/x/arch v0.32.0 // indirect
 	golang.org/x/sys v0.49.0 // indirect
-	golang.org/x/text v0.43.0 // indirect
 )
