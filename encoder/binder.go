@@ -2,6 +2,7 @@ package encoder
 
 import (
 	errors2 "errors"
+	"mime/multipart"
 	"reflect"
 	"time"
 	"unsafe"
@@ -45,6 +46,7 @@ func NewBinder[T any](
 
 	skips := []reflect.Type{
 		reflect.TypeOf(time.Time{}),
+		reflect.TypeOf(&multipart.FileHeader{}),
 	}
 
 	n := b.FieldModify(skips, helper.ReplaceTag(tags))

@@ -8,17 +8,17 @@ import (
 	"github.com/alumigo/http_server/decoder"
 )
 
-func BodyMultipart[T any]() decoder.Decoder[T] {
+func BodyMultipart[T any](maxMemory int64) decoder.Decoder[T] {
 
 	return function.ReturnOrPanic(
 		NewBinderDefault[T](
 			parameter.Body,
-			decoder.NewMultipart(decoder.MultipartOptionMaxMemory(32<<20)),
+			decoder.NewMultipart(decoder.MultipartOptionMaxMemory(maxMemory)),
 			binder.OptionConversion(conversion.Http()...),
-			binder.OptionEmbeddedValidator,
-			binder.OptionEmbeddedValidatorStructField,
-			binder.OptionEmbeddedConversion,
-			binder.OptionEmbeddedConversionStructField,
+			//binder.OptionEmbeddedValidator,
+			//binder.OptionEmbeddedValidatorStructField,
+			//binder.OptionEmbeddedConversion,
+			//binder.OptionEmbeddedConversionStructField,
 		),
 	)
 

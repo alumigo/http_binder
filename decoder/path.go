@@ -15,10 +15,10 @@ func Path[T any]() decoder.Decoder[T] {
 			parameter.Path,
 			decoder.NewPath(),
 			binder.OptionConversion(conversion.Http()...),
-			binder.OptionEmbeddedValidator,
-			binder.OptionEmbeddedValidatorStructField,
-			binder.OptionEmbeddedConversion,
-			binder.OptionEmbeddedConversionStructField,
+			//binder.OptionEmbeddedValidator,
+			//binder.OptionEmbeddedValidatorStructField,
+			//binder.OptionEmbeddedConversion,
+			//binder.OptionEmbeddedConversionStructField,
 		),
 	)
 

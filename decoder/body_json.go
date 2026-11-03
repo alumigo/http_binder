@@ -15,10 +15,10 @@ func BodyJson[T any]() decoder.Decoder[T] {
 		parameter.Body,
 		sonicDecoder.NewJsonSonic(),
 		binder.OptionConversion(conversion.Json()...),
-		binder.OptionEmbeddedValidator,
-		binder.OptionEmbeddedValidatorStructField,
-		binder.OptionEmbeddedConversion,
-		binder.OptionEmbeddedConversionStructField,
+		//binder.OptionEmbeddedValidator,
+		//binder.OptionEmbeddedValidatorStructField,
+		//binder.OptionEmbeddedConversion,
+		//binder.OptionEmbeddedConversionStructField,
 	))
 
 }

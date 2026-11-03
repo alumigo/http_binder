@@ -28,8 +28,11 @@ func NewBinderDefault[T any](
 	return NewBinder[T](
 		decoder,
 		append(options,
-			binder.OptionEmbeddedConversionStructField,
 			binder.OptionEmbeddedStructField,
+			binder.OptionEmbeddedValidator,
+			binder.OptionEmbeddedValidatorStructField,
+			binder.OptionEmbeddedConversion,
+			binder.OptionEmbeddedConversionStructField,
 		),
 	)
 }
