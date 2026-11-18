@@ -2,6 +2,7 @@ package decoder
 
 import (
 	errors3 "errors"
+	"fmt"
 	"net/http"
 	"reflect"
 
@@ -48,7 +49,7 @@ func NewBinder[T any](
 		return nil, err
 	}
 	if !ok {
-		return nil, errors3.New("cannot create binder for type T")
+		return nil, errors3.New(fmt.Sprintf("cannot create binder for type %s", reflect.TypeOf(t).String()))
 	}
 
 	result := &Binder[T]{
