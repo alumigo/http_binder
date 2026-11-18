@@ -6,15 +6,20 @@ import (
 	"github.com/alumigo/function"
 	"github.com/alumigo/http_binder/parameter"
 	"github.com/alumigo/http_server/decoder"
+	"github.com/alumigo/schema"
 )
 
-func Header[T any]() decoder.Decoder[T] {
+func Header[T any](options ...schema.Traverser) decoder.Decoder[T] {
 
 	return function.ReturnOrPanic(
 		NewBinderDefault[T](
+
 			parameter.Header,
 			decoder.NewHeader(),
-			binder.OptionConversion(conversion.Http()...),
+
+			append(options,
+				binder.OptionConversion(conversion.Http()...),
+			)...,
 		),
 	)
 
