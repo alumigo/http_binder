@@ -14,7 +14,7 @@ func NewHeaderLanguage() HeaderLanguage {
 	return HeaderLanguage{}
 }
 
-func (this *HeaderLanguage) EmbeddedConversion() []addressable.Conversion {
+func (this *HeaderLanguage) EmbeddedConversion(any) []addressable.Conversion {
 
 	return []addressable.Conversion{
 		addressable.NewConversion(&this.AcceptLanguage,

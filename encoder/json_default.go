@@ -15,7 +15,6 @@ func JsonDefault[T any](options ...schema.Traverser) *Binder[T] {
 			component.Body,
 			map[string]string{"body": "json"},
 			encoder.NewJsonSonicDefault[any](),
-
 			append(options,
 				binder.OptionTagKey([]string{"json", "body"}),
 			)...,
