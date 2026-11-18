@@ -24,3 +24,19 @@ func BodyMultipart[T any](options ...schema.Traverser) decoder.Decoder[T] {
 	)
 
 }
+
+func BodyMultipartEmbeddedParam[T any](embeddedParam any, options ...schema.Traverser) decoder.Decoder[T] {
+
+	return function.ReturnOrPanic(
+		NewBinderDefaultEmbeddedParam[T](
+
+			parameter.Body,
+			decoder.NewMultipart(),
+			embeddedParam,
+			append(options,
+				binder.OptionConversion(conversion.Http()...),
+			)...,
+		),
+	)
+
+}

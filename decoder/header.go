@@ -24,3 +24,19 @@ func Header[T any](options ...schema.Traverser) decoder.Decoder[T] {
 	)
 
 }
+
+func HeaderEmbeddedParam[T any](embeddedParam any, options ...schema.Traverser) decoder.Decoder[T] {
+
+	return function.ReturnOrPanic(
+		NewBinderDefaultEmbeddedParam[T](
+
+			parameter.Header,
+			decoder.NewHeader(),
+			embeddedParam,
+			append(options,
+				binder.OptionConversion(conversion.Http()...),
+			)...,
+		),
+	)
+
+}

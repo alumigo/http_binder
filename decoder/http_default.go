@@ -5,7 +5,7 @@ import (
 	"github.com/alumigo/schema"
 )
 
-func HttpDefault[Data any](options ...schema.Traverser) decoder.Decoders[Data] {
+func Http[Data any](options ...schema.Traverser) decoder.Decoders[Data] {
 
 	return decoder.Decoders[Data]{
 		BodyFormData[Data](options...),
@@ -14,5 +14,17 @@ func HttpDefault[Data any](options ...schema.Traverser) decoder.Decoders[Data] {
 		Query[Data](options...),
 		Header[Data](options...),
 		Path[Data](options...),
+	}
+}
+
+func HttpEmbeddedParam[Data any](embeddedParam any, options ...schema.Traverser) decoder.Decoders[Data] {
+
+	return decoder.Decoders[Data]{
+		BodyFormDataEmbeddedParam[Data](embeddedParam, options...),
+		BodyMultipartEmbeddedParam[Data](embeddedParam, options...),
+		BodyJsonEmbeddedParam[Data](embeddedParam, options...),
+		QueryEmbeddedParam[Data](embeddedParam, options...),
+		HeaderEmbeddedParam[Data](embeddedParam, options...),
+		PathEmbeddedParam[Data](embeddedParam, options...),
 	}
 }

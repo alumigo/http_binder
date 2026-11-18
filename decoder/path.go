@@ -24,3 +24,19 @@ func Path[T any](options ...schema.Traverser) decoder.Decoder[T] {
 	)
 
 }
+
+func PathEmbeddedParam[T any](embeddedParam any, options ...schema.Traverser) decoder.Decoder[T] {
+
+	return function.ReturnOrPanic(
+		NewBinderDefaultEmbeddedParam[T](
+
+			parameter.Path,
+			decoder.NewPath(),
+			embeddedParam,
+			append(options,
+				binder.OptionConversion(conversion.Http()...),
+			)...,
+		),
+	)
+
+}

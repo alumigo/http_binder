@@ -14,10 +14,23 @@ func BodyJson[T any](options ...schema.Traverser) decoder.Decoder[T] {
 
 	return function.ReturnOrPanic(
 		NewBinderDefault[T](
-
 			parameter.Body,
 			sonicDecoder.NewJsonSonic(),
+			append(options,
+				binder.OptionConversion(conversion.Json()...),
+			)...,
+		),
+	)
 
+}
+
+func BodyJsonEmbeddedParam[T any](embeddedParam any, options ...schema.Traverser) decoder.Decoder[T] {
+
+	return function.ReturnOrPanic(
+		NewBinderDefaultEmbeddedParam[T](
+			parameter.Body,
+			sonicDecoder.NewJsonSonic(),
+			embeddedParam,
 			append(options,
 				binder.OptionConversion(conversion.Json()...),
 			)...,

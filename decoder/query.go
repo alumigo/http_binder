@@ -13,10 +13,23 @@ func Query[T any](options ...schema.Traverser) decoder.Decoder[T] {
 
 	return function.ReturnOrPanic(
 		NewBinderDefault[T](
-
 			parameter.Query,
 			decoder.NewQueryDefault(),
+			append(options,
+				binder.OptionConversion(conversion.Http()...),
+			)...,
+		),
+	)
 
+}
+
+func QueryEmbeddedParam[T any](embeddedParam any, options ...schema.Traverser) decoder.Decoder[T] {
+
+	return function.ReturnOrPanic(
+		NewBinderDefaultEmbeddedParam[T](
+			parameter.Query,
+			decoder.NewQueryDefault(),
+			embeddedParam,
 			append(options,
 				binder.OptionConversion(conversion.Http()...),
 			)...,

@@ -24,3 +24,19 @@ func BodyFormData[T any](options ...schema.Traverser) decoder.Decoder[T] {
 	)
 
 }
+
+func BodyFormDataEmbeddedParam[T any](embeddedParam any, options ...schema.Traverser) decoder.Decoder[T] {
+
+	return function.ReturnOrPanic(
+		NewBinderDefaultEmbeddedParam[T](
+
+			parameter.Body,
+			decoder.NewUrlEncodedDefault(),
+			embeddedParam,
+			append(options,
+				binder.OptionConversion(conversion.Http()...),
+			)...,
+		),
+	)
+
+}

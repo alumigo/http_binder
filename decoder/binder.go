@@ -38,6 +38,27 @@ func NewBinderDefault[T any](
 	)
 }
 
+func NewBinderDefaultEmbeddedParam[T any](
+	types string,
+	decoder decoder.Decoder[func(accessor.MapGetValue) error],
+	embeddedParam any,
+	options ...schema.Traverser,
+) (*Binder[T], error) {
+
+	options = append(options, binder.OptionTagKey([]string{types}))
+
+	return NewBinder[T](
+		decoder,
+		append(options,
+			binder.OptionEmbeddedStructFieldParam(embeddedParam),
+			binder.OptionEmbeddedValidatorParam(embeddedParam),
+			binder.OptionEmbeddedValidatorStructFieldParam(embeddedParam),
+			binder.OptionEmbeddedConversionParam(embeddedParam),
+			binder.OptionEmbeddedConversionStructFieldParam(embeddedParam),
+		),
+	)
+}
+
 func NewBinder[T any](
 	decoder decoder.Decoder[func(accessor.MapGetValue) error],
 	options []schema.Traverser,
