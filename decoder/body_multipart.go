@@ -15,10 +15,6 @@ func BodyMultipart[T any]() decoder.Decoder[T] {
 			parameter.Body,
 			decoder.NewMultipart(),
 			binder.OptionConversion(conversion.Http()...),
-			//binder.OptionEmbeddedValidator,
-			//binder.OptionEmbeddedValidatorStructField,
-			//binder.OptionEmbeddedConversion,
-			//binder.OptionEmbeddedConversionStructField,
 		),
 	)
 
