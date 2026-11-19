@@ -82,16 +82,16 @@ func NewBinder[T any](
 
 }
 
-func (this *Binder[T]) Iterate(yield func(decoder.Decoder[T]) bool) {
+//func (this *Binder[T]) Iterate(yield func(decoder.Decoder[T]) bool) {
+//
+//	yield(this)
+//}
 
-	yield(this)
-}
-
-func (this *Binder[T]) IterateAny(yield func(decoder.DecoderAny) bool) {
-
-	yield(this)
-
-}
+//func (this *Binder[T]) IterateAny(yield func(decoder.DecoderAny) bool) {
+//
+//	yield(this)
+//
+//}
 
 func (this *Binder[T]) Unwrap() any {
 	return this.Decoder
