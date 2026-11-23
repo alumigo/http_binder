@@ -123,7 +123,7 @@ func (this *Binder[T]) Encode(p encoder.Parameter[T]) error {
 
 	converted := reflect.NewAt(this.node.Type(), unsafePointer).Interface()
 
-	param := encoder.ParameterWithData[T, any](p, converted)
+	param := p.WithData(converted)
 	err := this.encoder.Encode(param)
 	if err != nil {
 		return err
