@@ -49,7 +49,12 @@ func NewBinder[T any](
 		reflect.TypeOf(&multipart.FileHeader{}),
 	}
 
-	n := b.FieldModify(skips, helper.ReplaceTag(tags))
+	var n schema.Schema
+	n, err = b.FieldModify(skips, helper.ReplaceTag(tags))
+	if err != nil {
+		return nil, err
+	}
+
 	ptr, ptrOk := n.(*schema.Pointer)
 	if ptrOk {
 
