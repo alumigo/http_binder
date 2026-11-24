@@ -99,7 +99,7 @@ func (this *Binder[T]) Encode(p encoder.Parameter[T]) error {
 	var unsafePointer unsafe.Pointer
 	if this.isPtr {
 
-		unsafePointer = unsafe.Pointer(reflect.ValueOf(p.Data).Pointer())
+		unsafePointer = unsafe.Pointer(reflect.ValueOf(p.Response).Pointer())
 
 		//converted := reflect.NewAt(this.node.Type(), us).Interface()
 		//
@@ -112,7 +112,7 @@ func (this *Binder[T]) Encode(p encoder.Parameter[T]) error {
 
 	} else {
 
-		rv := reflect.ValueOf(p.Data)
+		rv := reflect.ValueOf(p.Response)
 
 		pointer := reflect.New(rv.Type())
 		pointer.Elem().Set(rv)
