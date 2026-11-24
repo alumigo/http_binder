@@ -4,8 +4,8 @@ import (
 	"github.com/alumigo/binder"
 	"github.com/alumigo/function"
 	"github.com/alumigo/http_server/component"
+	"github.com/alumigo/http_server/encoder"
 	"github.com/alumigo/schema"
-	"github.com/alumigo/sonic/encoder"
 )
 
 func JsonDefault[T any](options ...schema.Traverser) *Binder[T] {

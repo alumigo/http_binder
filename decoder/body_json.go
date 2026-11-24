@@ -7,7 +7,6 @@ import (
 	"github.com/alumigo/http_binder/parameter"
 	"github.com/alumigo/http_server/decoder"
 	"github.com/alumigo/schema"
-	sonicDecoder "github.com/alumigo/sonic/decoder"
 )
 
 func BodyJson[T any](options ...schema.Traverser) decoder.Decoder[T] {
@@ -15,7 +14,7 @@ func BodyJson[T any](options ...schema.Traverser) decoder.Decoder[T] {
 	return function.ReturnOrPanic(
 		NewBinderDefault[T](
 			parameter.Body,
-			sonicDecoder.NewJsonSonic(),
+			decoder.NewJsonSonicDefault(),
 			append(options,
 				binder.OptionConversion(conversion.Json()...),
 			)...,
@@ -29,7 +28,7 @@ func BodyJsonEmbeddedParam[T any](embeddedParam any, options ...schema.Traverser
 	return function.ReturnOrPanic(
 		NewBinderDefaultEmbeddedParam[T](
 			parameter.Body,
-			sonicDecoder.NewJsonSonic(),
+			decoder.NewJsonSonicDefault(),
 			embeddedParam,
 			append(options,
 				binder.OptionConversion(conversion.Json()...),
