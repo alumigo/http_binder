@@ -2,16 +2,15 @@ module github.com/alumigo/http_binder
 
 go 1.27
 
-
 require (
-	github.com/alumigo/binder v0.0.2
+	github.com/alumigo/binder v0.0.3
 	github.com/alumigo/container v0.0.2
 	github.com/alumigo/conversion v0.0.2
 	github.com/alumigo/function v0.0.2
-	github.com/alumigo/http_server v0.0.2
+	github.com/alumigo/http_server v0.0.3
 	github.com/alumigo/schema v0.0.2
 	github.com/elnormous/contenttype v1.0.4
-	golang.org/x/text v0.43.0
+	golang.org/x/text v0.44.0
 )
 
 require (
