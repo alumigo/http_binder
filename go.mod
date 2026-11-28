@@ -8,7 +8,7 @@ require (
 	github.com/alumigo/container v0.0.2
 	github.com/alumigo/conversion v0.0.2
 	github.com/alumigo/function v0.0.2
-	github.com/alumigo/http_server v1.0.2
+	github.com/alumigo/http_server v0.0.2
 	github.com/alumigo/schema v0.0.2
 	github.com/elnormous/contenttype v1.0.4
 	golang.org/x/text v0.43.0
@@ -19,7 +19,7 @@ require (
 	github.com/alumigo/errors v0.0.2 // indirect
 	github.com/alumigo/number v0.0.2 // indirect
 	github.com/alumigo/types v0.0.2 // indirect
-	github.com/alumigo/validator v1.0.2 // indirect
+	github.com/alumigo/validator v0.0.2 // indirect
 	github.com/bytedance/gopkg v0.1.4 // indirect
 	github.com/bytedance/sonic v1.15.4 // indirect
 	github.com/bytedance/sonic/loader v0.5.2 // indirect
