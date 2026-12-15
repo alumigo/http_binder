@@ -8,7 +8,7 @@ require (
 	github.com/alumigo/content_type v0.0.2
 	github.com/alumigo/conversion v0.0.3
 	github.com/alumigo/function v0.0.2
-	github.com/alumigo/http_server v0.0.5
+	github.com/alumigo/http_server v0.0.6
 	github.com/alumigo/schema v0.0.4
 	github.com/alumigo/validator v0.0.5
 	github.com/elnormous/contenttype v1.0.4
