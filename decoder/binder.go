@@ -15,7 +15,7 @@ import (
 
 type Binder[T any] struct {
 	decoder.Decoder[func(accessor.MapGetValue) error]
-	binder binder.Bind
+	binder binder.BinderAny
 }
 
 func NewBinderDefault[T any](
@@ -30,8 +30,8 @@ func NewBinderDefault[T any](
 		decoder,
 		append(options,
 			binder.OptionEmbeddedStructField,
-			binder.OptionEmbeddedValidator,
-			binder.OptionEmbeddedValidatorStructField,
+			//binder.OptionEmbeddedValidator,
+			//binder.OptionEmbeddedValidatorStructField,
 			binder.OptionEmbeddedConversion,
 			binder.OptionEmbeddedConversionStructField,
 		),
@@ -51,8 +51,8 @@ func NewBinderDefaultEmbeddedParam[T any](
 		decoder,
 		append(options,
 			binder.OptionEmbeddedStructFieldParam(embeddedParam),
-			binder.OptionEmbeddedValidatorParam(embeddedParam),
-			binder.OptionEmbeddedValidatorStructFieldParam(embeddedParam),
+			//binder.OptionEmbeddedValidatorParam(embeddedParam),
+			//binder.OptionEmbeddedValidatorStructFieldParam(embeddedParam),
 			binder.OptionEmbeddedConversionParam(embeddedParam),
 			binder.OptionEmbeddedConversionStructFieldParam(embeddedParam),
 		),
@@ -64,12 +64,12 @@ func NewBinder[T any](
 	options []schema.Traverser,
 ) (*Binder[T], error) {
 
-	var t T
-	b, ok, err := binder.AutoFromReflection(reflect.TypeOf(t), binder.OptionRecursive(binder.Options(options...)))
+	b, ok, err := binder.AutoFromReflection(reflect.TypeFor[T](), binder.OptionRecursive(binder.Options(options...)))
 	if err != nil {
 		return nil, err
 	}
 	if !ok {
+		var t T
 		return nil, errors3.New(fmt.Sprintf("cannot create binder for type %s", reflect.TypeOf(t).String()))
 	}
 
@@ -82,17 +82,6 @@ func NewBinder[T any](
 
 }
 
-//func (this *Binder[T]) Iterate(yield func(decoder.Decoder[T]) bool) {
-//
-//	yield(this)
-//}
-
-//func (this *Binder[T]) IterateAny(yield func(decoder.DecoderAny) bool) {
-//
-//	yield(this)
-//
-//}
-
 func (this *Binder[T]) Unwrap() any {
 	return this.Decoder
 }
@@ -104,15 +93,11 @@ func (this *Binder[T]) Schema() schema.Schema {
 
 func (this *Binder[T]) Decode(req *http.Request, in T) (out T, err error) {
 
-	if this.binder == nil {
-		return in, nil
-	}
-
 	_, err = this.Decoder.Decode(req, func(value accessor.MapGetValue) error {
 
 		_, err = this.binder.SetAny(&in, value)
 
-		return errors2.NewInput(err)
+		return errors2.NewInputOrNil(err)
 	})
 
 	return in, err

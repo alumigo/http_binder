@@ -17,7 +17,7 @@ import (
 
 // TODO ADD EXTENSIVE ALL TYPE TEST, ESP *[]NamedConstant, []NamedConstant
 type Binder[T any] struct {
-	binder binder.Bind
+	binder binder.BinderAny
 	node   schema.Schema
 	isPtr  bool
 	encoder.ComposeFromTyped[T]
