@@ -3,7 +3,7 @@ module github.com/alumigo/http_binder
 go 1.27
 
 require (
-	github.com/alumigo/binder v0.0.4
+	github.com/alumigo/binder v0.0.5
 	github.com/alumigo/container v0.0.2
 	github.com/alumigo/content_type v0.0.2
 	github.com/alumigo/conversion v0.0.3
@@ -17,11 +17,8 @@ require (
 )
 
 require (
-	github.com/IBM/fp-go v1.1.84 // indirect
 	github.com/alumigo/errors v0.0.2 // indirect
 	github.com/alumigo/number v0.0.2 // indirect
-	github.com/alumigo/template v0.0.2 // indirect
-	github.com/alumigo/translator v0.0.2 // indirect
 	github.com/alumigo/types v0.0.2 // indirect
 	github.com/asaskevich/govalidator/v12 v12.0.0 // indirect
 	github.com/bytedance/gopkg v0.1.4 // indirect
@@ -35,7 +32,6 @@ require (
 	github.com/samber/lo v1.53.0 // indirect
 	github.com/twitchyliquid64/golang-asm v0.15.1 // indirect
 	github.com/xhit/go-str2duration/v2 v2.2.0 // indirect
-	github.com/zolstein/sync-map v0.1.0 // indirect
 	go.yaml.in/yaml/v3 v3.0.5 // indirect
 	golang.org/x/arch v0.34.0 // indirect
 	golang.org/x/sys v0.51.0 // indirect
